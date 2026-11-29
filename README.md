@@ -57,6 +57,14 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 <td align="center"><sub><strong>Type.</strong> Mistakes stay red until you fix them.</sub></td>
 <td align="center"><sub><strong>Score.</strong> Records, your average and your trend.</sub></td>
 </tr>
+<tr>
+<td width="50%"><img alt="Results view with a tip: under the round's numbers and the history chart, a CONSEJO line says P is missed 18% of the time by typing O, the key next to it, and how to fix it" src="docs/assets/tip.png" /></td>
+<td width="50%"><img alt="Análisis tab of the settings window: the three letter rows as a heat map with each key's miss rate, P, Y and B in the strongest red, and four tips below, one of them about Q after E" src="docs/assets/analysis.png" /></td>
+</tr>
+<tr>
+<td align="center"><sub><strong>Learn.</strong> A tip on what you miss most, under the results (macOS).</sub></td>
+<td align="center"><sub><strong>Analyze.</strong> Your miss rate on each letter key, and why (macOS).</sub></td>
+</tr>
 </table>
 
 ## Install

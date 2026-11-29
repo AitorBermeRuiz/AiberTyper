@@ -57,6 +57,14 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 <td align="center"><sub><strong>Escribe.</strong> Los errores siguen en rojo hasta que los corriges.</sub></td>
 <td align="center"><sub><strong>Puntúa.</strong> Récords, tu media y tu evolución.</sub></td>
 </tr>
+<tr>
+<td width="50%"><img alt="Vista de resultados con un consejo: bajo los números de la ronda y el gráfico del historial, una línea CONSEJO dice que la P falla el 18% de las veces porque se escribe la O, la tecla de al lado, y cómo corregirlo" src="docs/assets/tip.png" /></td>
+<td width="50%"><img alt="Pestaña Análisis de la ventana de ajustes: las tres filas de letras como mapa de calor con el porcentaje de fallos de cada tecla, la P, la Y y la B en el rojo más intenso, y debajo cuatro consejos, uno de ellos sobre la Q después de la E" src="docs/assets/analysis.png" /></td>
+</tr>
+<tr>
+<td align="center"><sub><strong>Aprende.</strong> Un consejo sobre lo que más fallas, bajo los resultados (macOS).</sub></td>
+<td align="center"><sub><strong>Analiza.</strong> Cuánto fallas cada tecla de letra y por qué (macOS).</sub></td>
+</tr>
 </table>
 
 ## Instalación

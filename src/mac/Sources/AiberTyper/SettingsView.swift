@@ -3,9 +3,10 @@ import SwiftUI
 /// The tab shown in the settings window. `@StateObject` works without the SwiftUI macro plugin missing from this toolchain.
 final class SettingsTab: ObservableObject {
     enum Tab: String, CaseIterable { case ajustes = "Ajustes", colecciones = "Colecciones", historial = "Historial", analisis = "Análisis" }
-    @Published var tab = Tab.ajustes
+    @Published var tab: Tab
     /// Bar clicked in Historial, as an index into the last 20 rounds; nil means the latest one.
     @Published var bar: Int?
+    init(_ tab: Tab = .ajustes) { self.tab = tab }
 }
 
 /// Settings window: Ajustes, Colecciones, Historial and Análisis tabs.
@@ -15,7 +16,8 @@ struct SettingsView: View {
     var onChangeHotKey: () -> Void
     var onImport: () -> Void
     var onOpenFolder: () -> Void
-    @StateObject private var current = SettingsTab()
+    /// Not private: the README screenshots pass `SettingsTab(.analisis)` to start on that tab.
+    @StateObject var current = SettingsTab()
     @AppStorage("hideImportHelp") private var hideImportHelp = false
     @Environment(\.colorSchemeContrast) private var contrast
 
