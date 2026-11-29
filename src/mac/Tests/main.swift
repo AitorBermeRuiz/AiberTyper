@@ -341,9 +341,11 @@ let second = clicked.matches[1]
 clicked.chooseMatch(at: 1)
 assert(clicked.collection == second && !clicked.picking, "clicked \(clicked.collection.id)")
 
-// The documented example parses.
-let example = try! Collection.parse(Data(contentsOf: URL(fileURLWithPath: "../../examples/Programming.json")), id: "file:Programming.json")
-assert(example.skipped == 0 && example.collection.es.count >= 8 && example.collection.es.allSatisfy { $0.source != nil }, "example")
+// The documented examples parse, with every quote kept and sourced.
+for (file, quotes) in [("Programming.json", 8), ("AIProgramming.es.json", 64)] {
+    let example = try! Collection.parse(Data(contentsOf: URL(fileURLWithPath: "../../examples/\(file)")), id: "file:\(file)")
+    assert(example.skipped == 0 && example.collection.es.count >= quotes && example.collection.es.allSatisfy { $0.source != nil }, "example \(file)")
+}
 
 // HotKey: only combinations with ⌘, ⌥ or ⌃ are accepted, and the label lists the modifiers in macOS order.
 func keyEvent(_ chars: String, code: UInt16, _ flags: NSEvent.ModifierFlags) -> NSEvent {

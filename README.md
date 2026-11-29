@@ -213,7 +213,7 @@ Files live in `~/Library/Application Support/AiberTyper/Colecciones`. In **Ajust
 
 On macOS, **Ajustes → Ajustes** also holds the language and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your average, record, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key and your tips. Tips name fingers by the QWERTY letter positions, which Spanish and US keyboards share.
 
-See [`examples/Programming.json`](examples/Programming.json) for a ready-to-import example.
+See [`examples/Programming.json`](examples/Programming.json) for a ready-to-import example. [`examples/AIProgramming.es.json`](examples/AIProgramming.es.json) is a larger one in Spanish: 64 tactics for programming with AI, each tagged with the reading behind it ([sources](examples/AIProgramming.es.sources.md)).
 
 ## Your data
 

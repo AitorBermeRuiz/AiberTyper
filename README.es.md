@@ -213,7 +213,7 @@ Los archivos viven en `~/Library/Application Support/AiberTyper/Colecciones`. En
 
 En macOS, **Ajustes → Ajustes** también tiene el idioma y la casilla "Mostrar el formato al importar"; **Ajustes → Historial** muestra tu media, tu récord, la precisión media, las últimas 20 rondas (haz clic en una barra para ver la velocidad, la precisión y el tiempo de esa ronda) y las más recientes; **Ajustes → Análisis** muestra cuánto fallas cada tecla de letra y tus consejos. Los consejos nombran los dedos según las posiciones de las letras en QWERTY, que comparten los teclados español y estadounidense.
 
-Mira [`examples/Programming.json`](examples/Programming.json) para un ejemplo listo para importar.
+Mira [`examples/Programming.json`](examples/Programming.json) para un ejemplo listo para importar. [`examples/AIProgramming.es.json`](examples/AIProgramming.es.json) es uno más grande en español: 64 tácticas para programar con IA, cada una etiquetada con la lectura que la inspira ([fuentes](examples/AIProgramming.es.sources.md)).
 
 ## Tus datos
 
