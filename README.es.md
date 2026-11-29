@@ -130,7 +130,7 @@ Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación
 | **Precisión** | La proporción de pulsaciones acertadas, contando los errores que corregiste después. |
 | **ppm recientes** | La media de tus últimas 10 rondas, en cualquier idioma. Decide la duración de la siguiente ronda. |
 | **Récord** | Una ronda que supera a todas las anteriores. Te llevas la etiqueta <code>NUEVO RÉCORD</code>. |
-| **Tecla débil** | macOS: una tecla que fallas más que tus teclas en conjunto, cuando ya tiene al menos 20 pulsaciones. Un par débil es una tecla que fallas más justo después de otra concreta. Las rondas recientes cuentan más, así que una tecla deja de ser débil cuando mejoras. |
+| **Tecla débil** | macOS: una tecla que fallas más que tus teclas en conjunto, cuando ya tiene al menos 20 pulsaciones. Un par débil es una tecla que fallas más justo después de otra concreta. Las pulsaciones recientes de una tecla cuentan más que las antiguas, así que deja de ser débil cuando mejoras; una tecla que dejas de escribir conserva su consejo hasta que la practicas otra vez. |
 | **Consejo** | macOS: una frase por cada tecla o par débil, según lo que escribiste en su lugar: la tecla de al lado, el mismo dedo en otra fila, la otra mano, un estiramiento del índice, una letra saltada, un Shift o un acento que falta o que sobra. El peor aparece bajo los resultados; **Ajustes → Análisis** tiene el mapa del teclado y el resto. |
 | **Práctica adaptativa** | macOS: las citas con más teclas y pares débiles tuyos tienen más probabilidad de salir en la siguiente ronda. |
 

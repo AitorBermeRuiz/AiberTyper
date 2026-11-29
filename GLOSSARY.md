@@ -30,7 +30,7 @@ _Avoid_: score, attempt
 Every round result, in every language and collection.
 
 **Key stats**:
-Hits and misses per key and per pair of keys, and what was typed instead, learned from every finished round. Recent rounds weigh more. Mac only.
+Hits and misses per key and per pair of keys, and what was typed instead, learned from every finished round. The recent keystrokes of a key weigh more than its old ones. Mac only.
 
 **Weak key**, **weak pair**:
 A key the user misses more than their keys overall, or a key missed more right after one particular key. Needs enough keystrokes to count.

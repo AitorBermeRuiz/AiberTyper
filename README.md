@@ -130,7 +130,7 @@ Then press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the t
 | **Accuracy** | The share of keystrokes that were right, counting mistakes you later fixed. |
 | **Recent WPM** | The average of your last 10 rounds, in any language. It sets the length of the next round. |
 | **Record** | A round that beats every earlier one. You get a <code>NUEVO RÉCORD</code> badge. |
-| **Weak key** | macOS: a key you miss more often than your keys overall, once it has at least 20 keystrokes. A weak pair is a key you miss more right after one particular key. Recent rounds count more, so a key stops being weak as you improve. |
+| **Weak key** | macOS: a key you miss more often than your keys overall, once it has at least 20 keystrokes. A weak pair is a key you miss more right after one particular key. The recent keystrokes of a key count more than its old ones, so it stops being weak as you improve; a key you stop typing keeps its tip until you practise it again. |
 | **Tip** | macOS: one sentence per weak key or pair, from what you typed instead: the key next to it, the same finger on another row, the other hand, a stretch of the index finger, a skipped letter, a missing or extra Shift or accent. The worst one shows under the results; **Ajustes → Análisis** has the keyboard map and the rest. |
 | **Adaptive practice** | macOS: quotes with more of your weak keys and pairs are more likely to be picked for the next round. |
 
