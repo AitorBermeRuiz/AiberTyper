@@ -137,9 +137,12 @@ func charsFor(wpm: Double, seconds: Double) -> Int { Int(wpm * 5 * seconds / 60)
 
 /// Whole shuffled quotes whose space-joined text reaches `chars` characters without passing
 /// `maxChars`. Quotes that fit come first; an oversize one is taken only when none fits,
-/// so the round is never empty.
-func pickQuotes(from quotes: [Quote], chars: Int, maxChars: Int) -> [Quote] {
-    let shuffled = quotes.shuffled()
+/// so the round is never empty. With a `weight`, a quote twice as heavy is twice as likely to come first.
+func pickQuotes(from quotes: [Quote], chars: Int, maxChars: Int, weight: ((Quote) -> Double)? = nil) -> [Quote] {
+    // Weighted shuffle (Efraimidis–Spirakis): sort by an exponential draw divided by the weight.
+    let shuffled = weight.map { weight in
+        quotes.map { ($0, -log(Double.random(in: .leastNonzeroMagnitude...1)) / weight($0)) }.sorted { $0.1 < $1.1 }.map(\.0)
+    } ?? quotes.shuffled()
     var picked: [Quote] = []
     var length = -1 // no separator before the first quote
     for next in shuffled.filter({ $0.text.count <= maxChars }) + shuffled.filter({ $0.text.count > maxChars }) where length < chars {

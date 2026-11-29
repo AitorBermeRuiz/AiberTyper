@@ -471,5 +471,79 @@ assert(panelKey("a", kVK_ANSI_A, .command, picking: true) == .ignore && panelKey
 assert(panelKey(",", kVK_ANSI_Comma, .command) == .settings && panelKey(",", kVK_ANSI_Comma, .command, picking: true) == .settings, "⌘,")
 assert(panelKey(",", kVK_ANSI_Comma) == .pass && panelKey(",", kVK_ANSI_Comma, picking: true) == .filter(","), "plain comma")
 
+// Round keeps the keystrokes typed while everything before them was right, with the target characters around them.
+var watched = Round(quotes: [Quote(text: "hola")])
+for text in ["h", "hx", "hxl", "hx", "h", "ho"] { watched.type(text, now: t0) }
+assert(watched.strokes == [
+    Round.Stroke(expected: "h", typed: "h", previous: nil, next: "o"),
+    Round.Stroke(expected: "o", typed: "x", previous: "h", next: "l"), // the "l" typed after this error is not kept
+    Round.Stroke(expected: "o", typed: "o", previous: "h", next: "l"),
+], "strokes \(watched.strokes)")
+assert(accent.strokes == [Round.Stroke(expected: "á", typed: "á", previous: nil, next: nil)], "a composed dead key is one right keystroke")
+
+/// `count` keystrokes on `key`, each typed as `typed`.
+func strokes(_ key: Character, typed: Character, after previous: Character? = nil, count: Int) -> [Round.Stroke] {
+    Array(repeating: Round.Stroke(expected: key, typed: typed, previous: previous, next: nil), count: count)
+}
+
+// A key is weak only once enough keystrokes show it fails more than the rest; its tip names the cause.
+var stats = KeyStats()
+stats.learn(strokes("a", typed: "a", count: 200) + strokes("p", typed: "o", count: 5) + strokes("p", typed: "p", count: 5))
+assert(stats.weakKeys.isEmpty && stats.tips.isEmpty && stats.missRate("p") == nil, "10 keystrokes on p are not enough")
+stats.learn(strokes("p", typed: "o", count: 10) + strokes("p", typed: "p", count: 10))
+assert(stats.weakKeys == ["p"] && stats.weakPairs.isEmpty, "weak \(stats.weakKeys) \(stats.weakPairs)")
+assert(abs(stats.missRate("p")! - 0.5) < 0.001 && stats.missRate("a") == 0, "miss rate")
+assert(stats.tips == ["Fallas «P» el 50% de las veces: escribes «O», la tecla de al lado. La mano derecha se te va hacia la izquierda; recoloca los índices en F y J."], "tips \(stats.tips)")
+
+// Errors spread evenly point at no key.
+var even = KeyStats()
+even.learn("ab".flatMap { strokes($0, typed: $0, count: 90) + strokes($0, typed: "x", count: 10) })
+assert(even.weakKeys.isEmpty && even.tips.isEmpty, "even \(even.weakKeys)")
+
+// A pair is weak when the key fails more after that one key than it does anywhere else.
+var paired = KeyStats()
+paired.learn(strokes("a", typed: "a", count: 300) + strokes("q", typed: "q", after: "u", count: 100)
+    + strokes("q", typed: "w", after: "e", count: 12) + strokes("q", typed: "q", after: "e", count: 12))
+assert(paired.weakPairs == ["eq"], "pairs \(paired.weakPairs)")
+assert(paired.tips.last == "Fallas «Q» sobre todo después de «E» (el 50% de las veces). Las dos van con la mano izquierda: al pulsar «E» la mano se mueve y pierde su sitio. Vuelve a la fila central antes de «Q».", "pair tip \(paired.tips)")
+
+// The other causes: a skipped letter, Shift, an accent, the same finger on another row, the other hand.
+func tip(_ key: Character, typed: Character, next: Character? = nil) -> String {
+    var s = KeyStats()
+    s.learn(strokes("a", typed: "a", count: 200) + Array(repeating: Round.Stroke(expected: key, typed: typed, previous: nil, next: next), count: 20))
+    return s.tips.first ?? ""
+}
+assert(tip("o", typed: "l", next: "l").hasSuffix("te la saltas y escribes la letra siguiente. Tus dedos van por delante; baja el ritmo en esa letra."), tip("o", typed: "l", next: "l"))
+assert(tip("P", typed: "p").hasSuffix("por la mayúscula. Mantén Shift con el meñique de la otra mano hasta soltar la letra."), tip("P", typed: "p"))
+assert(tip("á", typed: "a").hasSuffix("por el acento. Pulsa primero el acento y después la vocal, sin correr entre las dos."), tip("á", typed: "a"))
+assert(tip("o", typed: "l").hasSuffix("escribes «L», el mismo dedo en otra fila. Mueve solo el anular derecho hasta la fila superior, sin desplazar la mano."), tip("o", typed: "l"))
+assert(tip("p", typed: "q").hasSuffix("escribes «Q», la misma posición en la otra mano. «P» va con el meñique derecho."), tip("p", typed: "q"))
+assert(tip(",", typed: ".") == "Fallas «,» el 100% de las veces: sueles escribir «.». Practícala despacio hasta que salga sola.", tip(",", typed: "."))
+
+// Adaptive practice: a quote weighs more the larger the share of its characters that are weak keys or close a
+// weak pair, and pickQuotes puts heavier quotes first more often.
+assert(stats.weight()(Quote(text: "aaaa")) == 1 && stats.weight()(Quote(text: "Papa")) == 16, "2 of 4 characters are weak")
+var onlyPair = KeyStats()
+onlyPair.learn(strokes("q", typed: "q", after: "u", count: 100) + strokes("q", typed: "w", after: "e", count: 12) + strokes("q", typed: "q", after: "e", count: 12))
+assert(onlyPair.weakKeys.isEmpty && onlyPair.weight()(Quote(text: "que eq")) == 6, "1 of 6 characters closes a weak pair")
+assert(pickQuotes(from: four, chars: 3, maxChars: .max, weight: { $0.text == "bbbb" ? 1e12 : 1 }).map(\.text) == ["bbbb"], "weighted pick")
+
+// Session learns from each finished round and keeps the key stats next to the history.
+let coachURL = tempDir().appendingPathComponent("history.json")
+func coachSession() -> Session { Session(history: History(url: coachURL), folder: tempDir(), defaults: freshDefaults()) }
+let coached = coachSession()
+coached.practice("abc")
+for text in ["a", "ax", "a", "ab"] { coached.type(text, now: t0) }
+assert(coached.stats == KeyStats(), "nothing is learned before the round ends")
+coached.type("abc", now: t0.addingTimeInterval(1))
+assert(coached.stats != KeyStats() && coachSession().stats == coached.stats, "stats saved and read back")
+
+// A stats file that cannot be used (unreadable, or counts the app never writes) starts empty.
+let statsURL = coachURL.deletingLastPathComponent().appendingPathComponent("stats.json")
+for broken in ["nope", #"{"keys":{"a":{"hits":-1,"misses":5}},"pairs":{},"slips":{}}"#] {
+    try! Data(broken.utf8).write(to: statsURL)
+    assert(coachSession().stats == KeyStats(), "broken stats: \(broken)")
+}
+
 for suite in suites { UserDefaults.standard.removePersistentDomain(forName: suite) }
 print("self-check OK")

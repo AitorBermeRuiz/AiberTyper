@@ -22,11 +22,16 @@ import Observation
     var visible = false
 
     private var history: History
+    /// What the user gets wrong, learned from every finished round; saved as `stats.json` next to the history.
+    private(set) var stats: KeyStats
+    private let statsURL: URL
     /// Where `lang`, `pack` and `favorites` are saved.
     private let defaults: UserDefaults
 
     init(history: History = History(), folder: URL = Collection.folder, defaults: UserDefaults = .standard) {
         self.history = history
+        statsURL = history.url.deletingLastPathComponent().appendingPathComponent("stats.json")
+        stats = KeyStats(url: statsURL)
         self.folder = folder
         self.defaults = defaults
         favorites = Set(defaults.stringArray(forKey: "favorites") ?? [])
@@ -40,7 +45,7 @@ import Observation
         // First run has no history: assume an average typist (40 wpm).
         let wpm = history.recentWPM ?? 40
         round = Round(quotes: pickQuotes(from: collection.quotes(lang), chars: charsFor(wpm: wpm, seconds: .random(in: 30...60)),
-                                            maxChars: charsFor(wpm: wpm, seconds: 90)))
+                                            maxChars: charsFor(wpm: wpm, seconds: 90), weight: stats.weight()))
         result = nil
         isRecord = false
         note = ""
@@ -153,6 +158,9 @@ import Observation
         } catch {
             note = "No se pudo guardar el historial: \(error.localizedDescription)"
         }
+        stats.learn(round.strokes)
+        // shortcut: the last instance to finish a round wins, re-read and merge like History.add if two instances ever matter.
+        try? JSONEncoder().encode(stats).write(to: statsURL, options: .atomic)
         self.result = result
     }
 
