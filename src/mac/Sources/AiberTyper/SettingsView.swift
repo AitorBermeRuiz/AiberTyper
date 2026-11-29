@@ -2,13 +2,13 @@ import SwiftUI
 
 /// The tab shown in the settings window. `@StateObject` works without the SwiftUI macro plugin missing from this toolchain.
 final class SettingsTab: ObservableObject {
-    enum Tab: String, CaseIterable { case ajustes = "Ajustes", colecciones = "Colecciones", historial = "Historial" }
+    enum Tab: String, CaseIterable { case ajustes = "Ajustes", colecciones = "Colecciones", historial = "Historial", analisis = "Análisis" }
     @Published var tab = Tab.ajustes
     /// Bar clicked in Historial, as an index into the last 20 rounds; nil means the latest one.
     @Published var bar: Int?
 }
 
-/// Settings window: Ajustes, Colecciones and Historial tabs.
+/// Settings window: Ajustes, Colecciones, Historial and Análisis tabs.
 struct SettingsView: View {
     let session: Session
     let hotKey: String
@@ -31,6 +31,7 @@ struct SettingsView: View {
                 case .ajustes: ajustes
                 case .colecciones: colecciones
                 case .historial: historial
+                case .analisis: analisis
                 }
             }
             .padding(.horizontal, 28).padding(.bottom, 24)
@@ -55,6 +56,7 @@ struct SettingsView: View {
                 tabButton(.ajustes, icon: "keyboard")
                 tabButton(.colecciones, icon: "books.vertical")
                 tabButton(.historial, icon: "chart.line.uptrend.xyaxis")
+                tabButton(.analisis, icon: "lightbulb")
             }
         }
         .padding(.bottom, 8)
@@ -304,6 +306,53 @@ struct SettingsView: View {
             Text(caption).font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Análisis
+
+    private var analisis: some View {
+        let tips = session.stats.tips.prefix(4)
+        return VStack(alignment: .leading, spacing: 0) {
+            section("Teclas")
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(KeyStats.rows.enumerated()), id: \.offset) { row, letters in
+                    HStack(spacing: 6) {
+                        ForEach(letters, id: \.self) { keycap(String($0)) }
+                    }
+                    .padding(.leading, [0, 13, 39][row]) // a quarter and three quarters of a key, like a keyboard
+                }
+            }
+            section("Consejos")
+            if tips.isEmpty {
+                Text("Todavía no hay suficientes datos. Los consejos aparecen cuando una tecla falla más que el resto.")
+                    .font(.system(size: 13, design: .rounded)).foregroundStyle(muted)
+            } else {
+                // Four three-line tips are taller than the room left under the keys.
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(tips, id: \.self) {
+                            Text($0).font(.system(size: 13, design: .rounded)).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+    }
+
+    /// One key of the heat map: the more it fails, the stronger the fill, full at 20 % of misses.
+    private func keycap(_ key: String) -> some View {
+        let percent = session.stats.missRate(key).map { Int(($0 * 100).rounded()) }
+        return VStack(spacing: 1) {
+            Text(key.uppercased()).font(G.mono(14).weight(.semibold)).foregroundStyle(percent == nil ? muted : G.fg)
+            if let percent { Text("\(percent)%").font(G.mono(10)) }
+        }
+        .frame(width: 46, height: 42)
+        // 0.8 at most: the text on solid neon falls under 4.5:1 contrast.
+        .background(RoundedRectangle(cornerRadius: 6).fill(G.neon.opacity(0.8 * min(Double(percent ?? 0) / 20, 1))))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(border, lineWidth: 1))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(percent.map { "\(key.uppercased()): falla el \($0)%" } ?? "\(key.uppercased()): sin datos suficientes")
     }
 
     /// "Hoy, 22:41", "Ayer, 19:05" or "3 oct, 18:20".

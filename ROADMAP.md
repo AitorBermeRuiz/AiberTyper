@@ -6,6 +6,9 @@ Known limits and work planned for later. Nothing here is scheduled.
 - Picker: no scroll, no mouse wheel handling for long lists.
 - Shortcut recorder inside the picker.
 - Distribution through the gentle-shell installer.
+- Key stats, tips and adaptive practice are Mac only; the Windows app has none of them (`KeyStats.swift` has no Go port).
+- Key stats count errors only. Slow keys and pairs (time between keystrokes) are not measured.
+- Tips assume QWERTY letter positions (Spanish and US keyboards). Dvorak or AZERTY users get wrong finger names; reading the keyboard layout would fix it.
 - Windows: code signing. Unsigned, SmartScreen warns on browser downloads and Smart App Control (Windows 11) blocks the app. `release.yml` signs through SignPath once the project is accepted (README "Code signing policy").
 - Windows: a start-at-sign-in option, a native arm64 build (needs GDI+ calls without float arguments), winget.
 - Windows: the panel is drawn by hand and exposes nothing to screen readers (the Mac app labels every element for VoiceOver); it needs a UI Automation provider.

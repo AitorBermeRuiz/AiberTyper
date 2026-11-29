@@ -83,7 +83,7 @@ struct KeyStats: Codable, Equatable {
     // MARK: Tips
 
     // shortcut: assumes QWERTY letter positions (the same on Spanish and US keyboards), read the layout when a Dvorak or AZERTY user asks.
-    private static let rows = ["qwertyuiop", "asdfghjklñ", "zxcvbnm"].map { Array($0) }
+    static let rows = ["qwertyuiop", "asdfghjklñ", "zxcvbnm"].map { Array($0) }
     private static let rowNames = ["superior", "central", "inferior"]
     private static let fingers = ["meñique", "anular", "corazón", "índice", "índice", "índice", "índice", "corazón", "anular", "meñique"]
 
@@ -120,6 +120,9 @@ struct KeyStats: Codable, Equatable {
         }
         let typed = head + ": escribes \(Self.name(instead))"
         if at.row == other.row, abs(at.column - other.column) == 1 {
+            if Self.finger(at.column) == Self.finger(other.column) {
+                return typed + ", la tecla de al lado. Las dos van con el \(Self.finger(at.column)): estira solo el dedo hasta \(Self.name(key)) y devuélvelo a su sitio."
+            }
             return typed + ", la tecla de al lado. La mano \(Self.hand(at.column)) se te va hacia la \(Self.hand(other.column < at.column ? 0 : 9)); recoloca los índices en F y J."
         }
         if at.column == other.column {

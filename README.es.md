@@ -45,6 +45,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 - **Escribe como un campo de texto normal.** Los acentos y las teclas muertas (´ + a → á, ñ) se componen como siempre: el español es de primera.
 - **Citas que merece la pena escribir.** Seis colecciones incluidas, en español e inglés, y cada cita temática con su fuente.
 - **Tu historial.** Cada ronda terminada se guarda en tu Mac; la pantalla de resultados muestra tu récord, cómo vas frente a tu media y tus últimas 20 rondas.
+- **Aprende tus teclas débiles (macOS).** La app cuenta qué teclas y qué pares de teclas fallas, te dice por qué en un consejo corto y elige citas que las practican.
 - **Tus propios textos.** Importa cualquier colección en JSON y marca tus favoritas.
 
 <table>
@@ -129,6 +130,9 @@ Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación
 | **Precisión** | La proporción de pulsaciones acertadas, contando los errores que corregiste después. |
 | **ppm recientes** | La media de tus últimas 10 rondas, en cualquier idioma. Decide la duración de la siguiente ronda. |
 | **Récord** | Una ronda que supera a todas las anteriores. Te llevas la etiqueta <code>NUEVO RÉCORD</code>. |
+| **Tecla débil** | macOS: una tecla que fallas más que tus teclas en conjunto, cuando ya tiene al menos 20 pulsaciones. Un par débil es una tecla que fallas más justo después de otra concreta. Las rondas recientes cuentan más, así que una tecla deja de ser débil cuando mejoras. |
+| **Consejo** | macOS: una frase por cada tecla o par débil, según lo que escribiste en su lugar: la tecla de al lado, el mismo dedo en otra fila, la otra mano, un estiramiento del índice, una letra saltada, Shift o un acento. El peor aparece bajo los resultados; **Ajustes → Análisis** tiene el mapa del teclado y el resto. |
+| **Práctica adaptativa** | macOS: las citas con más teclas y pares débiles tuyos tienen más probabilidad de salir en la siguiente ronda. |
 
 La interfaz está en español. Las citas, en español o en inglés: <kbd>Tab</kbd> cambia de idioma.
 
@@ -199,7 +203,7 @@ Los archivos viven en `~/Library/Application Support/AiberTyper/Colecciones`. En
 - **Importar…** (**Importar colección…** en el menú de la bandeja de Windows; también en el selector) explica primero el formato (con la casilla "No volver a mostrar este mensaje nunca más"), luego comprueba los archivos que elijas y copia los válidos en esa carpeta. Si ya existe un archivo con el mismo nombre, se mueve a la Papelera antes de escribir el nuevo; reimportar un archivo de la propia carpeta es seguro.
 - **Abrir carpeta** (**Abrir carpeta de colecciones** en la bandeja de Windows) abre la carpeta para editar o borrar archivos a mano. Los cambios aparecen la próxima vez que abras el selector o Ajustes.
 
-En macOS, **Ajustes → Ajustes** también tiene el idioma y la casilla "Mostrar el formato al importar"; **Ajustes → Historial** muestra tu media, tu récord, la precisión media, las últimas 20 rondas (haz clic en una barra para ver la velocidad, la precisión y el tiempo de esa ronda) y las más recientes.
+En macOS, **Ajustes → Ajustes** también tiene el idioma y la casilla "Mostrar el formato al importar"; **Ajustes → Historial** muestra tu media, tu récord, la precisión media, las últimas 20 rondas (haz clic en una barra para ver la velocidad, la precisión y el tiempo de esa ronda) y las más recientes; **Ajustes → Análisis** muestra cuánto fallas cada tecla de letra y tus consejos. Los consejos nombran los dedos según las posiciones de las letras en QWERTY, que comparten los teclados español y estadounidense.
 
 Mira [`examples/Programming.json`](examples/Programming.json) para un ejemplo listo para importar.
 
@@ -210,6 +214,7 @@ Todo se queda en tu ordenador. La app no hace ninguna petición de red.
 | Qué | Dónde |
 |---|---|
 | Rondas terminadas | `~/Library/Application Support/AiberTyper/history.json` |
+| Aciertos y fallos por tecla (macOS; solo recuentos, nunca lo que escribiste) | `~/Library/Application Support/AiberTyper/stats.json` |
 | Tus colecciones | `~/Library/Application Support/AiberTyper/Colecciones/` |
 | Idioma, colección, favoritas, atajo | `defaults read com.aiber.AiberTyper` |
 

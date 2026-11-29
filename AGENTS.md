@@ -19,9 +19,10 @@ AiberTyper is a macOS menu bar app for typing practice. The user presses a globa
 | `src/windows/` | The Windows app, a Go module (`go.mod`), with `build.sh` and `test.sh`. |
 | `src/mac/Sources/AiberTyper/main.swift` | `AppDelegate`: status item and menu, the floating `NSPanel`, the local key monitor (performs `PanelKey`), the import dialogs, the shortcut dialog. |
 | `src/mac/Sources/AiberTyper/Session.swift` | `@Observable` state: the current `Round`, its saved result and record, collection picker, favorites, history. |
-| `src/mac/Sources/AiberTyper/Round.swift` | `Round`: one attempt at a text. Typing rules (dead keys, corrected errors), live score, current source. No history or settings. |
+| `src/mac/Sources/AiberTyper/Round.swift` | `Round`: one attempt at a text. Typing rules (dead keys, corrected errors), live score, current source, and the `strokes` that `KeyStats` learns from. No history or settings. |
+| `src/mac/Sources/AiberTyper/KeyStats.swift` | `KeyStats`: hits and misses per key and pair, weak keys and pairs, the Spanish tips, and the quote weight for adaptive practice. Mac only, no Go port. |
 | `src/mac/Sources/AiberTyper/TyperView.swift` | SwiftUI views: typing, picker, results. Palette `G` lives here. |
-| `src/mac/Sources/AiberTyper/SettingsView.swift` | Settings window (menu bar **Ajustes…**, ⌘,): Ajustes, Colecciones and Historial tabs. Mac only for now. |
+| `src/mac/Sources/AiberTyper/SettingsView.swift` | Settings window (menu bar **Ajustes…**, ⌘,): Ajustes, Colecciones, Historial and Análisis tabs. Mac only for now. |
 | `src/mac/Sources/AiberTyper/Typing.swift` | Pure logic: `Lang`, `Quote`, `Collection` (JSON parse and load), `History`, `wrapLines`, `lineWindow`, `pickQuotes`, `charsFor`. |
 | `src/mac/Sources/AiberTyper/HotKey.swift` | `HotKey` model, Carbon hot key registration. |
 | `src/mac/Sources/AiberTyper/Keys.swift` | `PanelKey(event:picking:)`: what each key does in the typing view and in the picker. |
@@ -44,7 +45,7 @@ AiberTyper is a macOS menu bar app for typing practice. The user presses a globa
 
 ## Commands
 
-- `src/mac/test.sh`: compiles `Typing`, `Round`, `Session`, `HotKey`, `Keys`, `Texts*` and `src/mac/Tests/main.swift` with `swiftc` and runs the self-check. Must print `self-check OK`.
+- `src/mac/test.sh`: compiles `Typing`, `Round`, `KeyStats`, `Session`, `HotKey`, `Keys`, `Texts*` and `src/mac/Tests/main.swift` with `swiftc` and runs the self-check. Must print `self-check OK`.
 - `src/mac/build.sh`: `swift build -c release` and assembles `build/AiberTyper.app` (ad-hoc signed). Optional env: `VERSION`, `UNIVERSAL=1` (arm64 + x86_64), `SIGN_IDENTITY` (Developer ID, hardened runtime).
 - `install/cask.sh <version> <sha256> [notarized 0|1, default 0]`: prints the Homebrew cask; `install/test-cask.sh` checks it (run in CI). Unnotarized casks strip the quarantine flag in `postflight_steps`.
 - `install/install.sh`: one-line installer (`curl -fsSL https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/install/install.sh | bash`); downloads the latest release zip into `/Applications` and opens it. curl sets no quarantine flag, so unnotarized builds open too.
@@ -81,6 +82,7 @@ Say in the report that the app was restarted and with which build. The user has 
 - **Live stats**: `TimelineView` ticks twice a second only while the panel is visible and a round has started. Keep that cost; do not add timers.
 - **Manual wrap**: text is wrapped by hand, using the monospaced advance of SF Mono (`G.mono`; UI text uses SF Pro Rounded). `G.charsPerLine` is computed once. A proportional font would need real text layout measurement.
 - **Score**: WPM counts correct characters only. Accuracy counts every keystroke, including corrected mistakes. The code is `Round.live`; test typing rules on a bare `Round`, without a `Session`.
+- **Key stats** (Mac only): `Round.strokes` keeps the keystrokes typed while everything before them was right; a finished round is added with `KeyStats.learn`, which first fades the older counts by 2 %. A key or pair is weak when it has 20 keystrokes and the lower end of its miss rate (Wilson, 90 %) is above the user's overall miss rate; a pair must also beat its own key's rate. `tips` explains each from the most frequent slip. `Session.newRound` passes `stats.weight()` to `pickQuotes`, so quotes with more weak keys come first more often. `Round` and `pickQuotes` must keep the outputs the Go port mirrors: `src/mac/export-shared.sh` has to leave `src/windows/shared` unchanged.
 - **Round length**: quotes are picked to fill 30–60 s at the user's recent WPM (`History.recentWPM`, default 40), capped at 90 s.
 
 ## Windows port
@@ -99,6 +101,7 @@ The Swift code is the reference; `src/windows/` follows it. For every change, ke
 - `UserDefaults`: `lang`, `pack` (collection id), `favorites`, `hotKey` (JSON; a saved shortcut the recorder would refuse falls back to ⌥⇧T), `hideImportHelp`. `Session` reads and writes its three keys through the store it is given (`.standard` in the app); each test passes a suite of its own (`freshDefaults()`), so test sessions never share settings.
 - Migration from the old name (AitorTyper): at launch `migrateDefaults` copies those keys from the `com.aitor.AitorTyper` domain when the new one lacks them; `History` merges `AitorTyper/history.json` rounds it does not have; `Collection.load` copies `AitorTyper/Colecciones` only while `AiberTyper/Colecciones` does not exist, so files deleted later stay deleted. The old files are never deleted (the cask `zap` removes both).
 - `~/Library/Application Support/AiberTyper/history.json`: finished rounds. Only a missing file means empty history. Any other read or decode error, at launch or when `add()` re-reads the file later, makes the history read-only: rounds are not saved, the file is kept as is and a note is shown. A round whose `wpm`, `accuracy` or `seconds` is outside what the app writes counts as a decode error (`History.load`; `plausible` in Go). `add()` re-reads the file before appending, so two instances do not erase each other's rounds.
+- `stats.json`, next to `history.json` (`Session` derives the path from the history's, so tests and the bench never touch the user's): the key stats, counts only. A missing or unreadable file, or one with negative counts, starts empty and is overwritten when the next round ends. The last instance to finish a round wins.
 - `~/Library/Application Support/AiberTyper/Colecciones/*.json`: user collections. The format and what is skipped or refused are documented once, in `README.md` ("Your own collections"); the code is `Collection.parse`, `Collection.load` and `Collection.install` (import).
 - Collection ids: built-in `general`, `stoic`, `programming`, `art-of-war`, `cinema` and `books`; files are `file:<name>.json`. A selected collection whose file disappears or fails to load falls back to `general` in memory only; the saved `pack` is kept, so it comes back when the file loads again.
 
