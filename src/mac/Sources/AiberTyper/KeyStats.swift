@@ -1,7 +1,8 @@
 import Foundation
 
 /// What the user gets wrong, learned from the keystrokes of every finished round: counts per key and per pair
-/// of keys, and what was typed instead. Recent rounds weigh more, so it follows the user as they improve.
+/// of keys, and what was typed instead. For the keys and pairs a round contains, recent rounds weigh more, so it
+/// follows the user as they improve; a key the user stops typing keeps its counts.
 struct KeyStats: Codable, Equatable {
     struct Tally: Codable, Equatable {
         var hits = 0.0, misses = 0.0
@@ -20,6 +21,7 @@ struct KeyStats: Codable, Equatable {
     /// Stands for the typed character when the user jumped to the letter after the expected one.
     private static let skipped = "skip"
 
+    // The names of these three properties are the `stats.json` format: renaming one drops the saved stats.
     /// By expected key, lowercased.
     private var keys: [String: Tally] = [:]
     /// By the key before plus the expected key, both lowercased.
@@ -27,16 +29,24 @@ struct KeyStats: Codable, Equatable {
     /// By expected key: what was typed instead, and how often.
     private var slips: [String: [String: Double]] = [:]
 
-    /// Adds the keystrokes of one round. Each round fades the ones before it: after 34 rounds a keystroke counts half.
+    /// Adds the keystrokes of one round. First it fades by 2 % the counts of the keys and pairs the round contains,
+    /// once each: a keystroke counts half after 34 rounds with its key, and a key the round lacks keeps its counts.
     mutating func learn(_ strokes: [Round.Stroke]) {
         let fade = 0.98
-        keys = keys.mapValues { Tally(hits: $0.hits * fade, misses: $0.misses * fade) }
-        pairs = pairs.mapValues { Tally(hits: $0.hits * fade, misses: $0.misses * fade) }
-        slips = slips.mapValues { $0.mapValues { $0 * fade } }
-        for stroke in strokes {
-            let key = String(stroke.expected).lowercased(), hit = stroke.typed == stroke.expected
+        let faded = { (tally: Tally) in Tally(hits: tally.hits * fade, misses: tally.misses * fade) }
+        let round = strokes.map { stroke in
+            let key = String(stroke.expected).lowercased()
+            return (stroke: stroke, key: key, pair: stroke.previous.map { String($0).lowercased() + key })
+        }
+        for key in Set(round.map(\.key)) {
+            keys[key] = keys[key].map(faded)
+            slips[key] = slips[key]?.mapValues { $0 * fade }
+        }
+        for pair in Set(round.compactMap(\.pair)) { pairs[pair] = pairs[pair].map(faded) }
+        for (stroke, key, pair) in round {
+            let hit = stroke.typed == stroke.expected
             keys[key, default: Tally()].add(hit: hit)
-            if let previous = stroke.previous { pairs[String(previous).lowercased() + key, default: Tally()].add(hit: hit) }
+            if let pair { pairs[pair, default: Tally()].add(hit: hit) }
             if !hit { slips[key, default: [:]][stroke.typed == stroke.next ? Self.skipped : String(stroke.typed), default: 0] += 1 }
         }
     }
@@ -86,6 +96,8 @@ struct KeyStats: Codable, Equatable {
     static let rows = ["qwertyuiop", "asdfghjklñ", "zxcvbnm"].map { Array($0) }
     private static let rowNames = ["superior", "central", "inferior"]
     private static let fingers = ["meñique", "anular", "corazón", "índice", "índice", "índice", "índice", "corazón", "anular", "meñique"]
+    /// Letter columns of a full row: the left hand types the first half, and a key mirrors the one at `columns - 1 - column`.
+    private static let columns = 10
 
     /// Where the letter key that types `key` sits; nil for anything that is not a letter.
     private static func place(_ key: String) -> (row: Int, column: Int)? {
@@ -98,8 +110,11 @@ struct KeyStats: Codable, Equatable {
     }
 
     private static func unaccented(_ key: String) -> String { key.folding(options: .diacriticInsensitive, locale: nil) }
-    private static func hand(_ column: Int) -> String { column < 5 ? "izquierda" : "derecha" }
-    private static func finger(_ column: Int) -> String { fingers[column] + (column < 5 ? " izquierdo" : " derecho") }
+    private static func isLeft(_ column: Int) -> Bool { column < columns / 2 }
+    /// Which finger types `column`: one number per finger, since each index finger covers two columns (3 and 4, 5 and 6).
+    private static func fingerID(_ column: Int) -> Int { column == 4 ? 3 : column == 5 ? 6 : column }
+    private static func hand(left: Bool) -> String { left ? "izquierda" : "derecha" }
+    private static func finger(_ column: Int) -> String { fingers[column] + (isLeft(column) ? " izquierdo" : " derecho") }
     private static func name(_ key: String) -> String { key == " " ? "«espacio»" : "«\(key.uppercased())»" }
     private static func percent(_ tally: Tally) -> String { "\(Int((tally.rate * 100).rounded()))%" }
 
@@ -123,15 +138,15 @@ struct KeyStats: Codable, Equatable {
         }
         let typed = head + ": escribes \(Self.name(instead))"
         if at.row == other.row, abs(at.column - other.column) == 1 {
-            if Self.finger(at.column) == Self.finger(other.column) {
+            if Self.fingerID(at.column) == Self.fingerID(other.column) {
                 return typed + ", la tecla de al lado. Las dos van con el \(Self.finger(at.column)): estira solo el dedo hasta \(Self.name(key)) y devuélvelo a su sitio."
             }
-            return typed + ", la tecla de al lado. La mano \(Self.hand(at.column)) se te va hacia la \(Self.hand(other.column < at.column ? 0 : 9)); recoloca los índices en F y J."
+            return typed + ", la tecla de al lado. La mano \(Self.hand(left: Self.isLeft(at.column))) se te va hacia la \(Self.hand(left: other.column < at.column)); recoloca los índices en F y J."
         }
         if at.column == other.column {
             return typed + ", el mismo dedo en otra fila. Mueve solo el \(Self.finger(at.column)) hasta la fila \(Self.rowNames[at.row]), sin desplazar la mano."
         }
-        if at.row == other.row, at.column + other.column == 9 {
+        if at.row == other.row, at.column + other.column == Self.columns - 1 {
             return typed + ", la misma posición en la otra mano. \(Self.name(key)) va con el \(Self.finger(at.column))."
         }
         return head + ": sueles escribir \(Self.name(instead)). \(Self.name(key)) va con el \(Self.finger(at.column)); practícala despacio hasta que salga sola."
@@ -143,11 +158,11 @@ struct KeyStats: Codable, Equatable {
         guard let tally = pairs[pair], let a = Self.place(first), let b = Self.place(key) else { return nil }
         let head = "Fallas \(Self.name(key)) sobre todo después de \(Self.name(first)) (el \(Self.percent(tally)) de las veces). "
         if first == key { return head + "Es una letra doble: pulsa dos veces con calma, sin rebotar el dedo." }
-        if Self.finger(a.column) == Self.finger(b.column) {
+        if Self.fingerID(a.column) == Self.fingerID(b.column) {
             return head + "Las dos van con el \(Self.finger(b.column)): ese salto es lento, baja el ritmo ahí."
         }
-        if Self.hand(a.column) == Self.hand(b.column) {
-            return head + "Las dos van con la mano \(Self.hand(b.column)): al pulsar \(Self.name(first)) la mano se mueve y pierde su sitio. Vuelve a la fila central antes de \(Self.name(key))."
+        if Self.isLeft(a.column) == Self.isLeft(b.column) {
+            return head + "Las dos van con la mano \(Self.hand(left: Self.isLeft(b.column))): al pulsar \(Self.name(first)) la mano se mueve y pierde su sitio. Vuelve a la fila central antes de \(Self.name(key))."
         }
         return head + "Van con manos distintas: no cambies de mano con prisa y mantén los índices en F y J."
     }

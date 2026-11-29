@@ -480,6 +480,10 @@ assert(watched.strokes == [
     Round.Stroke(expected: "o", typed: "o", previous: "h", next: "l"),
 ], "strokes \(watched.strokes)")
 assert(accent.strokes == [Round.Stroke(expected: "á", typed: "á", previous: nil, next: nil)], "a composed dead key is one right keystroke")
+// An accent composed after a wrong letter changes no stroke: its position recorded none.
+var lateAccent = Round(quotes: [Quote(text: "aá")])
+for text in ["x", "x´", "xá"] { lateAccent.type(text, now: t0) }
+assert(lateAccent.strokes == [Round.Stroke(expected: "a", typed: "x", previous: nil, next: "á")], "late accent \(lateAccent.strokes)")
 
 /// `count` keystrokes on `key`, each typed as `typed`.
 func strokes(_ key: Character, typed: Character, after previous: Character? = nil, count: Int) -> [Round.Stroke] {
@@ -495,10 +499,13 @@ assert(stats.weakKeys == ["p"] && stats.weakPairs.isEmpty, "weak \(stats.weakKey
 assert(abs(stats.missRate("p")! - 0.5) < 0.001 && stats.missRate("a") == 0, "miss rate")
 assert(stats.tips == ["Fallas «P» el 50% de las veces: escribes «O», la tecla de al lado. La mano derecha se te va hacia la izquierda; recoloca los índices en F y J."], "tips \(stats.tips)")
 
-// Rounds fade the ones before them: a weak key that stops coming up stops counting.
+// Rounds fade only the keys and pairs they contain: a weak key that stops coming up keeps its tip, and one
+// practised without misses forgets the old ones faster than plain counts would.
 var faded = stats
 for _ in 0..<30 { faded.learn(strokes("a", typed: "a", count: 10)) }
-assert(faded.weakKeys.isEmpty && faded.missRate("p") == nil, "faded \(faded.weakKeys)")
+assert(faded.weakKeys == ["p"] && abs((faded.missRate("p") ?? 0) - 0.5) < 0.001, "kept \(faded.weakKeys) \(String(describing: faded.missRate("p")))")
+for _ in 0..<20 { faded.learn(strokes("p", typed: "p", count: 5)) }
+assert((faded.missRate("p") ?? 1) < 0.105, "faded \(String(describing: faded.missRate("p")))") // 14.9/129.8 = 0.115 without fading
 
 // Errors spread evenly point at no key.
 var even = KeyStats()
@@ -547,9 +554,27 @@ assert(coached.stats == KeyStats(), "nothing is learned before the round ends")
 coached.type("abc", now: t0.addingTimeInterval(1))
 assert(coached.stats != KeyStats() && coachSession().stats == coached.stats, "stats saved and read back")
 
+// The names in stats.json are its format: a file written with them by hand loads.
+let pinnedJSON = #"{"keys":{"a":{"hits":200,"misses":0},"p":{"hits":15,"misses":15}},"pairs":{},"slips":{"p":{"o":15}}}"#
+let pinnedURL = tempDir().appendingPathComponent("history.json")
+try! Data(pinnedJSON.utf8).write(to: pinnedURL.deletingLastPathComponent().appendingPathComponent("stats.json"))
+let pinned = Session(history: History(url: pinnedURL), folder: tempDir(), defaults: freshDefaults())
+assert(pinned.stats.missRate("p") == 0.5 && pinned.stats.weakKeys == ["p"], "pinned \(pinned.stats)")
+
+// newRound weighs the quotes with the stats: the one full of the weak key comes first in 31 of 32 rounds, not in half.
+// Each round holds exactly one quote: two would pass the 300-character cap.
+let drills = ["p", "a"].map { Quote(text: String(repeating: $0, count: 150)) }
+let drill = Collection(id: "drill", name: "Drill", es: drills, en: drills)
+var weakFirst = 0
+for _ in 0..<40 {
+    pinned.choose(drill)
+    if pinned.round.target.hasPrefix("p") { weakFirst += 1 }
+}
+assert(weakFirst >= 30, "weak quote first in \(weakFirst) of 40 rounds")
+
 // A stats file that cannot be used (unreadable, or counts the app never writes) starts empty.
 let statsURL = coachURL.deletingLastPathComponent().appendingPathComponent("stats.json")
-for broken in ["nope", #"{"keys":{"a":{"hits":-1,"misses":5}},"pairs":{},"slips":{}}"#] {
+for broken in ["nope", pinnedJSON.replacingOccurrences(of: #""misses":15"#, with: #""misses":-15"#)] {
     try! Data(broken.utf8).write(to: statsURL)
     assert(coachSession().stats == KeyStats(), "broken stats: \(broken)")
 }
