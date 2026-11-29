@@ -59,11 +59,11 @@ struct KeyStats: Codable, Equatable {
     /// Weighs a quote for `pickQuotes`: 1 with nothing weak in it, 31 when every character is a weak key or closes
     /// a weak pair. A typical text holds a few percent of them, so the weak ones come up about twice as often.
     func weight() -> (Quote) -> Double {
-        let keys = Set(weakKeys), pairs = Set(weakPairs)
+        let weakKeySet = Set(weakKeys), weakPairSet = Set(weakPairs)
         return { quote in
             let chars = Array(quote.text.lowercased()).map { String($0) }
-            let weak = chars.indices.filter { keys.contains(chars[$0]) || $0 > 0 && pairs.contains(chars[$0 - 1] + chars[$0]) }.count
-            return 1 + 30 * Double(weak) / Double(max(chars.count, 1))
+            let count = chars.indices.filter { weakKeySet.contains(chars[$0]) || $0 > 0 && weakPairSet.contains(chars[$0 - 1] + chars[$0]) }.count
+            return 1 + 30 * Double(count) / Double(max(chars.count, 1))
         }
     }
 
@@ -111,8 +111,11 @@ struct KeyStats: Codable, Equatable {
         if instead == Self.skipped {
             return head + ": te la saltas y escribes la letra siguiente. Tus dedos van por delante; baja el ritmo en esa letra."
         }
-        if lower == key { return head + " por la mayúscula. Mantén Shift con el meñique de la otra mano hasta soltar la letra." }
+        // Keys are lowercased, so a slip equal to the key is a capital that came out lowercase; the other case is the reverse.
+        if instead == key { return head + " por la mayúscula. Mantén Shift con el meñique de la otra mano hasta soltar la letra." }
+        if lower == key { return head + " por una mayúscula de más. Suelta Shift antes de pulsar la letra." }
         if ![key, lower].contains("ñ"), Self.unaccented(lower) == Self.unaccented(key) {
+            if Self.unaccented(key) == key { return head + " por un acento de más. Mira si la palabra lo lleva antes de pulsar el acento." }
             return head + " por el acento. Pulsa primero el acento y después la vocal, sin correr entre las dos."
         }
         guard let at = Self.place(key), let other = Self.place(instead) else {
