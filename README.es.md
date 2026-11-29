@@ -131,7 +131,7 @@ Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación
 | **ppm recientes** | La media de tus últimas 10 rondas, en cualquier idioma. Decide la duración de la siguiente ronda. |
 | **Récord** | Una ronda que supera a todas las anteriores. Te llevas la etiqueta <code>NUEVO RÉCORD</code>. |
 | **Tecla débil** | macOS: una tecla que fallas más que tus teclas en conjunto, cuando ya tiene al menos 20 pulsaciones. Un par débil es una tecla que fallas más justo después de otra concreta. Las rondas recientes cuentan más, así que una tecla deja de ser débil cuando mejoras. |
-| **Consejo** | macOS: una frase por cada tecla o par débil, según lo que escribiste en su lugar: la tecla de al lado, el mismo dedo en otra fila, la otra mano, un estiramiento del índice, una letra saltada, Shift o un acento. El peor aparece bajo los resultados; **Ajustes → Análisis** tiene el mapa del teclado y el resto. |
+| **Consejo** | macOS: una frase por cada tecla o par débil, según lo que escribiste en su lugar: la tecla de al lado, el mismo dedo en otra fila, la otra mano, un estiramiento del índice, una letra saltada, un Shift o un acento que falta o que sobra. El peor aparece bajo los resultados; **Ajustes → Análisis** tiene el mapa del teclado y el resto. |
 | **Práctica adaptativa** | macOS: las citas con más teclas y pares débiles tuyos tienen más probabilidad de salir en la siguiente ronda. |
 
 La interfaz está en español. Las citas, en español o en inglés: <kbd>Tab</kbd> cambia de idioma.
@@ -214,7 +214,7 @@ Todo se queda en tu ordenador. La app no hace ninguna petición de red.
 | Qué | Dónde |
 |---|---|
 | Rondas terminadas | `~/Library/Application Support/AiberTyper/history.json` |
-| Aciertos y fallos por tecla (macOS; solo recuentos, nunca lo que escribiste) | `~/Library/Application Support/AiberTyper/stats.json` |
+| Aciertos y fallos por tecla (macOS; totales por tecla, incluida la tecla que pulsaste en su lugar; sin registro de lo que escribiste) | `~/Library/Application Support/AiberTyper/stats.json` |
 | Tus colecciones | `~/Library/Application Support/AiberTyper/Colecciones/` |
 | Idioma, colección, favoritas, atajo | `defaults read com.aiber.AiberTyper` |
 

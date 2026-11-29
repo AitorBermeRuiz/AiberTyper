@@ -495,6 +495,11 @@ assert(stats.weakKeys == ["p"] && stats.weakPairs.isEmpty, "weak \(stats.weakKey
 assert(abs(stats.missRate("p")! - 0.5) < 0.001 && stats.missRate("a") == 0, "miss rate")
 assert(stats.tips == ["Fallas «P» el 50% de las veces: escribes «O», la tecla de al lado. La mano derecha se te va hacia la izquierda; recoloca los índices en F y J."], "tips \(stats.tips)")
 
+// Rounds fade the ones before them: a weak key that stops coming up stops counting.
+var faded = stats
+for _ in 0..<30 { faded.learn(strokes("a", typed: "a", count: 10)) }
+assert(faded.weakKeys.isEmpty && faded.missRate("p") == nil, "faded \(faded.weakKeys)")
+
 // Errors spread evenly point at no key.
 var even = KeyStats()
 even.learn("ab".flatMap { strokes($0, typed: $0, count: 90) + strokes($0, typed: "x", count: 10) })
@@ -518,6 +523,9 @@ assert(tip("P", typed: "p").hasSuffix("por la mayúscula. Mantén Shift con el m
 assert(tip("á", typed: "a").hasSuffix("por el acento. Pulsa primero el acento y después la vocal, sin correr entre las dos."), tip("á", typed: "a"))
 assert(tip("o", typed: "l").hasSuffix("escribes «L», el mismo dedo en otra fila. Mueve solo el anular derecho hasta la fila superior, sin desplazar la mano."), tip("o", typed: "l"))
 assert(tip("p", typed: "q").hasSuffix("escribes «Q», la misma posición en la otra mano. «P» va con el meñique derecho."), tip("p", typed: "q"))
+// Shift and accents fail both ways: one missing, or one too many.
+assert(tip("p", typed: "P").hasSuffix("por una mayúscula de más. Suelta Shift antes de pulsar la letra."), tip("p", typed: "P"))
+assert(tip("e", typed: "é").hasSuffix("por un acento de más. Mira si la palabra lo lleva antes de pulsar el acento."), tip("e", typed: "é"))
 assert(tip("b", typed: "v").hasSuffix("escribes «V», la tecla de al lado. Las dos van con el índice izquierdo: estira solo el dedo hasta «B» y devuélvelo a su sitio."), tip("b", typed: "v"))
 assert(tip(",", typed: ".") == "Fallas «,» el 100% de las veces: sueles escribir «.». Practícala despacio hasta que salga sola.", tip(",", typed: "."))
 
