@@ -418,10 +418,12 @@ func TestInstall(t *testing.T) {
 	if _, err := Install(filepath.Join(inbox, "prog.json"), shelf); err != nil || len(trashed) != 1 {
 		t.Errorf("replace %v %v", err, trashed)
 	}
-	// The documented example parses.
-	data, _ := os.ReadFile(filepath.Join("..", "..", "..", "examples", "Programming.json"))
-	if c, skipped, err := Parse(data, "file:Programming.json"); err != nil || skipped != 0 || len(c.ES) < 8 {
-		t.Errorf("example %v", err)
+	// The documented examples parse, with every quote kept.
+	for file, quotes := range map[string]int{"Programming.json": 8, "AIProgramming.es.json": 64} {
+		data, _ := os.ReadFile(filepath.Join("..", "..", "..", "examples", file))
+		if c, skipped, err := Parse(data, "file:"+file); err != nil || skipped != 0 || len(c.ES) < quotes {
+			t.Errorf("example %s: %v, %d skipped", file, err, skipped)
+		}
 	}
 }
 
