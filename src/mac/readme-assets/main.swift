@@ -1,6 +1,6 @@
-// Renders the README screenshots and demo GIF from the real TyperView and Session.
-// Run src/mac/readme-assets.sh; output goes to docs/assets. Uses a temporary history and settings,
-// never the user's. The round is typed in real time, so the live and final WPM are real numbers.
+// Renders the README screenshots and demo GIF from the real TyperView, SettingsView and Session.
+// Run src/mac/readme-assets.sh; output goes to docs/assets. Uses a temporary history, key stats and settings,
+// never the user's. The demo round is typed in real time, so its live and final WPM are real numbers.
 import AppKit
 import ImageIO
 import SwiftUI
@@ -33,6 +33,28 @@ struct Desk<Content: View>: View {
     return renderer.cgImage!
 }
 
+/// A window that draws at 2x on any screen; a plain one draws at the screen's scale, blurry on a 1x display.
+final class RetinaWindow: NSWindow {
+    override var backingScaleFactor: CGFloat { 2 }
+}
+
+/// Draws at 2x through AppKit, in a window that is never shown: `ImageRenderer` leaves a `ScrollView` blank.
+@MainActor func renderInWindow(_ view: some View) -> CGImage {
+    let scale: CGFloat = 2
+    let host = NSHostingView(rootView: view)
+    host.frame.size = host.fittingSize
+    let window = RetinaWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    window.contentView = host
+    host.layoutSubtreeIfNeeded()
+    let size = host.bounds.size
+    let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale), pixelsHigh: Int(size.height * scale),
+                                  bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                  colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    bitmap.size = size
+    host.cacheDisplay(in: host.bounds, to: bitmap)
+    return bitmap.cgImage!
+}
+
 func writePNG(_ image: CGImage, _ name: String) {
     let dest = CGImageDestinationCreateWithURL(out.appendingPathComponent(name) as CFURL, UTType.png.identifier as CFString, 1, nil)!
     CGImageDestinationAddImage(dest, image, nil)
@@ -52,10 +74,11 @@ func writeGIF(_ frames: [(image: CGImage, delay: Double)], _ name: String) {
     print("wrote \(name) (\(frames.count) frames)")
 }
 
-/// A session on the Stoicism collection with a short, rising history in a temporary folder.
-func makeSession(_ lang: Lang) throws -> Session {
-    let dir = scratch.appendingPathComponent(lang.rawValue)
+/// A session on the Stoicism collection with a short, rising history and `stats` in a temporary folder of its own.
+func makeSession(_ lang: Lang, stats: KeyStats = KeyStats()) throws -> Session {
+    let dir = scratch.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    try JSONEncoder().encode(stats).write(to: dir.appendingPathComponent("stats.json"))
     var history = History(url: dir.appendingPathComponent("history.json"))
     for (i, wpm) in [48.0, 51, 50, 55, 53, 58, 57, 61, 60, 63, 62, 66].enumerated() {
         try history.add(RoundResult(date: Date(timeIntervalSinceNow: Double(i - 12) * 86_400), lang: lang, wpm: wpm, accuracy: 0.95, seconds: 45))
@@ -129,6 +152,45 @@ func schedule(_ target: String) -> (events: [(t: Double, text: String, typo: Boo
     if let r = session.result { print("\(lang.rawValue): \(Int(r.wpm)) wpm, \(Int(r.accuracy * 100))%, \(Int(r.seconds)) s") }
 }
 
+/// Key stats of a typist with four habits worth a tip, learned through the `learn` a finished round uses.
+func coachStats() -> KeyStats {
+    func strokes(_ key: Character, _ count: Int, missed: Int, as wrong: Character, after previous: Character? = nil) -> [Round.Stroke] {
+        (0..<count).map { Round.Stroke(expected: key, typed: $0 < missed ? wrong : key, previous: previous, next: nil) }
+    }
+    // The rest of the keyboard misses about 2 %; K, W, X and Ñ stay without enough data.
+    var all = [("eaosn", 4), ("rildt", 6), ("cumgh", 8), ("fvjz", 2)].flatMap { keys, missed in
+        keys.flatMap { strokes($0, 300, missed: missed, as: "x") }
+    }
+    all += strokes("p", 100, missed: 18, as: "o") // the key next to it
+    all += strokes("y", 100, missed: 15, as: "h") // the same finger on another row
+    all += strokes("b", 100, missed: 10, as: "v") // the key next to it, same finger
+    // A weak pair: Q fails after E and not after U. 400 clean ones keep Q itself from being a fifth tip (the tab shows four).
+    all += strokes("q", 24, missed: 12, as: "w", after: "e") + strokes("q", 400, missed: 0, as: "w", after: "u")
+    var stats = KeyStats()
+    stats.learn(all) // one call: each call fades what it finds
+    return stats
+}
+
+/// The typing coach: the tip under the results and the Análisis tab of the settings window.
+@MainActor func coach() throws {
+    let session = try makeSession(.es, stats: coachStats())
+    // The clock is passed in, so the round takes no real time: 64 wpm, with an O for each of the first two P, fixed with backspace.
+    let target = session.round.target, end = Date()
+    let start = end.addingTimeInterval(-Double(target.count) / 5 / 64 * 60)
+    session.type(String(target.prefix(1)), now: start)
+    for typo in target.indices.filter({ target[$0] == "p" }).prefix(2) {
+        session.type(target[..<typo] + "o", now: start)
+        session.type(String(target[..<typo]), now: start)
+    }
+    session.type(target, now: end)
+    writePNG(render(session, scale: 2), "tip.png")
+
+    let window = RoundedRectangle(cornerRadius: 14, style: .continuous)
+    let settings = SettingsView(session: session, hotKey: "⌥⇧T", onChangeHotKey: {}, onImport: {}, onOpenFolder: {},
+                                current: SettingsTab(.analisis))
+    writePNG(renderInWindow(Desk { settings.clipShape(window).overlay(window.strokeBorder(G.border(.standard), lineWidth: 1)) }), "analysis.png")
+}
+
 @MainActor func banners(_ lang: Lang) {
     let copy = BannerCopy.of(lang)
     let frames = bannerFrames(copy).map { frame in
@@ -143,11 +205,11 @@ func schedule(_ target: String) -> (events: [(t: Double, text: String, typo: Boo
 }
 
 try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+let mode = CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : ""
 try MainActor.assumeIsolated {
-    for lang in [Lang.en, .es] { banners(lang) }
-    // shortcut: "banners" skips the demo rounds, which take about two minutes.
-    if CommandLine.arguments.count < 3 || CommandLine.arguments[2] != "banners" {
-        for lang in [Lang.en, .es] { try run(lang) }
-    }
+    // shortcut: "banners" and "coach" render only their own images and skip the demo rounds, which take about two minutes.
+    if mode != "coach" { for lang in [Lang.en, .es] { banners(lang) } }
+    if mode != "banners" { try coach() }
+    if mode != "banners", mode != "coach" { for lang in [Lang.en, .es] { try run(lang) } }
 }
 try? FileManager.default.removeItem(at: scratch)

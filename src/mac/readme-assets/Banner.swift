@@ -6,7 +6,7 @@ import SwiftUI
 private let muted = G.muted(.standard), edge = G.border(.standard)
 
 /// Logo 1B at any size (G.brand draws it at 16 pt only). Geometry from design/brand/README.md.
-struct Mark: View {
+struct LogoMark: View {
     var size: CGFloat
     var body: some View {
         Canvas { ctx, s in
@@ -77,7 +77,7 @@ struct TypingBanner: View {
         BannerBackground {
             VStack(alignment: .leading, spacing: 24) {
                 HStack(spacing: 12) {
-                    Mark(size: 40)
+                    LogoMark(size: 40)
                     Text("AIBER TYPER").font(G.mono(26).bold()).tracking(5).foregroundStyle(G.pink)
                     Spacer()
                     HStack(spacing: 10) { Keycap(key: "⌥", size: 20); Keycap(key: "⇧", size: 20); Keycap(key: "T", size: 20) }
@@ -134,7 +134,7 @@ struct IconBanner: View {
                     RoundedRectangle(cornerRadius: 52, style: .continuous)
                         .fill(RadialGradient(colors: [G.pink.opacity(0.32), G.neon.opacity(0.12), .clear], center: .topLeading, startRadius: 0, endRadius: 250))
                     RoundedRectangle(cornerRadius: 52, style: .continuous).strokeBorder(edge, lineWidth: 2)
-                    Mark(size: 166)
+                    LogoMark(size: 166)
                 }
                 .frame(width: 230, height: 230)
                 .shadow(color: G.neon.opacity(0.35), radius: 40)
