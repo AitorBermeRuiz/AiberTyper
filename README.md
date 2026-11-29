@@ -45,6 +45,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 - **Types like a real text field.** Accents and dead keys (´ + a → á, ñ) compose as usual, so Spanish is first class.
 - **Quotes worth typing.** Six built-in collections in Spanish and English, every themed quote with its source.
 - **Your history.** Each finished round is saved locally; the results screen shows your record, how you compare to your average and your last 20 rounds.
+- **Learns your weak keys (macOS).** The app counts which keys and key pairs you miss, tells you why in a short tip, and picks quotes that practise them.
 - **Bring your own texts.** Import any JSON collection and star your favorites.
 
 <table>
@@ -129,6 +130,9 @@ Then press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the t
 | **Accuracy** | The share of keystrokes that were right, counting mistakes you later fixed. |
 | **Recent WPM** | The average of your last 10 rounds, in any language. It sets the length of the next round. |
 | **Record** | A round that beats every earlier one. You get a <code>NUEVO RÉCORD</code> badge. |
+| **Weak key** | macOS: a key you miss more often than your keys overall, once it has at least 20 keystrokes. A weak pair is a key you miss more right after one particular key. Recent rounds count more, so a key stops being weak as you improve. |
+| **Tip** | macOS: one sentence per weak key or pair, from what you typed instead: the key next to it, the same finger on another row, the other hand, a stretch of the index finger, a skipped letter, Shift or an accent. The worst one shows under the results; **Ajustes → Análisis** has the keyboard map and the rest. |
+| **Adaptive practice** | macOS: quotes with more of your weak keys and pairs are more likely to be picked for the next round. |
 
 The interface is in Spanish. The quotes come in Spanish or English: <kbd>Tab</kbd> switches.
 
@@ -199,7 +203,7 @@ Files live in `~/Library/Application Support/AiberTyper/Colecciones`. In **Ajust
 - **Importar…** (**Importar colección…** in the Windows tray menu; also in the picker) first explains the format (with a "No volver a mostrar este mensaje nunca más" checkbox), then checks the files you pick and copies the valid ones into that folder. An existing file with the same name is moved to the Trash before the new one is written; re-importing a file from the folder itself is safe.
 - **Abrir carpeta** (**Abrir carpeta de colecciones** in the Windows tray menu) opens the folder, to edit or delete files by hand. Changes show up the next time you open the picker or Ajustes.
 
-On macOS, **Ajustes → Ajustes** also holds the language and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your average, record, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones.
+On macOS, **Ajustes → Ajustes** also holds the language and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your average, record, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key and your tips. Tips name fingers by the QWERTY letter positions, which Spanish and US keyboards share.
 
 See [`examples/Programming.json`](examples/Programming.json) for a ready-to-import example.
 
@@ -210,6 +214,7 @@ Everything stays on your computer. The app makes no network requests.
 | What | Where |
 |---|---|
 | Finished rounds | `~/Library/Application Support/AiberTyper/history.json` |
+| Hits and misses per key (macOS; counts only, never what you typed) | `~/Library/Application Support/AiberTyper/stats.json` |
 | Your collections | `~/Library/Application Support/AiberTyper/Colecciones/` |
 | Language, collection, favorites, shortcut | `defaults read com.aiber.AiberTyper` |
 

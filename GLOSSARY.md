@@ -29,6 +29,17 @@ _Avoid_: score, attempt
 **History**:
 Every round result, in every language and collection.
 
+**Key stats**:
+Hits and misses per key and per pair of keys, and what was typed instead, learned from every finished round. Recent rounds weigh more. Mac only.
+
+**Weak key**, **weak pair**:
+A key the user misses more than their keys overall, or a key missed more right after one particular key. Needs enough keystrokes to count.
+_Avoid_: bad key, problem key
+
+**Tip**:
+One Spanish sentence for a weak key or pair: the likely cause and what to do. The UI calls it "consejo".
+_Avoid_: hint (the footer shows key hints), advice
+
 ## Score
 
 **WPM**:

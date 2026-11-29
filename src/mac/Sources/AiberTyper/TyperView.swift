@@ -439,6 +439,12 @@ struct TyperView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             if session.recentWPMs.count > 1 { historyChart(session.recentWPMs) }
+            if let tip = session.stats.tips.first {
+                VStack(alignment: .leading, spacing: 6) {
+                    G.label("Consejo")
+                    Text(tip).font(.system(size: 13, design: .rounded)).fixedSize(horizontal: false, vertical: true)
+                }
+            }
             HStack {
                 if !session.note.isEmpty {
                     Text(session.note).font(.system(size: 12, design: .rounded)).foregroundStyle(G.neon)

@@ -518,6 +518,7 @@ assert(tip("P", typed: "p").hasSuffix("por la mayúscula. Mantén Shift con el m
 assert(tip("á", typed: "a").hasSuffix("por el acento. Pulsa primero el acento y después la vocal, sin correr entre las dos."), tip("á", typed: "a"))
 assert(tip("o", typed: "l").hasSuffix("escribes «L», el mismo dedo en otra fila. Mueve solo el anular derecho hasta la fila superior, sin desplazar la mano."), tip("o", typed: "l"))
 assert(tip("p", typed: "q").hasSuffix("escribes «Q», la misma posición en la otra mano. «P» va con el meñique derecho."), tip("p", typed: "q"))
+assert(tip("b", typed: "v").hasSuffix("escribes «V», la tecla de al lado. Las dos van con el índice izquierdo: estira solo el dedo hasta «B» y devuélvelo a su sitio."), tip("b", typed: "v"))
 assert(tip(",", typed: ".") == "Fallas «,» el 100% de las veces: sueles escribir «.». Practícala despacio hasta que salga sola.", tip(",", typed: "."))
 
 // Adaptive practice: a quote weighs more the larger the share of its characters that are weak keys or close a
