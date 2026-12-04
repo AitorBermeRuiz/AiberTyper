@@ -42,10 +42,15 @@ struct Step: Encodable {
 struct RoundCase: Encodable { var name: String; var quotes: [Quote]; var steps: [Step] }
 struct ParseCase: Encodable { var json: String; var name: String?; var quotes: [Quote]?; var skipped: Int?; var error: String? }
 struct ContainsCase: Encodable { var hay: String; var needle: String; var out: Bool }
+/// Dates are Unix seconds; `perDay` keys are the days in `timeZone` (yyyy-MM-dd).
+struct StreakCase: Encodable {
+    var timeZone: String; var rounds: [Int]; var now: Int
+    var streak: Int; var best: Int; var today: Int; var perDay: [String: Int]
+}
 struct Vectors: Encodable {
-    var maxChars: Int
+    var maxChars: Int; var dailyGoal: Int
     var charsFor: [CharsCase]; var wrapLines: [WrapCase]; var lineWindow: [WindowCase]; var markRuns: [RunsCase]
-    var rounds: [RoundCase]; var parse: [ParseCase]; var contains: [ContainsCase]
+    var rounds: [RoundCase]; var parse: [ParseCase]; var contains: [ContainsCase]; var streaks: [StreakCase]
 }
 
 let stoic = Collection.stoic.es, general = Collection.general.en
@@ -154,6 +159,34 @@ let containsInputs = [
 ]
 let containsCases = containsInputs.map { ContainsCase(hay: $0, needle: $1, out: $1.isEmpty || $0.localizedStandardContains($1)) }
 
-write(Vectors(maxChars: Collection.maxChars, charsFor: charsCases, wrapLines: wrapCases, lineWindow: windowCases, markRuns: runsCases,
-              rounds: rounds, parse: parseCases, contains: containsCases), "vectors.json")
+// Streaks in Madrid, which has real daylight-saving days: 29 March 2026 is 23 hours long, 25 October 25.
+var madrid = Calendar(identifier: .gregorian)
+madrid.timeZone = TimeZone(identifier: "Europe/Madrid")!
+func at(_ month: Int, _ day: Int, _ hour: Int = 12, _ minute: Int = 0) -> Date {
+    madrid.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour, minute: minute))!
+}
+let dayFormat = DateFormatter()
+dayFormat.locale = Locale(identifier: "en_US_POSIX")
+dayFormat.calendar = madrid
+dayFormat.timeZone = madrid.timeZone
+dayFormat.dateFormat = "yyyy-MM-dd"
+let mon = at(11, 30), tue = at(12, 1), wed = at(12, 2), thu = at(12, 3), fri = at(12, 4) // 30 Nov 2026 is a Monday
+let streakInputs: [([Date], Date)] = [
+    ([mon, tue, wed], wed), ([mon, tue], at(12, 2, 9)), ([mon], wed), ([at(11, 30, 23, 59), at(12, 1, 0, 1)], tue),
+    ([mon, tue, thu, fri], fri), ([fri], fri), ([], fri), ([at(11, 2), at(11, 3), at(11, 4), at(11, 5), thu, fri], fri),
+    ([at(3, 28, 23, 30), at(3, 29, 23, 30), at(3, 30, 0, 30)], at(3, 30, 10)),
+    ([at(10, 24, 0, 30), at(10, 25, 23, 30), at(10, 26, 0, 30)], at(10, 26, 10)),
+    ([at(3, 29, 0, 30), at(3, 29, 23, 30)], at(3, 29, 12)),
+    ([at(12, 3, 23, 59), at(12, 4, 0, 1), at(12, 4, 9), at(12, 4, 23, 59), at(12, 5, 0, 0)], fri),
+]
+let streakCases = streakInputs.map { dates, now in
+    let rounds = dates.map { RoundResult(date: $0, lang: .es, wpm: 40, accuracy: 1, seconds: 30) }
+    let perDay = History.roundsPerDay(rounds, calendar: madrid).map { (dayFormat.string(from: $0.key), $0.value) }
+    return StreakCase(timeZone: madrid.timeZone.identifier, rounds: dates.map { Int($0.timeIntervalSince1970) }, now: Int(now.timeIntervalSince1970),
+                      streak: History.streak(rounds, calendar: madrid, now: now), best: History.bestStreak(rounds, calendar: madrid),
+                      today: History.roundsToday(rounds, calendar: madrid, now: now), perDay: Dictionary(uniqueKeysWithValues: perDay))
+}
+
+write(Vectors(maxChars: Collection.maxChars, dailyGoal: dailyGoal, charsFor: charsCases, wrapLines: wrapCases, lineWindow: windowCases,
+              markRuns: runsCases, rounds: rounds, parse: parseCases, contains: containsCases, streaks: streakCases), "vectors.json")
 print("wrote \(out.path)")

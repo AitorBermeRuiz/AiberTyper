@@ -533,6 +533,62 @@ func (h *History) Add(round RoundResult) error {
 	return writeAtomic(h.Path, data)
 }
 
+// DailyGoal is the rounds a day needs to meet the daily goal (fixed).
+const DailyGoal = 3
+
+// day is the midnight starting the day of t in loc, moved by offset days. Stepped by the calendar, not by 24 hours,
+// so a daylight-saving day works.
+func day(t time.Time, loc *time.Location, offset int) time.Time {
+	y, m, d := t.In(loc).Date()
+	return time.Date(y, m, d+offset, 0, 0, 0, 0, loc)
+}
+
+// RoundsPerDay counts the rounds of each day, keyed by the midnight starting it in loc.
+func RoundsPerDay(rounds []RoundResult, loc *time.Location) map[time.Time]int {
+	days := map[time.Time]int{}
+	for _, r := range rounds {
+		days[day(r.Date, loc, 0)]++
+	}
+	return days
+}
+
+// Streak is the number of consecutive days with a round, back from today; while today has none, back from yesterday.
+// It is 0 when neither has one.
+func Streak(rounds []RoundResult, loc *time.Location, now time.Time) int {
+	days := RoundsPerDay(rounds, loc)
+	start := 0
+	if days[day(now, loc, 0)] == 0 {
+		start = -1
+	}
+	count := 0
+	for days[day(now, loc, start-count)] > 0 {
+		count++
+	}
+	return count
+}
+
+// BestStreak is the longest run of consecutive days with a round in rounds.
+func BestStreak(rounds []RoundResult, loc *time.Location) int {
+	days := RoundsPerDay(rounds, loc)
+	best := 0
+	for d := range days {
+		if days[day(d, loc, -1)] > 0 {
+			continue // counted from the first day of its run
+		}
+		run := 1
+		for days[day(d, loc, run)] > 0 {
+			run++
+		}
+		best = max(best, run)
+	}
+	return best
+}
+
+// RoundsToday is the number of rounds on the day of now in loc.
+func RoundsToday(rounds []RoundResult, loc *time.Location, now time.Time) int {
+	return RoundsPerDay(rounds, loc)[day(now, loc, 0)]
+}
+
 // Contains is Swift's localizedStandardContains for collection names: case and accent insensitive.
 func Contains(hay, needle string) bool { return strings.Contains(fold(hay), fold(needle)) }
 

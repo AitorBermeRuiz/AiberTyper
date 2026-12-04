@@ -5,8 +5,10 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 	"time"
+	_ "time/tzdata" // the streak vectors need Europe/Madrid, which a Windows machine may not have
 )
 
 // The vectors are what the Swift code returns for each input (src/mac/export-shared.sh). A failure here means the
@@ -22,8 +24,9 @@ type score struct {
 }
 
 type vectors struct {
-	MaxChars int
-	CharsFor []struct {
+	MaxChars  int
+	DailyGoal int
+	CharsFor  []struct {
 		WPM, Seconds float64
 		Out          int
 	}
@@ -68,6 +71,13 @@ type vectors struct {
 	Contains []struct {
 		Hay, Needle string
 		Out         bool
+	}
+	Streaks []struct {
+		TimeZone            string
+		Rounds              []int64
+		Now                 int64
+		Streak, Best, Today int
+		PerDay              map[string]int
 	}
 }
 
@@ -181,6 +191,29 @@ func TestVectors(t *testing.T) {
 	for _, c := range v.Contains {
 		if got := Contains(c.Hay, c.Needle); got != c.Out {
 			t.Errorf("Contains(%q, %q) = %v, Swift %v", c.Hay, c.Needle, got, c.Out)
+		}
+	}
+	if v.DailyGoal != DailyGoal {
+		t.Errorf("DailyGoal %d, Swift %d", DailyGoal, v.DailyGoal)
+	}
+	for _, c := range v.Streaks {
+		loc, err := time.LoadLocation(c.TimeZone)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rounds := make([]RoundResult, len(c.Rounds))
+		for i, d := range c.Rounds {
+			rounds[i] = RoundResult{Date: time.Unix(d, 0).UTC(), Lang: ES, WPM: 40, Accuracy: 1, Seconds: 30}
+		}
+		now := time.Unix(c.Now, 0)
+		perDay := map[string]int{}
+		for day, n := range RoundsPerDay(rounds, loc) {
+			perDay[day.Format("2006-01-02")] = n
+		}
+		if got, best, today := Streak(rounds, loc, now), BestStreak(rounds, loc), RoundsToday(rounds, loc, now); got != c.Streak ||
+			best != c.Best || today != c.Today || !reflect.DeepEqual(perDay, c.PerDay) {
+			t.Errorf("rounds %v at %v: streak %d best %d today %d per day %v; Swift %d %d %d %v",
+				c.Rounds, c.Now, got, best, today, perDay, c.Streak, c.Best, c.Today, c.PerDay)
 		}
 	}
 }

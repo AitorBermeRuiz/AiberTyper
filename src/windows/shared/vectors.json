@@ -118,6 +118,7 @@
       "out" : true
     }
   ],
+  "dailyGoal" : 3,
   "lineWindow" : [
     {
       "after" : 3,
@@ -4872,6 +4873,203 @@
           "typed" : "The agent is still thinking, so I might #s well practice typing for a minute. She left the window #pen# and by morning the whole #oom smell## of rain."
         }
       ]
+    }
+  ],
+  "streaks" : [
+    {
+      "best" : 3,
+      "now" : 1796209200,
+      "perDay" : {
+        "2026-11-30" : 1,
+        "2026-12-01" : 1,
+        "2026-12-02" : 1
+      },
+      "rounds" : [
+        1796036400,
+        1796122800,
+        1796209200
+      ],
+      "streak" : 3,
+      "timeZone" : "Europe/Madrid",
+      "today" : 1
+    },
+    {
+      "best" : 2,
+      "now" : 1796198400,
+      "perDay" : {
+        "2026-11-30" : 1,
+        "2026-12-01" : 1
+      },
+      "rounds" : [
+        1796036400,
+        1796122800
+      ],
+      "streak" : 2,
+      "timeZone" : "Europe/Madrid",
+      "today" : 0
+    },
+    {
+      "best" : 1,
+      "now" : 1796209200,
+      "perDay" : {
+        "2026-11-30" : 1
+      },
+      "rounds" : [
+        1796036400
+      ],
+      "streak" : 0,
+      "timeZone" : "Europe/Madrid",
+      "today" : 0
+    },
+    {
+      "best" : 2,
+      "now" : 1796122800,
+      "perDay" : {
+        "2026-11-30" : 1,
+        "2026-12-01" : 1
+      },
+      "rounds" : [
+        1796079540,
+        1796079660
+      ],
+      "streak" : 2,
+      "timeZone" : "Europe/Madrid",
+      "today" : 1
+    },
+    {
+      "best" : 2,
+      "now" : 1796382000,
+      "perDay" : {
+        "2026-11-30" : 1,
+        "2026-12-01" : 1,
+        "2026-12-03" : 1,
+        "2026-12-04" : 1
+      },
+      "rounds" : [
+        1796036400,
+        1796122800,
+        1796295600,
+        1796382000
+      ],
+      "streak" : 2,
+      "timeZone" : "Europe/Madrid",
+      "today" : 1
+    },
+    {
+      "best" : 1,
+      "now" : 1796382000,
+      "perDay" : {
+        "2026-12-04" : 1
+      },
+      "rounds" : [
+        1796382000
+      ],
+      "streak" : 1,
+      "timeZone" : "Europe/Madrid",
+      "today" : 1
+    },
+    {
+      "best" : 0,
+      "now" : 1796382000,
+      "perDay" : {
+
+      },
+      "rounds" : [
+
+      ],
+      "streak" : 0,
+      "timeZone" : "Europe/Madrid",
+      "today" : 0
+    },
+    {
+      "best" : 4,
+      "now" : 1796382000,
+      "perDay" : {
+        "2026-11-02" : 1,
+        "2026-11-03" : 1,
+        "2026-11-04" : 1,
+        "2026-11-05" : 1,
+        "2026-12-03" : 1,
+        "2026-12-04" : 1
+      },
+      "rounds" : [
+        1793617200,
+        1793703600,
+        1793790000,
+        1793876400,
+        1796295600,
+        1796382000
+      ],
+      "streak" : 2,
+      "timeZone" : "Europe/Madrid",
+      "today" : 1
+    },
+    {
+      "best" : 3,
+      "now" : 1774857600,
+      "perDay" : {
+        "2026-03-28" : 1,
+        "2026-03-29" : 1,
+        "2026-03-30" : 1
+      },
+      "rounds" : [
+        1774737000,
+        1774819800,
+        1774823400
+      ],
+      "streak" : 3,
+      "timeZone" : "Europe/Madrid",
+      "today" : 1
+    },
+    {
+      "best" : 3,
+      "now" : 1793005200,
+      "perDay" : {
+        "2026-10-24" : 1,
+        "2026-10-25" : 1,
+        "2026-10-26" : 1
+      },
+      "rounds" : [
+        1792794600,
+        1792967400,
+        1792971000
+      ],
+      "streak" : 3,
+      "timeZone" : "Europe/Madrid",
+      "today" : 1
+    },
+    {
+      "best" : 1,
+      "now" : 1774778400,
+      "perDay" : {
+        "2026-03-29" : 2
+      },
+      "rounds" : [
+        1774740600,
+        1774819800
+      ],
+      "streak" : 1,
+      "timeZone" : "Europe/Madrid",
+      "today" : 2
+    },
+    {
+      "best" : 3,
+      "now" : 1796382000,
+      "perDay" : {
+        "2026-12-03" : 1,
+        "2026-12-04" : 3,
+        "2026-12-05" : 1
+      },
+      "rounds" : [
+        1796338740,
+        1796338860,
+        1796371200,
+        1796425140,
+        1796425200
+      ],
+      "streak" : 2,
+      "timeZone" : "Europe/Madrid",
+      "today" : 3
     }
   ],
   "wrapLines" : [

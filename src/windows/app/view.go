@@ -730,20 +730,45 @@ func (v *view) results(r typer.RoundResult) float32 {
 		y = v.historyChart(wpms, pad, y, contentW) + gap
 	}
 
-	// The note wraps in the room the buttons leave, and the row grows to fit it, as in the SwiftUI HStack.
-	rowH := actionHeight()
-	saved := v.dry
-	v.dry = true
-	actionsW := v.roundActions(0, 0)
-	v.dry = saved
+	// The note gets its own line above the row, which holds the streak and the daily goal.
 	if s.Note != "" {
-		f := ui(12, regular)
-		lines := v.wrap(s.Note, f, contentW-actionsW-8)
-		rowH = max(rowH, float32(len(lines))*f.height)
-		v.paragraph(s.Note, f, pad, y+(rowH-float32(len(lines))*f.height)/2, contentW-actionsW-8, gNeon)
+		y += v.paragraph(s.Note, ui(12, regular), pad, y, contentW, gNeon) + gap
 	}
-	v.roundActions(cardWidth-pad, y+(rowH-actionHeight())/2)
+	rowH := actionHeight()
+	v.streakAndGoal(pad, y+rowH/2)
+	v.roundActions(cardWidth-pad, y)
 	return y + rowH + pad
+}
+
+// streakAndGoal draws the days in a row (from 2 on) and today's rounds against the daily goal, left of the round buttons.
+func (v *view) streakAndGoal(x, cy float32) {
+	t := now()
+	streak, today := v.s.Streak(t), v.s.RoundsToday(t)
+	strong, plain := ui(13, semibold), ui(13, regular)
+	if streak >= 2 {
+		s := fmt.Sprintf("Racha: %d días", streak)
+		v.text(s, strong, x, cy-strong.height/2, gPink)
+		x += v.width(s, strong) + 12
+		v.text("·", plain, x, cy-plain.height/2, muted())
+		x += v.width("·", plain) + 12
+	}
+	if today >= typer.DailyGoal {
+		v.text("✓", symbol(13), x, cy-symbol(13).height/2, gPink)
+		x += v.width("✓", symbol(13)) + v.width(" ", strong)
+		v.text("Objetivo de hoy cumplido", strong, x, cy-strong.height/2, gPink)
+		return
+	}
+	s := fmt.Sprintf("Hoy: %d de %d", today, typer.DailyGoal)
+	v.text(s, plain, x, cy-plain.height/2, muted())
+	x += v.width(s, plain) + 6
+	for i := range typer.DailyGoal {
+		if i < today {
+			v.fillRound(x, cy-3.5, 7, 7, 3.5, gPink)
+		} else {
+			v.strokeRound(x, cy-3.5, 7, 7, 3.5, 1, gPink)
+		}
+		x += 7 + 4
+	}
 }
 
 // historyChart draws bars for recent rounds; the last one (this round) is highlighted.
