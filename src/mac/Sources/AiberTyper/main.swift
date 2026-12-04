@@ -45,7 +45,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.image = Self.menuBarIcon()
+        refreshDot()
+        watchResult()
+        NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in self?.refreshDot() }
         let menu = NSMenu()
         practice = NSMenuItem(title: "Practicar", action: #selector(show), keyEquivalent: "")
         practice.target = self
@@ -323,8 +325,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panel.center()
     }
 
-    /// Official Aiber Logo 1B drawn as a monochrome template image for the macOS menu bar.
-    private static func menuBarIcon() -> NSImage {
+    /// The menu bar icon carries a reminder dot while today has no round yet.
+    func refreshDot() {
+        let dot = session.roundsToday() == 0
+        statusItem.button?.image = Self.menuBarIcon(dot: dot)
+        statusItem.button?.setAccessibilityLabel(dot ? "Aiber Typer: hoy todavía no has practicado" : "Aiber Typer")
+    }
+
+    /// Refreshes the dot when a round ends; Observation fires once per registration, so it re-arms itself.
+    func watchResult() {
+        withObservationTracking { _ = session.result } onChange: { [weak self] in
+            DispatchQueue.main.async { self?.refreshDot(); self?.watchResult() }
+        }
+    }
+
+    /// Official Aiber Logo 1B drawn as a monochrome template image for the macOS menu bar; `dot` adds the reminder dot
+    /// inside the logo square, so the image stays a template of the same width.
+    private static func menuBarIcon(dot: Bool) -> NSImage {
         let size = NSSize(width: 18, height: 18)
         let image = NSImage(size: size, flipped: true) { rect in
             let w = rect.width, h = rect.height, s = min(w, h)
@@ -341,6 +358,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let barY = h * 0.77 + stroke * 0.5 - stroke
             let cursor = NSRect(x: w * 0.56, y: barY, width: w * 0.30, height: stroke)
             NSBezierPath(roundedRect: cursor, xRadius: stroke * 0.48, yRadius: stroke * 0.48).fill()
+            if dot {
+                let r = s * 0.11
+                NSBezierPath(ovalIn: NSRect(x: w * 0.86 - r, y: h * 0.2 - r, width: 2 * r, height: 2 * r)).fill()
+            }
             return true
         }
         image.isTemplate = true
