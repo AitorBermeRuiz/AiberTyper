@@ -121,6 +121,38 @@ assert(l5.before == 2 && l5.focus == 3..<6 && l5.after == nil, "end \(l5)")
 let two = lineWindow([0..<5, 5..<9], cursor: 6)
 assert(two.before == nil && two.focus == 0..<2 && two.after == nil, "short \(two)")
 
+// Streak, best streak and rounds per day, in a calendar with real daylight-saving changes (Madrid).
+var madrid = Calendar(identifier: .gregorian)
+madrid.timeZone = TimeZone(identifier: "Europe/Madrid")!
+func at(_ month: Int, _ day: Int, _ hour: Int = 12, _ minute: Int = 0) -> Date {
+    madrid.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour, minute: minute))!
+}
+func played(_ dates: [Date]) -> [RoundResult] { dates.map { RoundResult(date: $0, lang: .es, wpm: 40, accuracy: 1, seconds: 30) } }
+// 30 Nov 2026 is a Monday.
+let mon = at(11, 30), tue = at(12, 1), wed = at(12, 2), thu = at(12, 3), fri = at(12, 4)
+for (dates, now, streak, best) in [
+    ([mon, tue, wed], wed, 3, 3),
+    ([mon, tue], at(12, 2, 9), 2, 2), // today has no round yet: counted from yesterday
+    ([mon], wed, 0, 1),
+    ([at(11, 30, 23, 59), at(12, 1, 0, 1)], tue, 2, 2),
+    ([mon, tue, thu, fri], fri, 2, 2),
+    ([fri], fri, 1, 1),
+    ([], fri, 0, 0),
+    ([at(11, 2), at(11, 3), at(11, 4), at(11, 5), thu, fri], fri, 2, 4),
+    ([at(3, 28, 23, 30), at(3, 29, 23, 30), at(3, 30, 0, 30)], at(3, 30, 10), 3, 3), // 29 March is 23 hours long
+    ([at(10, 24, 0, 30), at(10, 25, 23, 30), at(10, 26, 0, 30)], at(10, 26, 10), 3, 3), // 25 October is 25 hours long
+] as [([Date], Date, Int, Int)] {
+    let rounds = played(dates)
+    assert(History.streak(rounds, calendar: madrid, now: now) == streak, "streak \(dates) at \(now): \(History.streak(rounds, calendar: madrid, now: now))")
+    assert(History.bestStreak(rounds, calendar: madrid) == best, "best \(dates): \(History.bestStreak(rounds, calendar: madrid))")
+}
+let busy = played([at(12, 3, 23, 59), at(12, 4, 0, 1), at(12, 4, 9), at(12, 4, 23, 59), at(12, 5, 0, 0)])
+assert(History.roundsToday(busy, calendar: madrid, now: fri) == 3, "rounds today")
+assert(History.roundsToday(busy, calendar: madrid, now: at(12, 6)) == 0, "no rounds today")
+assert(History.roundsPerDay(busy, calendar: madrid) == [at(12, 3, 0): 1, at(12, 4, 0): 3, at(12, 5, 0): 1], "per day \(History.roundsPerDay(busy, calendar: madrid))")
+assert(History.roundsPerDay(played([at(3, 29, 0, 30), at(3, 29, 23, 30)]), calendar: madrid) == [at(3, 29, 0): 2], "per day across spring forward")
+assert(dailyGoal == 3)
+
 // Session saves the finished round with its language.
 let historyURL = tempDir().appendingPathComponent("history.json")
 let session = Session(history: History(url: historyURL), folder: tempDir(), defaults: freshDefaults())
@@ -129,6 +161,9 @@ session.type("a", now: t0)
 session.type("añ", now: t0.addingTimeInterval(1))
 assert(session.result?.wpm == 24 && session.result?.lang == session.lang, "result \(String(describing: session.result))")
 assert(History(url: historyURL).rounds.map(\.wpm) == [24], "saved")
+let savedAt = t0.addingTimeInterval(1)
+assert(session.streak(now: savedAt) == 1 && session.bestStreak == 1 && session.roundsToday(now: savedAt) == 1, "the saved round counts today")
+assert(session.roundsPerDay == [Calendar.current.startOfDay(for: savedAt): 1], "rounds per day \(session.roundsPerDay)")
 assert(!session.isRecord, "no record on the very first round")
 
 // A round is a record only when it beats every saved round (the first one was 24 wpm).

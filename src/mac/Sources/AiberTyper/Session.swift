@@ -169,4 +169,11 @@ import Observation
 
     /// Every saved round, oldest first (the Historial tab).
     var rounds: [RoundResult] { history.rounds }
+
+    /// Days in a row with a round, in the user's calendar (see `History.streak`).
+    func streak(now: Date = Date()) -> Int { History.streak(history.rounds, calendar: .current, now: now) }
+    var bestStreak: Int { History.bestStreak(history.rounds, calendar: .current) }
+    func roundsToday(now: Date = Date()) -> Int { History.roundsToday(history.rounds, calendar: .current, now: now) }
+    /// Rounds per day, keyed by the start of the day in the user's calendar.
+    var roundsPerDay: [Date: Int] { History.roundsPerDay(history.rounds, calendar: .current) }
 }

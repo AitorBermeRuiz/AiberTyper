@@ -89,6 +89,9 @@ func TestSessionSavesRounds(t *testing.T) {
 	if h := NewHistory(historyPath); len(h.Rounds) != 1 || h.Rounds[0].WPM != 24 {
 		t.Fatalf("saved %+v", h.Rounds)
 	}
+	if savedAt := t0.Add(time.Second); s.Streak(savedAt) != 1 || s.RoundsToday(savedAt) != 1 {
+		t.Errorf("the saved round counts today: streak %d, today %d", s.Streak(savedAt), s.RoundsToday(savedAt))
+	}
 	// A round is a record only when it beats every saved round (the first one was 24 wpm).
 	finished := func(seconds float64) *Session {
 		s := NewSession(NewHistory(historyPath), t.TempDir(), LoadSettings(filepath.Join(t.TempDir(), "s.json")))

@@ -445,15 +445,44 @@ struct TyperView: View {
                     Text(tip).font(.system(size: 13, design: .rounded)).fixedSize(horizontal: false, vertical: true)
                 }
             }
+            if !session.note.isEmpty {
+                Text(session.note).font(.system(size: 12, design: .rounded)).foregroundStyle(G.neon)
+            }
             HStack {
-                if !session.note.isEmpty {
-                    Text(session.note).font(.system(size: 12, design: .rounded)).foregroundStyle(G.neon)
-                }
+                streakAndGoal
                 Spacer()
                 roundActions
             }
         }
         .padding(30)
+    }
+
+    /// Days in a row (from 2 on) and today's rounds against the daily goal, left of the round buttons.
+    private var streakAndGoal: some View {
+        let streak = session.streak(), today = session.roundsToday()
+        let streakText = streak >= 2 ? "Racha: \(streak) días" : nil
+        let goalText = today >= dailyGoal ? "Objetivo de hoy cumplido" : "Hoy: \(today) de \(dailyGoal)"
+        return HStack(spacing: 12) {
+            if let streakText {
+                Text(streakText).font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(G.pink)
+                Text("·").font(.system(size: 13, design: .rounded)).foregroundStyle(muted)
+            }
+            if today >= dailyGoal {
+                Text("✓ " + goalText).font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(G.pink)
+            } else {
+                HStack(spacing: 6) {
+                    Text(goalText).font(.system(size: 13, design: .rounded)).foregroundStyle(muted)
+                    HStack(spacing: 4) {
+                        ForEach(0..<dailyGoal, id: \.self) { i in
+                            Circle().strokeBorder(G.pink, lineWidth: 1).background(Circle().fill(i < today ? G.pink : .clear))
+                                .frame(width: 7, height: 7)
+                        }
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([streakText, goalText].compactMap { $0 }.joined(separator: ", "))
     }
 
     /// Bars for recent rounds; the last one (this round) is highlighted.

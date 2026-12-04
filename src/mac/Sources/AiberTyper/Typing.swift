@@ -200,6 +200,9 @@ func lineWindow(_ lines: [Range<Int>], cursor: Int, focus: Int = 3) -> (before: 
     return (first > 0 ? first - 1 : nil, first..<end, end < lines.count ? end : nil)
 }
 
+/// Rounds a day needs to meet the daily goal (fixed).
+let dailyGoal = 3
+
 struct History {
     static let defaultURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("AiberTyper/history.json")
@@ -228,6 +231,45 @@ struct History {
     var recentWPM: Double? {
         let recent = rounds.suffix(10)
         return recent.isEmpty ? nil : recent.map(\.wpm).reduce(0, +) / Double(recent.count)
+    }
+
+    /// Rounds per day, keyed by the start of the day in `calendar`.
+    static func roundsPerDay(_ rounds: [RoundResult], calendar: Calendar) -> [Date: Int] {
+        rounds.reduce(into: [:]) { $0[calendar.startOfDay(for: $1.date), default: 0] += 1 }
+    }
+
+    /// Consecutive days with a round, back from today; while today has none, back from yesterday. 0 when neither has one.
+    static func streak(_ rounds: [RoundResult], calendar: Calendar, now: Date) -> Int {
+        let days = roundsPerDay(rounds, calendar: calendar)
+        var day = calendar.startOfDay(for: now)
+        if days[day] == nil { day = previous(day, calendar) }
+        var count = 0
+        while days[day] != nil {
+            count += 1
+            day = previous(day, calendar)
+        }
+        return count
+    }
+
+    /// The longest run of consecutive days with a round in `rounds`.
+    static func bestStreak(_ rounds: [RoundResult], calendar: Calendar) -> Int {
+        var best = 0, run = 0, last: Date?
+        for day in roundsPerDay(rounds, calendar: calendar).keys.sorted() {
+            run = last.map { previous(day, calendar) == $0 } == true ? run + 1 : 1
+            best = max(best, run)
+            last = day
+        }
+        return best
+    }
+
+    /// Rounds on the day of `now`.
+    static func roundsToday(_ rounds: [RoundResult], calendar: Calendar, now: Date) -> Int {
+        rounds.filter { calendar.isDate($0.date, inSameDayAs: now) }.count
+    }
+
+    /// The start of the day before `day`, stepped by the calendar: a daylight-saving day is not 86 400 s long.
+    private static func previous(_ day: Date, _ calendar: Calendar) -> Date {
+        calendar.startOfDay(for: calendar.date(byAdding: .day, value: -1, to: day)!)
     }
 
     mutating func add(_ round: RoundResult) throws {

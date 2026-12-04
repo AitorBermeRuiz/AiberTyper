@@ -291,3 +291,11 @@ func (s *Session) RecentWPMs() []float64 {
 	}
 	return w
 }
+
+// Streak is the days in a row with a round in the local time zone (see the package func Streak).
+func (s *Session) Streak(now time.Time) int { return Streak(s.history.Rounds, time.Local, now) }
+
+// RoundsToday is the number of saved rounds on the local day of now.
+func (s *Session) RoundsToday(now time.Time) int {
+	return RoundsToday(s.history.Rounds, time.Local, now)
+}
