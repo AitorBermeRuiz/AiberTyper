@@ -238,18 +238,25 @@ struct SettingsView: View {
 
     private var historial: some View {
         let rounds = session.rounds, recent = session.recentWPMs
-        return VStack(alignment: .leading, spacing: 0) {
+        // The streak, the calendar and the speed section are taller than the window.
+        return ScrollView { VStack(alignment: .leading, spacing: 0) {
             if rounds.isEmpty {
                 Text("Todavía no hay rondas. Pulsa \(hotKey) para practicar.")
                     .font(.system(size: 13, design: .rounded)).foregroundStyle(muted).padding(.top, 22)
             } else {
+                HStack(spacing: 34) {
+                    stat("\(session.streak())", "racha actual", color: G.fg)
+                    stat("\(session.bestStreak)", "mejor racha", color: G.fg)
+                }
+                .padding(.top, 22)
+                ActivityCalendar(perDay: session.roundsPerDay, muted: muted, border: border).padding(.top, 14)
+                section("Velocidad")
                 HStack(spacing: 34) {
                     stat("\(Int((recent.reduce(0, +) / Double(recent.count)).rounded()))", "media últimas \(recent.count)")
                     stat("\(Int(rounds.map(\.wpm).max()!.rounded()))", "récord")
                     stat("\(Int((rounds.map(\.accuracy).reduce(0, +) / Double(rounds.count) * 100).rounded()))%", "precisión media")
                     stat("\(rounds.count)", rounds.count == 1 ? "ronda" : "rondas")
                 }
-                .padding(.top, 22)
                 if recent.count > 1 {
                     let selected = current.bar.flatMap { recent.indices.contains($0) ? $0 : nil } ?? recent.count - 1
                     WPMBars(wpms: recent, height: 90, selected: selected) { current.bar = $0 }
@@ -276,6 +283,7 @@ struct SettingsView: View {
                 .padding(.top, 14)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading) }
     }
 
     /// The numbers of the round whose bar is selected.
@@ -302,9 +310,9 @@ struct SettingsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func stat(_ value: String, _ caption: String) -> some View {
+    private func stat(_ value: String, _ caption: String, color: Color = G.pink) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(G.mono(26).bold()).foregroundStyle(G.pink)
+            Text(value).font(G.mono(26).bold()).foregroundStyle(color)
             Text(caption).font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
         }
         .accessibilityElement(children: .combine)
@@ -363,5 +371,123 @@ struct SettingsView: View {
         if Calendar.current.isDateInToday(date) { return "Hoy, \(time)" }
         if Calendar.current.isDateInYesterday(date) { return "Ayer, \(time)" }
         return date.formatted(.dateTime.day().month(.abbreviated).locale(Locale(identifier: "es"))) + ", \(time)"
+    }
+}
+
+/// Day hovered or clicked (pinned) in the activity calendar, as an index into its days.
+final class DayPick: ObservableObject {
+    @Published var hovered: Int?
+    @Published var pinned: Int?
+}
+
+/// Activity calendar: one column per week, oldest left, the current week cut at today; each day tinted by its rounds.
+private struct ActivityCalendar: View {
+    let perDay: [Date: Int]
+    let muted: Color, border: Color
+    @StateObject private var pick = DayPick()
+
+    static let cell: CGFloat = 16, step: CGFloat = 20, inset: CGFloat = 24 // weekday initials (16) + gap (8)
+    /// Weeks that fit the Historial width: the 640 pt window minus its 28 pt margins and the initials.
+    static let weeks = Int((640 - 2 * 28 - inset + step - cell) / step)
+    /// Room around the Canvas for the outlines of the edge cells, which it would clip.
+    static let edge: CGFloat = 3
+
+    var body: some View {
+        let cal = Calendar.current
+        var es = Calendar(identifier: .gregorian)
+        es.locale = Locale(identifier: "es") // symbols only: the locale would also change firstWeekday
+        let today = cal.startOfDay(for: Date())
+        let start = cal.date(byAdding: .weekOfYear, value: 1 - Self.weeks, to: cal.dateInterval(of: .weekOfYear, for: today)!.start)!
+        // Stepped by calendar days, never 86 400 s, so a daylight-saving day keeps its place.
+        let days = (0..<Self.weeks * 7).map { cal.startOfDay(for: cal.date(byAdding: .day, value: $0, to: start)!) }.filter { $0 <= today }
+        let counts = days.map { perDay[$0] ?? 0 }
+        let months = days.indices.filter { cal.component(.day, from: days[$0]) == 1 }
+        let practiced = counts.filter { $0 > 0 }.count
+        let shown = pick.pinned ?? pick.hovered
+
+        return VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .topLeading) {
+                ForEach(months, id: \.self) { i in
+                    Text(es.shortStandaloneMonthSymbols[cal.component(.month, from: days[i]) - 1].replacingOccurrences(of: ".", with: ""))
+                        .offset(x: CGFloat(i / 7) * Self.step)
+                }
+            }
+            .font(.system(size: 11, design: .rounded)).foregroundStyle(muted)
+            .frame(maxWidth: .infinity, minHeight: 16, maxHeight: 16, alignment: .topLeading)
+            .padding(.leading, Self.inset)
+            .accessibilityHidden(true)
+            HStack(alignment: .top, spacing: 8) {
+                VStack(spacing: 4) {
+                    ForEach(0..<7, id: \.self) { row in
+                        Text(row % 2 == 0 && row < 6 ? es.veryShortStandaloneWeekdaySymbols[(cal.firstWeekday - 1 + row) % 7] : "")
+                            .frame(width: Self.cell, height: Self.cell, alignment: .leading)
+                    }
+                }
+                .font(.system(size: 10, design: .rounded)).foregroundStyle(muted)
+                Canvas { ctx, _ in
+                    for (i, n) in counts.enumerated() {
+                        ctx.fill(Path(roundedRect: rect(i), cornerRadius: 3), with: .color(n == 0 ? border : G.neon.opacity(Self.tint(n))))
+                    }
+                    // Today in fg, the pinned day in pink.
+                    for (i, color) in [(counts.count - 1, G.fg), (pick.pinned ?? -1, G.pink)] where counts.indices.contains(i) {
+                        ctx.stroke(Path(roundedRect: rect(i).insetBy(dx: -1.75, dy: -1.75), cornerRadius: 4.5), with: .color(color), lineWidth: 1.5)
+                    }
+                }
+                .frame(width: CGFloat(Self.weeks) * Self.step - 4 + 2 * Self.edge, height: 7 * Self.step - 4 + 2 * Self.edge)
+                .padding(-Self.edge)
+                .onContinuousHover { phase in
+                    var i: Int?
+                    if case .active(let p) = phase { i = index(p, count: counts.count) }
+                    if pick.hovered != i { pick.hovered = i }
+                    (i == nil ? NSCursor.arrow : NSCursor.pointingHand).set()
+                }
+                .onTapGesture { p in
+                    guard let i = index(p, count: counts.count) else { return }
+                    pick.pinned = pick.pinned == i ? nil : i
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Actividad: \(practiced) \(practiced == 1 ? "día practicado" : "días practicados") en las últimas \(Self.weeks) semanas")
+            HStack(spacing: 6) {
+                ForEach([(0, "0"), (1, "1–2"), (3, "3–5"), (6, "6+ rondas")], id: \.0) { n, label in
+                    RoundedRectangle(cornerRadius: 3).fill(n == 0 ? border : G.neon.opacity(Self.tint(n))).frame(width: 12, height: 12)
+                    Text(label).padding(.trailing, 8)
+                }
+            }
+            .font(.system(size: 11, design: .rounded)).foregroundStyle(muted)
+            .padding(.top, 10).padding(.leading, Self.inset)
+            .accessibilityHidden(true)
+        }
+        .overlay(alignment: .topLeading) {
+            if let i = shown, i < days.count {
+                // Left half: the label starts at the cell; right half: it ends there, so it never leaves the window.
+                let left = i / 7 < Self.weeks / 2
+                let x = Self.inset + CGFloat(i / 7) * Self.step + (left ? 0 : Self.cell), y = 16 + CGFloat(i % 7) * Self.step - 4
+                Text("\(days[i].formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "es")))): \(counts[i]) \(counts[i] == 1 ? "ronda" : "rondas")")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(G.bg)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(G.fg))
+                    .fixedSize()
+                    .frame(width: 0, height: 0, alignment: left ? .bottomLeading : .bottomTrailing) // that corner on the point
+                    .offset(x: x, y: y)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// Fill opacity of a day with rounds: 1–2, 3–5, 6 or more. 0.8 at most, like the Análisis keycaps.
+    static func tint(_ rounds: Int) -> Double { rounds <= 2 ? 0.3 : rounds <= 5 ? 0.55 : 0.8 }
+
+    /// Cell `i` in Canvas coordinates: column i / 7, row i % 7.
+    private func rect(_ i: Int) -> CGRect {
+        CGRect(x: Self.edge + CGFloat(i / 7) * Self.step, y: Self.edge + CGFloat(i % 7) * Self.step, width: Self.cell, height: Self.cell)
+    }
+
+    /// The day under a point of the Canvas (gaps count as the cell before them), nil outside the days shown.
+    private func index(_ p: CGPoint, count: Int) -> Int? {
+        let col = Int(((p.x - Self.edge) / Self.step).rounded(.down)), row = Int(((p.y - Self.edge) / Self.step).rounded(.down))
+        guard p.x >= Self.edge, p.y >= Self.edge, col < Self.weeks, row < 7, col * 7 + row < count else { return nil }
+        return col * 7 + row
     }
 }
