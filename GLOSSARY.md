@@ -29,6 +29,14 @@ _Avoid_: score, attempt
 **History**:
 Every round result, in every language and collection.
 
+**Streak**:
+Days in a row with at least one round result, in the user's calendar and time zone, counted back from today; while today has none yet, back from yesterday. The best streak is the longest one in the whole history. The UI calls it "racha".
+_Avoid_: run, chain
+
+**Daily goal**:
+Three round results in one day, fixed. It only measures today: one round is enough to keep the streak. The UI calls it "objetivo diario" and shows it as `Hoy: 2 de 3`.
+_Avoid_: target, quota
+
 **Key stats**:
 Hits and misses per key and per pair of keys, and what was typed instead, learned from every finished round. The recent keystrokes of a key weigh more than its old ones. Mac only.
 

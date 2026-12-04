@@ -7,6 +7,9 @@ Known limits and work planned for later. Nothing here is scheduled.
 - Shortcut recorder inside the picker.
 - Distribution through the gentle-shell installer.
 - Key stats, tips and adaptive practice are Mac only; the Windows app has none of them (`KeyStats.swift` has no Go port).
+- The activity calendar and the Historial streak numbers are Mac only, like the whole settings window; Windows shows the streak and the daily goal in the results only.
+- Activity calendar: while the settings window stays open across midnight, "today" moves on the next redraw, not exactly at midnight.
+- Windows: the midnight timer that clears or adds the tray dot may fire late after the PC sleeps, so the dot can lag until it fires or a round ends.
 - Key stats count errors only. Slow keys and pairs (time between keystrokes) are not measured.
 - Tips assume QWERTY letter positions (Spanish and US keyboards). Dvorak or AZERTY users get wrong finger names; reading the keyboard layout would fix it.
 - Windows: code signing. Unsigned, SmartScreen warns on browser downloads and Smart App Control (Windows 11) blocks the app. `release.yml` signs through SignPath once the project is accepted (README "Code signing policy").

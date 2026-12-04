@@ -45,17 +45,18 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 - **Types like a real text field.** Accents and dead keys (´ + a → á, ñ) compose as usual, so Spanish is first class.
 - **Quotes worth typing.** Six built-in collections in Spanish and English, every themed quote with its source.
 - **Your history.** Each finished round is saved locally; the results screen shows your record, how you compare to your average and your last 20 rounds.
+- **A daily habit.** The results show your streak of days in a row and today's rounds against a goal of 3, and a dot on the menu bar or tray icon reminds you while today has no round yet.
 - **Learns your weak keys (macOS).** The app counts which keys and key pairs you miss, tells you why in a short tip, and picks quotes that practise them.
 - **Bring your own texts.** Import any JSON collection and star your favorites.
 
 <table>
 <tr>
 <td width="50%"><img alt="Typing view: the current lines in focus, a typo highlighted in crimson, the caret, the quote's source, live WPM and accuracy, and the progress bar" src="docs/assets/typing-en.png" /></td>
-<td width="50%"><img alt="Results view: the round's WPM with a NEW RECORD badge, accuracy, time, correct characters, errors and a history bar chart" src="docs/assets/results.png" /></td>
+<td width="50%"><img alt="Results view: the round's WPM with a NEW RECORD badge, accuracy, time, correct characters, errors, a history bar chart, and next to the buttons a 13-day streak and 1 of 3 rounds today" src="docs/assets/results.png" /></td>
 </tr>
 <tr>
 <td align="center"><sub><strong>Type.</strong> Mistakes stay red until you fix them.</sub></td>
-<td align="center"><sub><strong>Score.</strong> Records, your average and your trend.</sub></td>
+<td align="center"><sub><strong>Score.</strong> Records, your average, your trend and your streak.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img alt="Results view with a tip: under the round's numbers and the history chart, a CONSEJO line says P is missed 18% of the time by typing O, the key next to it, and how to fix it" src="docs/assets/tip.png" /></td>
@@ -138,6 +139,8 @@ Then press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the t
 | **Accuracy** | The share of keystrokes that were right, counting mistakes you later fixed. |
 | **Recent WPM** | The average of your last 10 rounds, in any language. It sets the length of the next round. |
 | **Record** | A round that beats every earlier one. You get a <code>NUEVO RÉCORD</code> badge. |
+| **Streak** | Days in a row with at least one round, counted back from today (from yesterday while today has no round yet, so it does not read 0 every morning). The results show <code>Racha: 12 días</code> from 2 days on; **Ajustes → Historial** (macOS) also shows your best streak. While today has no round, the menu bar or tray icon carries a small dot. |
+| **Daily goal** | 3 rounds a day, fixed. The results show <code>Hoy: 2 de 3</code>, and <code>Objetivo de hoy cumplido</code> from the third on. One round a day is enough to keep the streak. |
 | **Weak key** | macOS: a key you miss more often than your keys overall, once it has at least 20 keystrokes. A weak pair is a key you miss more right after one particular key. The recent keystrokes of a key count more than its old ones, so it stops being weak as you improve; a key you stop typing keeps its tip until you practise it again. |
 | **Tip** | macOS: one sentence per weak key or pair, from what you typed instead: the key next to it, the same finger on another row, the other hand, a stretch of the index finger, a skipped letter, a missing or extra Shift or accent. The worst one shows under the results; **Ajustes → Análisis** has the keyboard map and the rest. |
 | **Adaptive practice** | macOS: quotes with more of your weak keys and pairs are more likely to be picked for the next round. |
@@ -211,7 +214,7 @@ Files live in `~/Library/Application Support/AiberTyper/Colecciones`. In **Ajust
 - **Importar…** (**Importar colección…** in the Windows tray menu; also in the picker) first explains the format (with a "No volver a mostrar este mensaje nunca más" checkbox), then checks the files you pick and copies the valid ones into that folder. An existing file with the same name is moved to the Trash before the new one is written; re-importing a file from the folder itself is safe.
 - **Abrir carpeta** (**Abrir carpeta de colecciones** in the Windows tray menu) opens the folder, to edit or delete files by hand. Changes show up the next time you open the picker or Ajustes.
 
-On macOS, **Ajustes → Ajustes** also holds the language and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your average, record, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key and your tips. Tips name fingers by the QWERTY letter positions, which Spanish and US keyboards share.
+On macOS, **Ajustes → Ajustes** also holds the language and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your current and best streak and an activity calendar of the last weeks (one cell per day, darker the more rounds; hover or click a day to see how many), then under **Velocidad** your average, record, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key and your tips. Tips name fingers by the QWERTY letter positions, which Spanish and US keyboards share.
 
 See [`examples/Programming.json`](examples/Programming.json) for a ready-to-import example. [`examples/AIProgramming.es.json`](examples/AIProgramming.es.json) is a larger one in Spanish: 64 tactics for programming with AI, each tagged with the reading behind it ([sources](examples/AIProgramming.es.sources.md)).
 
