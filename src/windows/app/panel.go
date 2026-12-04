@@ -350,5 +350,8 @@ func (p *panel) char(u uint16) {
 	default:
 		s.Type(string(typed)+string(r), now())
 	}
+	if s.Result != nil {
+		p.app.setTray(false) // the round just ended: clear the reminder dot
+	}
 	p.invalidate()
 }

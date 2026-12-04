@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"aibertyper/typer"
@@ -29,6 +30,7 @@ type app struct {
 	previous   uintptr
 	taskbarMsg uintptr
 	trayIcon   uintptr
+	trayDot    bool
 	bench      *bench
 	// inDialog: an import or shortcut dialog is open; the shortcut and the tray wait, so the panel never covers it.
 	inDialog bool
@@ -77,7 +79,8 @@ func main() {
 	a.createOwner()
 	a.panel = &panel{app: a}
 	a.panel.create()
-	a.addTrayIcon()
+	a.setTray(true)
+	a.armMidnight()
 	a.apply(a.settings.SavedHotKey())
 	if a.bench != nil {
 		a.bench.start(a)
@@ -148,8 +151,12 @@ func (a *app) ownerProc(hwnd, m, wparam, lparam uintptr) uintptr {
 	case m == wmAppRun && a.bench != nil:
 		a.bench.run()
 		return 0
+	case m == wmTimer && wparam == midnightTimer:
+		a.setTray(false)
+		a.armMidnight()
+		return 0
 	case m == a.taskbarMsg && m != 0:
-		a.addTrayIcon() // Explorer restarted
+		a.setTray(true) // Explorer restarted
 		return 0
 	}
 	r, _, _ := pDefWindowProcW.Call(hwnd, m, wparam, lparam)
@@ -313,16 +320,41 @@ func (a *app) trayData() notifyIconData {
 	return d
 }
 
-func (a *app) addTrayIcon() {
-	if a.trayIcon == 0 {
-		a.trayIcon = trayIcon()
+// setTray shows the tray icon with the reminder dot and its tooltip while today has no round; add puts the icon in the
+// tray (launch, Explorer restart), otherwise it is updated only when the dot changes.
+func (a *app) setTray(add bool) {
+	dot := a.session.RoundsToday(time.Now()) == 0
+	if a.trayIcon != 0 && dot == a.trayDot && !add {
+		return
+	}
+	if a.trayIcon == 0 || dot != a.trayDot {
+		if a.trayIcon != 0 {
+			pDestroyIcon.Call(a.trayIcon)
+		}
+		a.trayIcon, a.trayDot = trayIcon(dot), dot
+	}
+	tip, op := "Aiber Typer", uintptr(nimModify)
+	if dot {
+		tip += ": hoy todavía no has practicado"
+	}
+	if add {
+		op = nimAdd
 	}
 	d := a.trayData()
 	d.Flags = nifMessage | nifIcon | nifTip
 	d.CallbackMessage = wmAppTray
 	d.Icon = a.trayIcon
-	copy(d.Tip[:], syscall.StringToUTF16("Aiber Typer"))
-	pShellNotifyIconW.Call(nimAdd, uintptr(unsafe.Pointer(&d)))
+	copy(d.Tip[:127], syscall.StringToUTF16(tip))
+	pShellNotifyIconW.Call(op, uintptr(unsafe.Pointer(&d)))
+}
+
+const midnightTimer = 2
+
+// armMidnight sets the one-shot timer that redraws the dot when the local day changes; it is re-armed when it fires.
+func (a *app) armMidnight() {
+	n := time.Now()
+	next := time.Date(n.Year(), n.Month(), n.Day()+1, 0, 0, 1, 0, time.Local) // a second late, so it never lands on the old day
+	pSetTimer.Call(a.owner, midnightTimer, uintptr(time.Until(next).Milliseconds()), 0)
 }
 
 func (a *app) removeTrayIcon() {
@@ -339,8 +371,8 @@ func (a *app) notify(title, text string) {
 	pShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(&d)))
 }
 
-// trayIcon draws the Aiber logo at the tray's icon size.
-func trayIcon() uintptr {
+// trayIcon draws the Aiber logo at the tray's icon size; dot adds the reminder dot inside the logo square, as on the Mac.
+func trayIcon(dot bool) uintptr {
 	dpi, _, _ := pGetDpiForSystem.Call()
 	px, _, _ := pGetSystemMetricsForDpi.Call(smCxSmIcon, dpi)
 	if px == 0 {
@@ -350,6 +382,10 @@ func trayIcon() uintptr {
 	c := newCanvas(bmp, float32(px)/16)
 	c.clear()
 	logo(c, 0, 0, 16, gPink, gNeon)
+	if dot {
+		r := float32(16 * 0.11)
+		c.fillRound(16*0.86-r, 16*0.2-r, 2*r, 2*r, r, gPink)
+	}
 	var icon uintptr
 	gdip("GdipCreateHICONFromBitmap", bmp, uintptr(unsafe.Pointer(&icon)))
 	c.close()
