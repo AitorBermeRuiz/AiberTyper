@@ -129,7 +129,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     /// Covers every way the panel leaves the screen, including hidesOnDeactivate, which skips hide().
     func windowDidChangeOcclusionState(_ notification: Notification) {
-        session.visible = panel.occlusionState.contains(.visible)
+        let visible = panel.occlusionState.contains(.visible)
+        // The welcome ends when the panel goes away, whatever closed it. Comparing with the previous state keeps a
+        // launch-time notification from ending it before the panel is ever on screen.
+        if session.visible, !visible { session.endWelcome() }
+        session.visible = visible
     }
 
     /// Settings window with the Ajustes, Colecciones and Historial tabs; created on first use.
@@ -376,8 +380,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func hide() {
-        session.endWelcome()
-        panel.orderOut(nil)
+        panel.orderOut(nil) // the occlusion change above ends the welcome
         previousApp?.activate()
     }
 
