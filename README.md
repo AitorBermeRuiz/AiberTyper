@@ -80,7 +80,7 @@ curl -fsSL https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/inst
 
 It downloads the latest release to Applications and opens it. Run it again to update.
 
-Then press <kbd>⌥⇧T</kbd>. The app lives in the menu bar (the Aiber logo icon), not in the Dock.
+Then press <kbd>⌥⇧T</kbd>. The app lives in the menu bar (the Aiber logo icon), not in the Dock. To have it start by itself, tick **Abrir al iniciar sesión** under **Inicio** in **Ajustes…** (<kbd>⌘,</kbd>); untick it there to stop it.
 
 <details>
 <summary><b>With Homebrew</b></summary>
@@ -214,7 +214,7 @@ Files live in `~/Library/Application Support/AiberTyper/Colecciones`. In **Ajust
 - **Importar…** (**Importar colección…** in the Windows tray menu; also in the picker) first explains the format (with a "No volver a mostrar este mensaje nunca más" checkbox), then checks the files you pick and copies the valid ones into that folder. An existing file with the same name is moved to the Trash before the new one is written; re-importing a file from the folder itself is safe.
 - **Abrir carpeta** (**Abrir carpeta de colecciones** in the Windows tray menu) opens the folder, to edit or delete files by hand. Changes show up the next time you open the picker or Ajustes.
 
-On macOS, **Ajustes → Ajustes** also holds the language and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your current and best streak and an activity calendar of the last weeks (one cell per day, darker the more rounds; hover or click a day to see how many), then under **Velocidad** your average, record, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key and your tips. Tips name fingers by the QWERTY letter positions, which Spanish and US keyboards share.
+On macOS, **Ajustes → Ajustes** also holds the language, the "Abrir al iniciar sesión" checkbox (under **Inicio**, read from System Settings every time the tab opens) and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your current and best streak and an activity calendar of the last weeks (one cell per day, darker the more rounds; hover or click a day to see how many), then under **Velocidad** your average, record, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key and your tips. Tips name fingers by the QWERTY letter positions, which Spanish and US keyboards share.
 
 See [`examples/Programming.json`](examples/Programming.json) for a ready-to-import example. [`examples/AIProgramming.es.json`](examples/AIProgramming.es.json) is a larger one in Spanish: 64 tactics for programming with AI, each tagged with the reading behind it ([sources](examples/AIProgramming.es.sources.md)).
 
@@ -242,6 +242,8 @@ src/mac/test.sh    # self-check, must print "self-check OK"
 src/mac/build.sh   # builds build/AiberTyper.app (UNIVERSAL=1 for arm64 + x86_64)
 open build/AiberTyper.app
 ```
+
+The login item points at whatever app you tick the box from, so the development build in `build/` registers itself if you tick **Abrir al iniciar sesión** while running it. Untick it before deleting that build.
 
 The Windows app lives in [`src/windows/`](src/windows): Go, no dependencies, Win32 and GDI+ (no web view). It builds from macOS, Linux or Windows:
 

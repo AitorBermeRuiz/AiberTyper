@@ -80,7 +80,7 @@ curl -fsSL https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/inst
 
 Descarga la última versión en Aplicaciones y la abre. Vuelve a ejecutarlo para actualizar.
 
-Después, pulsa <kbd>⌥⇧T</kbd>. La app vive en la barra de menús (el icono con el logo de Aiber), no en el Dock.
+Después, pulsa <kbd>⌥⇧T</kbd>. La app vive en la barra de menús (el icono con el logo de Aiber), no en el Dock. Para que se abra sola al empezar la sesión, marca **Abrir al iniciar sesión** bajo **Inicio** en **Ajustes…** (<kbd>⌘,</kbd>); desmárcala ahí para que deje de hacerlo.
 
 <details>
 <summary><b>Con Homebrew</b></summary>
@@ -214,7 +214,7 @@ Los archivos viven en `~/Library/Application Support/AiberTyper/Colecciones`. En
 - **Importar…** (**Importar colección…** en el menú de la bandeja de Windows; también en el selector) explica primero el formato (con la casilla "No volver a mostrar este mensaje nunca más"), luego comprueba los archivos que elijas y copia los válidos en esa carpeta. Si ya existe un archivo con el mismo nombre, se mueve a la Papelera antes de escribir el nuevo; reimportar un archivo de la propia carpeta es seguro.
 - **Abrir carpeta** (**Abrir carpeta de colecciones** en la bandeja de Windows) abre la carpeta para editar o borrar archivos a mano. Los cambios aparecen la próxima vez que abras el selector o Ajustes.
 
-En macOS, **Ajustes → Ajustes** también tiene el idioma y la casilla "Mostrar el formato al importar"; **Ajustes → Historial** muestra tu racha actual y tu mejor racha y un calendario de actividad de las últimas semanas (una celda por día, más intensa cuantas más rondas; pasa el puntero o haz clic en un día para ver cuántas), y después, bajo **Velocidad**, tu media, tu récord, la precisión media, las últimas 20 rondas (haz clic en una barra para ver la velocidad, la precisión y el tiempo de esa ronda) y las más recientes; **Ajustes → Análisis** muestra cuánto fallas cada tecla de letra y tus consejos. Los consejos nombran los dedos según las posiciones de las letras en QWERTY, que comparten los teclados español y estadounidense.
+En macOS, **Ajustes → Ajustes** también tiene el idioma, la casilla "Abrir al iniciar sesión" (bajo **Inicio**, leída de Ajustes del Sistema cada vez que se abre la pestaña) y la casilla "Mostrar el formato al importar"; **Ajustes → Historial** muestra tu racha actual y tu mejor racha y un calendario de actividad de las últimas semanas (una celda por día, más intensa cuantas más rondas; pasa el puntero o haz clic en un día para ver cuántas), y después, bajo **Velocidad**, tu media, tu récord, la precisión media, las últimas 20 rondas (haz clic en una barra para ver la velocidad, la precisión y el tiempo de esa ronda) y las más recientes; **Ajustes → Análisis** muestra cuánto fallas cada tecla de letra y tus consejos. Los consejos nombran los dedos según las posiciones de las letras en QWERTY, que comparten los teclados español y estadounidense.
 
 Mira [`examples/Programming.json`](examples/Programming.json) para un ejemplo listo para importar. [`examples/AIProgramming.es.json`](examples/AIProgramming.es.json) es uno más grande en español: 64 tácticas para programar con IA, cada una etiquetada con la lectura que la inspira ([fuentes](examples/AIProgramming.es.sources.md)).
 
@@ -242,6 +242,8 @@ src/mac/test.sh    # autocomprobación, debe imprimir "self-check OK"
 src/mac/build.sh   # genera build/AiberTyper.app (UNIVERSAL=1 para arm64 + x86_64)
 open build/AiberTyper.app
 ```
+
+El inicio de sesión apunta a la app desde la que marcas la casilla, así que la compilación de desarrollo en `build/` se registra a sí misma si marcas **Abrir al iniciar sesión** mientras la ejecutas. Desmárcala antes de borrar esa compilación.
 
 La app de Windows está en [`src/windows/`](src/windows): Go, sin dependencias, Win32 y GDI+ (sin vista web). Se compila desde macOS, Linux o Windows:
 
