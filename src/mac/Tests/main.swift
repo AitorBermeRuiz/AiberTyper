@@ -423,6 +423,16 @@ let emptyHistoryURL = tempDir().appendingPathComponent("history.json")
 try! Data().write(to: emptyHistoryURL)
 assert(!Session(history: History(url: emptyHistoryURL), folder: tempDir(), defaults: freshDefaults()).welcome, "an empty history file gets no welcome")
 
+// The welcome names the shortcut the app really holds, and which one to change while another app owns it.
+let shortcutDefaults = freshDefaults()
+let shortcutSession = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: shortcutDefaults)
+shortcutSession.setShortcut("⌥⇧T", active: true)
+assert(shortcutSession.welcomeText == "Aiber Typer vive en la barra de menús. Pulsa ⌥⇧T desde cualquier app para abrir este panel.", "welcome \(shortcutSession.welcomeText)")
+shortcutSession.setShortcut("⌃⌥K", active: true)
+assert(shortcutSession.welcomeText == "Aiber Typer vive en la barra de menús. Pulsa ⌃⌥K desde cualquier app para abrir este panel.", "welcome \(shortcutSession.welcomeText)")
+shortcutSession.setShortcut("⌃⌥K", active: false)
+assert(shortcutSession.welcomeText == "Aiber Typer vive en la barra de menús. ⌃⌥K está ocupado por otra app: elige otro atajo en Ajustes.", "busy \(shortcutSession.welcomeText)")
+
 // The documented examples parse, with every quote kept and sourced.
 for (file, quotes) in [("Programming.json", 8), ("AIProgramming.es.json", 64)] {
     let example = try! Collection.parse(Data(contentsOf: URL(fileURLWithPath: "../../examples/\(file)")), id: "file:\(file)")
