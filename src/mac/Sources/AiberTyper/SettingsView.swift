@@ -1,7 +1,7 @@
 import ServiceManagement
 import SwiftUI
 
-/// The login item's real state. Nothing is copied: the system is read again on every `refresh` (S2).
+/// The login item's real state. Nothing is copied: the system is read again on every `refresh`.
 final class LoginItem: ObservableObject {
     @Published private(set) var status = SMAppService.Status.notRegistered
     @Published private(set) var error = ""

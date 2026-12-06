@@ -84,6 +84,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if bench { readBenchCommands() }
         // First launch opens the panel with the welcome line. A start at login never opens the panel, and a user
         // whose login item is already enabled has found Ajustes and needs no welcome.
+        // shortcut: a login item added by hand in System Settings reads as `.notRegistered`, so an empty history
+        // there shows the welcome once; detect the launch kind if users report it.
         if session.welcome, SMAppService.mainApp.status != .enabled { show() }
     }
 
@@ -277,6 +279,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             panel.isKeyWindow ? hide() : show()
         }
         practice.title = ok ? "Practicar  \(hotKey.label)" : "Practicar (\(hotKey.label) ocupado)"
+        session.setShortcut(hotKey.label, active: ok)
         return ok
     }
 

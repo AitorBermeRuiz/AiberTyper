@@ -196,7 +196,7 @@ struct TyperView: View {
                 .accessibilityLabel("Ajustes")
             }
             if session.welcome {
-                Text("Aiber Typer vive en la barra de menús. Pulsa \(HotKey.saved.label) desde cualquier app para abrir este panel.")
+                Text(session.welcomeText)
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(muted)
                     .fixedSize(horizontal: false, vertical: true)

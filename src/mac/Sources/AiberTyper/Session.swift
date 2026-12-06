@@ -22,6 +22,10 @@ import Observation
     var visible = false
     /// The first-launch welcome line is showing; `endWelcome` turns it off for good.
     private(set) var welcome = false
+    /// The label of the global shortcut in force, nil while another app owns it.
+    private(set) var shortcut: String?
+    /// The label the app asked for, named while another app owns the shortcut.
+    private var asked = ""
 
     private var history: History
     /// What the user gets wrong, learned from every finished round; saved as `stats.json` next to the history.
@@ -44,6 +48,20 @@ import Observation
         // First launch only: no rounds yet and the welcome never saved (an update keeps its rounds). An existing
         // history that cannot be read has rounds too, so it gets no welcome either.
         welcome = history.rounds.isEmpty && history.writable && !defaults.bool(forKey: "welcomed")
+    }
+
+    /// Records the shortcut after every registration; `active` is false when another app already owns it.
+    func setShortcut(_ label: String, active: Bool) {
+        asked = label
+        shortcut = active ? label : nil
+    }
+
+    /// The welcome line: the shortcut the app really holds, or the one to change while another app owns it.
+    var welcomeText: String {
+        guard let shortcut else {
+            return "Aiber Typer vive en la barra de menús. \(asked) está ocupado por otra app: elige otro atajo en Ajustes."
+        }
+        return "Aiber Typer vive en la barra de menús. Pulsa \(shortcut) desde cualquier app para abrir este panel."
     }
 
     /// Saves that the welcome will not come back; ending one that is not showing changes nothing.
