@@ -735,18 +735,25 @@ func (v *view) results(r typer.RoundResult) float32 {
 		y += v.paragraph(s.Note, ui(12, regular), pad, y, contentW, gNeon) + gap
 	}
 	rowH := actionHeight()
-	v.streakAndGoal(pad, y+rowH/2)
+	actionsW := v.actionWidth("Cerrar", "Esc") + 10 + v.actionWidth("Otra ronda", "Enter")
+	v.streakAndGoal(pad, y+rowH/2, contentW-actionsW-8)
 	v.roundActions(cardWidth-pad, y)
 	return y + rowH + pad
 }
 
 // streakAndGoal draws the days in a row (from 2 on) and today's rounds against the daily goal, left of the round buttons.
-func (v *view) streakAndGoal(x, cy float32) {
+// When both do not fit in maxW (a large DPI scale), the streak is left out so the row never runs under the buttons.
+func (v *view) streakAndGoal(x, cy, maxW float32) {
 	t := now()
 	streak, today := v.s.Streak(t), v.s.RoundsToday(t)
 	strong, plain := ui(13, semibold), ui(13, regular)
-	if streak >= 2 {
-		s := fmt.Sprintf("Racha: %d días", streak)
+	goal := fmt.Sprintf("Hoy: %d de %d", today, typer.DailyGoal)
+	goalW := v.width(goal, plain) + 6 + float32(typer.DailyGoal)*11 - 4
+	if today >= typer.DailyGoal {
+		goalW = v.width("✓", symbol(13)) + v.width(" ", strong) + v.width("Objetivo de hoy cumplido", strong)
+	}
+	s := fmt.Sprintf("Racha: %d días", streak)
+	if streak >= 2 && v.width(s, strong)+24+v.width("·", plain)+goalW <= maxW {
 		v.text(s, strong, x, cy-strong.height/2, gPink)
 		x += v.width(s, strong) + 12
 		v.text("·", plain, x, cy-plain.height/2, muted())
@@ -758,9 +765,8 @@ func (v *view) streakAndGoal(x, cy float32) {
 		v.text("Objetivo de hoy cumplido", strong, x, cy-strong.height/2, gPink)
 		return
 	}
-	s := fmt.Sprintf("Hoy: %d de %d", today, typer.DailyGoal)
-	v.text(s, plain, x, cy-plain.height/2, muted())
-	x += v.width(s, plain) + 6
+	v.text(goal, plain, x, cy-plain.height/2, muted())
+	x += v.width(goal, plain) + 6
 	for i := range typer.DailyGoal {
 		if i < today {
 			v.fillRound(x, cy-3.5, 7, 7, 3.5, gPink)
