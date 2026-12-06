@@ -161,7 +161,7 @@ import Observation
 
     /// Types into the round and, on the keystroke that completes it, saves the result to the history.
     func type(_ text: String, now: Date = Date()) {
-        if !text.isEmpty { endWelcome() } // the first keystroke starts the first round
+        if !text.isEmpty { endWelcome() } // an empty text is a deletion, not the first keystroke
         guard let s = round.type(text, now: now) else { return }
         let result = RoundResult(date: now, lang: lang, wpm: s.wpm, accuracy: s.accuracy, seconds: s.seconds)
         averageBefore = history.recentWPM

@@ -385,7 +385,7 @@ welcomeSession.type("a", now: t0)
 assert(!welcomeSession.welcome && welcomeDefaults.bool(forKey: "welcomed"), "the first keystroke ends the welcome")
 assert(!Session(history: History(url: welcomeURL), folder: tempDir(), defaults: welcomeDefaults).welcome, "a second launch does not welcome")
 
-// Closing the panel ends it too.
+// Closing the panel or quitting ends it too: both call `endWelcome()`.
 let closedDefaults = freshDefaults()
 let closed = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: closedDefaults)
 assert(closed.welcome, "welcome before closing")
@@ -393,15 +393,15 @@ closed.endWelcome()
 assert(!closed.welcome && closedDefaults.bool(forKey: "welcomed"), "closing the panel ends the welcome")
 
 // A user who already has rounds (an update, or a history migrated from AitorTyper) gets no welcome.
-let pettedURL = tempDir().appendingPathComponent("history.json")
-var pettedHistory = History(url: pettedURL)
-try! pettedHistory.add(RoundResult(date: Date(), lang: .es, wpm: 40, accuracy: 1, seconds: 30))
-let pettedDefaults = freshDefaults()
-let petted = Session(history: pettedHistory, folder: tempDir(), defaults: pettedDefaults)
-assert(!petted.welcome, "a history with a round gets no welcome")
+let withRoundsURL = tempDir().appendingPathComponent("history.json")
+var withRoundsHistory = History(url: withRoundsURL)
+try! withRoundsHistory.add(RoundResult(date: Date(), lang: .es, wpm: 40, accuracy: 1, seconds: 30))
+let withRoundsDefaults = freshDefaults()
+let withRounds = Session(history: withRoundsHistory, folder: tempDir(), defaults: withRoundsDefaults)
+assert(!withRounds.welcome, "a history with a round gets no welcome")
 // Ending a welcome that is not showing writes nothing.
-petted.endWelcome()
-assert(pettedDefaults.object(forKey: "welcomed") == nil, "ending no welcome changes nothing")
+withRounds.endWelcome()
+assert(withRoundsDefaults.object(forKey: "welcomed") == nil, "ending no welcome changes nothing")
 
 // A history file that cannot be read has rounds on disk: no welcome, and the flag stays unsaved.
 let brokenWelcomeURL = tempDir().appendingPathComponent("history.json")
@@ -411,6 +411,17 @@ let brokenWelcome = Session(history: History(url: brokenWelcomeURL), folder: tem
 assert(!brokenWelcome.welcome, "an unreadable history gets no welcome")
 brokenWelcome.endWelcome()
 assert(brokenDefaults.object(forKey: "welcomed") == nil, "no welcome to save")
+
+// A deletion is not a keystroke: `type("")` leaves the welcome showing.
+let untouchedDefaults = freshDefaults()
+let untouched = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: untouchedDefaults)
+untouched.type("", now: t0)
+assert(untouched.welcome && untouchedDefaults.object(forKey: "welcomed") == nil, "type(\"\") does not end the welcome")
+
+// A zero-byte history.json is an existing file the app cannot read, not a missing one: no welcome.
+let emptyHistoryURL = tempDir().appendingPathComponent("history.json")
+try! Data().write(to: emptyHistoryURL)
+assert(!Session(history: History(url: emptyHistoryURL), folder: tempDir(), defaults: freshDefaults()).welcome, "an empty history file gets no welcome")
 
 // The documented examples parse, with every quote kept and sourced.
 for (file, quotes) in [("Programming.json", 8), ("AIProgramming.es.json", 64)] {

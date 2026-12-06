@@ -6,7 +6,7 @@ final class LoginItem: ObservableObject {
     @Published private(set) var status = SMAppService.Status.notRegistered
     @Published private(set) var error = ""
 
-    /// `.notFound` also reads as off: the system reports it before the app registers itself (task L2).
+    /// `.notFound` also reads as off: the system reports it before the app registers itself.
     var on: Bool { status == .enabled || status == .requiresApproval }
     var needsApproval: Bool { status == .requiresApproval }
 
