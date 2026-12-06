@@ -166,7 +166,7 @@ assert(session.streak(now: savedAt) == 1 && session.bestStreak == 1 && session.r
 assert(session.roundsPerDay == [Calendar.current.startOfDay(for: savedAt): 1], "rounds per day \(session.roundsPerDay)")
 assert(!session.isRecord, "no record on the very first round")
 
-// A round is a record only when it beats every saved round (the first one was 24 wpm).
+// A round is a record only when it beats every saved round of its language (the first one was 24 wpm, in Spanish).
 func finishedRound(seconds: Double) -> Session {
     let s = Session(history: History(url: historyURL), folder: tempDir(), defaults: freshDefaults())
     s.practice("ab")
@@ -176,6 +176,37 @@ func finishedRound(seconds: Double) -> Session {
 }
 assert(finishedRound(seconds: 0.5).isRecord, "48 wpm beats 24")
 assert(!finishedRound(seconds: 2).isRecord, "12 wpm is below the best")
+
+// The record is per language: the best WPM of that language, nil while it has no rounds.
+let table = [RoundResult(date: t0, lang: .es, wpm: 60, accuracy: 1, seconds: 30),
+             RoundResult(date: t0, lang: .es, wpm: 72, accuracy: 1, seconds: 30),
+             RoundResult(date: t0, lang: .en, wpm: 40, accuracy: 1, seconds: 30)]
+assert(History.record(table, lang: .es) == 72 && History.record(table, lang: .en) == 40, "record per language")
+assert(History.record(Array(table.prefix(2)), lang: .en) == nil, "no round in English, no record")
+assert(History.record([], lang: .es) == nil, "no history, no record")
+
+/// A history of its own holding `seed`, so a session starts from exactly those rounds.
+func seeded(_ seed: [(Lang, Double)]) -> History {
+    var history = History(url: tempDir().appendingPathComponent("history.json"))
+    for (lang, wpm) in seed { try! history.add(RoundResult(date: t0, lang: lang, wpm: wpm, accuracy: 1, seconds: 30)) }
+    return history
+}
+/// Saves a round of "ab" over `seconds` (two correct characters) in `lang`, on a history holding `seed`.
+func recordRound(_ seed: [(Lang, Double)], lang: Lang = .es, seconds: Double = 0.5) -> Session {
+    let session = Session(history: seeded(seed), folder: tempDir(), defaults: freshDefaults())
+    if session.lang != lang { session.toggleLanguage() }
+    session.practice("ab")
+    session.type("a", now: t0)
+    session.type("ab", now: t0.addingTimeInterval(seconds))
+    return session
+}
+// The table of S1: the round only has to beat the rounds of its own language.
+let before = [(Lang.es, 60.0), (.es, 72), (.en, 40)]
+let inSpanish = recordRound(before)
+assert(recordRound(before, lang: .en).isRecord, "beats the 40 of English, whatever the Spanish rounds say")
+assert(!inSpanish.isRecord, "\(inSpanish.result!.wpm) does not beat 72 in Spanish")
+assert(!recordRound([(.es, 60), (.es, 72)], lang: .en).isRecord, "the first round in English is no record")
+assert(!recordRound([(.es, inSpanish.result!.wpm)]).isRecord, "\(inSpanish.result!.wpm) does not beat itself: it must be greater")
 
 // A history file corrupt at launch is read-only: add() throws (so the note shows) and the file stays as it is.
 let dir = tempDir()

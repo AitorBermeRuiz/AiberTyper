@@ -695,6 +695,78 @@
       "json" : ""
     }
   ],
+  "records" : [
+    {
+      "lang" : "en",
+      "langs" : [
+        "es",
+        "es",
+        "en"
+      ],
+      "out" : 40,
+      "record" : true,
+      "wpm" : 45,
+      "wpms" : [
+        60,
+        72,
+        40
+      ]
+    },
+    {
+      "lang" : "es",
+      "langs" : [
+        "es",
+        "es",
+        "en"
+      ],
+      "out" : 72,
+      "record" : false,
+      "wpm" : 70,
+      "wpms" : [
+        60,
+        72,
+        40
+      ]
+    },
+    {
+      "lang" : "en",
+      "langs" : [
+        "es",
+        "es"
+      ],
+      "record" : false,
+      "wpm" : 45,
+      "wpms" : [
+        60,
+        72
+      ]
+    },
+    {
+      "lang" : "es",
+      "langs" : [
+        "es",
+        "es"
+      ],
+      "out" : 72,
+      "record" : false,
+      "wpm" : 72,
+      "wpms" : [
+        60,
+        72
+      ]
+    },
+    {
+      "lang" : "es",
+      "langs" : [
+
+      ],
+      "record" : false,
+      "wpm" : 50,
+      "wpms" : [
+
+      ]
+    }
+  ],
   "rounds" : [
     {
       "name" : "score",

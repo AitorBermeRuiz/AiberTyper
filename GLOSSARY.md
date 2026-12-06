@@ -62,5 +62,5 @@ The average WPM of the last 10 round results in the history, in any language. It
 _Avoid_: average, mean
 
 **Record**:
-A round result whose WPM beats every earlier round result in the history, in any language.
+A round result whose WPM beats every earlier round result in the same language. The first round result in a language is never a record.
 _Avoid_: best, personal best

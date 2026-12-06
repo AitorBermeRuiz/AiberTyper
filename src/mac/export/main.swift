@@ -47,10 +47,12 @@ struct StreakCase: Encodable {
     var timeZone: String; var rounds: [Int]; var now: Int
     var streak: Int; var best: Int; var today: Int; var perDay: [String: Int]
 }
+/// A round tried against a history: `out` is History.record of the round's language, `record` what Session.type sets.
+struct RecordCase: Encodable { var langs: [Lang]; var wpms: [Double]; var lang: Lang; var wpm: Double; var out: Double?; var record: Bool }
 struct Vectors: Encodable {
     var maxChars: Int; var dailyGoal: Int
     var charsFor: [CharsCase]; var wrapLines: [WrapCase]; var lineWindow: [WindowCase]; var markRuns: [RunsCase]
-    var rounds: [RoundCase]; var parse: [ParseCase]; var contains: [ContainsCase]; var streaks: [StreakCase]
+    var rounds: [RoundCase]; var parse: [ParseCase]; var contains: [ContainsCase]; var streaks: [StreakCase]; var records: [RecordCase]
 }
 
 let stoic = Collection.stoic.es, general = Collection.general.en
@@ -187,6 +189,21 @@ let streakCases = streakInputs.map { dates, now in
                       today: History.roundsToday(rounds, calendar: madrid, now: now), perDay: Dictionary(uniqueKeysWithValues: perDay))
 }
 
+// The table of S1: a round is a record only when its WPM beats every earlier round of its language. The last one
+// starts from an empty history.
+let recordInputs: [([Lang], [Double], Lang, Double)] = [
+    ([.es, .es, .en], [60, 72, 40], .en, 45),
+    ([.es, .es, .en], [60, 72, 40], .es, 70),
+    ([.es, .es], [60, 72], .en, 45),
+    ([.es, .es], [60, 72], .es, 72),
+    ([], [], .es, 50),
+]
+let recordCases = recordInputs.map { langs, wpms, lang, wpm in
+    let rounds = zip(langs, wpms).map { RoundResult(date: Date(timeIntervalSince1970: 0), lang: $0, wpm: $1, accuracy: 1, seconds: 30) }
+    let best = History.record(rounds, lang: lang)
+    return RecordCase(langs: langs, wpms: wpms, lang: lang, wpm: wpm, out: best, record: best.map { wpm > $0 } ?? false)
+}
+
 write(Vectors(maxChars: Collection.maxChars, dailyGoal: dailyGoal, charsFor: charsCases, wrapLines: wrapCases, lineWindow: windowCases,
-              markRuns: runsCases, rounds: rounds, parse: parseCases, contains: containsCases, streaks: streakCases), "vectors.json")
+              markRuns: runsCases, rounds: rounds, parse: parseCases, contains: containsCases, streaks: streakCases, records: recordCases), "vectors.json")
 print("wrote \(out.path)")

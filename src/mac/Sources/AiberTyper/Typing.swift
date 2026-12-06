@@ -263,6 +263,11 @@ struct History {
         return best
     }
 
+    /// The best WPM of `lang` in `rounds`; nil while that language has no rounds.
+    static func record(_ rounds: [RoundResult], lang: Lang) -> Double? {
+        rounds.filter { $0.lang == lang }.map(\.wpm).max()
+    }
+
     /// Rounds on the day of `now`.
     static func roundsToday(_ rounds: [RoundResult], calendar: Calendar, now: Date) -> Int {
         rounds.filter { calendar.isDate($0.date, inSameDayAs: now) }.count

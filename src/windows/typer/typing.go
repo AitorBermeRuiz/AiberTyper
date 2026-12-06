@@ -589,6 +589,17 @@ func RoundsToday(rounds []RoundResult, loc *time.Location, now time.Time) int {
 	return RoundsPerDay(rounds, loc)[day(now, loc, 0)]
 }
 
+// Record is the best WPM of lang in rounds; ok is false while that language has no rounds.
+func Record(rounds []RoundResult, lang Lang) (float64, bool) {
+	best, found := 0.0, false
+	for _, r := range rounds {
+		if r.Lang == lang && (!found || r.WPM > best) {
+			best, found = r.WPM, true
+		}
+	}
+	return best, found
+}
+
 // Contains is Swift's localizedStandardContains for collection names: case and accent insensitive.
 func Contains(hay, needle string) bool { return strings.Contains(fold(hay), fold(needle)) }
 

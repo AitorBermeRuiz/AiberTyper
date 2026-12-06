@@ -13,7 +13,7 @@ import Observation
     private(set) var round = Round()
     private(set) var result: RoundResult?
     private(set) var averageBefore: Double?
-    /// The finished round beats every saved round (never true on the first one).
+    /// The finished round beats every saved round of its language (never true on the first one of a language).
     private(set) var isRecord = false
     private(set) var note = ""
     /// Counts rounds started, so the view can refocus the field on each one.
@@ -183,7 +183,7 @@ import Observation
         guard let s = round.type(text, now: now) else { return }
         let result = RoundResult(date: now, lang: lang, wpm: s.wpm, accuracy: s.accuracy, seconds: s.seconds)
         averageBefore = history.recentWPM
-        isRecord = history.rounds.map(\.wpm).max().map { s.wpm > $0 } ?? false
+        isRecord = History.record(history.rounds, lang: result.lang).map { s.wpm > $0 } ?? false
         do {
             try history.add(result)
         } catch {
