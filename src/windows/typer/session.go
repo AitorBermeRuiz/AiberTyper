@@ -77,7 +77,7 @@ type Session struct {
 	// AverageBefore is the recent WPM before the finished round; HasAverage is false on the first one.
 	AverageBefore float64
 	HasAverage    bool
-	// IsRecord: the finished round beats every saved round (never true on the first one).
+	// IsRecord: the finished round beats every saved round of its language (never true on the first one of a language).
 	IsRecord bool
 	Note     string
 	// RoundNumber counts rounds started.
@@ -270,12 +270,8 @@ func (s *Session) Type(text string, now time.Time) {
 	}
 	result := RoundResult{Date: now, Lang: s.Lang, WPM: score.WPM, Accuracy: score.Accuracy, Seconds: score.Seconds}
 	s.AverageBefore, s.HasAverage = s.history.RecentWPM()
-	s.IsRecord = len(s.history.Rounds) > 0
-	for _, r := range s.history.Rounds {
-		if r.WPM >= score.WPM {
-			s.IsRecord = false
-		}
-	}
+	best, found := Record(s.history.Rounds, s.Lang)
+	s.IsRecord = found && score.WPM > best
 	if err := s.history.Add(result); err != nil {
 		s.Note = "No se pudo guardar el historial: " + err.Error()
 	}

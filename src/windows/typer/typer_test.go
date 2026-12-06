@@ -103,6 +103,28 @@ func TestSessionSavesRounds(t *testing.T) {
 	if !finished(0.5).IsRecord || finished(2).IsRecord {
 		t.Error("record")
 	}
+	// The record is per language: 48 wpm beats the 24 saved in Spanish, whatever English has, and not the 60.
+	both := filepath.Join(t.TempDir(), "history.json")
+	seed := NewHistory(both)
+	for _, r := range []RoundResult{{Date: t0, Lang: ES, WPM: 24, Accuracy: 1, Seconds: 30}, {Date: t0, Lang: EN, WPM: 60, Accuracy: 1, Seconds: 30}} {
+		if err := seed.Add(r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s = NewSession(NewHistory(both), t.TempDir(), LoadSettings(filepath.Join(t.TempDir(), "s.json")))
+	s.practice("ab")
+	s.Type("a", t0)
+	s.Type("ab", t0.Add(500*time.Millisecond))
+	if !s.IsRecord {
+		t.Errorf("%v wpm beats the 24 of Spanish, whatever English has", s.Result.WPM)
+	}
+	s.ToggleLanguage()
+	s.practice("ab")
+	s.Type("a", t0)
+	s.Type("ab", t0.Add(500*time.Millisecond))
+	if s.IsRecord {
+		t.Errorf("%v wpm does not beat the 60 of English", s.Result.WPM)
+	}
 	// The file keeps the Mac format: whole-second ISO 8601 dates and the same keys.
 	data, _ := os.ReadFile(historyPath)
 	if !strings.Contains(string(data), `"date": "2027-01-15T08:00:01Z"`) || !strings.Contains(string(data), `"lang": "es"`) {

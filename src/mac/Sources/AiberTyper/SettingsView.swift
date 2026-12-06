@@ -326,7 +326,11 @@ struct SettingsView: View {
                 section("Velocidad")
                 HStack(spacing: 34) {
                     stat("\(Int((recent.reduce(0, +) / Double(recent.count)).rounded()))", "media últimas \(recent.count)")
-                    stat("\(Int(rounds.map(\.wpm).max()!.rounded()))", "récord")
+                    ForEach([Lang.es, Lang.en], id: \.self) { lang in
+                        if let wpm = History.record(rounds, lang: lang) {
+                            stat("\(Int(wpm.rounded()))", "récord \(lang.label)")
+                        }
+                    }
                     stat("\(Int((rounds.map(\.accuracy).reduce(0, +) / Double(rounds.count) * 100).rounded()))%", "precisión media")
                     stat("\(rounds.count)", rounds.count == 1 ? "ronda" : "rondas")
                 }

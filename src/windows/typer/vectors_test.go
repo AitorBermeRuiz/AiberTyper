@@ -79,6 +79,14 @@ type vectors struct {
 		Streak, Best, Today int
 		PerDay              map[string]int
 	}
+	Records []struct {
+		Langs  []Lang
+		WPMS   []float64
+		Lang   Lang
+		WPM    float64
+		Out    *float64
+		Record bool
+	}
 }
 
 func loadVectors(t *testing.T) vectors {
@@ -195,6 +203,18 @@ func TestVectors(t *testing.T) {
 	}
 	if v.DailyGoal != DailyGoal {
 		t.Errorf("DailyGoal %d, Swift %d", DailyGoal, v.DailyGoal)
+	}
+	for _, c := range v.Records {
+		rounds := make([]RoundResult, len(c.WPMS))
+		for i, wpm := range c.WPMS {
+			rounds[i] = RoundResult{Date: time.Unix(0, 0), Lang: c.Langs[i], WPM: wpm, Accuracy: 1, Seconds: 30}
+		}
+		best, found := Record(rounds, c.Lang)
+		record := found && c.WPM > best
+		switch {
+		case found != (c.Out != nil), found && !near(best, *c.Out), record != c.Record:
+			t.Errorf("%v at %v in %v: record %v (found %v), isRecord %v; Swift %v, %v", c.WPMS, c.WPM, c.Lang, best, found, record, c.Out, c.Record)
+		}
 	}
 	for _, c := range v.Streaks {
 		loc, err := time.LoadLocation(c.TimeZone)
