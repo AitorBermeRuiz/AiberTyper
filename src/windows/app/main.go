@@ -352,9 +352,17 @@ const midnightTimer = 2
 
 // armMidnight sets the one-shot timer that redraws the dot when the local day changes; it is re-armed when it fires.
 func (a *app) armMidnight() {
-	n := time.Now()
-	next := time.Date(n.Year(), n.Month(), n.Day()+1, 0, 0, 1, 0, time.Local) // a second late, so it never lands on the old day
-	pSetTimer.Call(a.owner, midnightTimer, uintptr(time.Until(next).Milliseconds()), 0)
+	pSetTimer.Call(a.owner, midnightTimer, uintptr(time.Until(nextMidnight(time.Now())).Milliseconds()), 0)
+}
+
+// nextMidnight is a second after the next local midnight, so the timer never lands on the old day. Where clocks jump
+// forward at midnight that time does not exist and time.Date returns a moment before now, so it moves an hour at a time.
+func nextMidnight(now time.Time) time.Time {
+	next := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 1, 0, now.Location())
+	for !next.After(now) {
+		next = next.Add(time.Hour)
+	}
+	return next
 }
 
 func (a *app) removeTrayIcon() {
