@@ -209,7 +209,8 @@ struct History {
 
     let url: URL
     private(set) var rounds: [RoundResult] = []
-    private var writable = true
+    /// False when an existing file could not be read or decoded: rounds stay empty but the file has them.
+    private(set) var writable = true
 
     init(url: URL = History.defaultURL) {
         self.url = url

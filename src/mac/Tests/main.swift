@@ -376,6 +376,42 @@ let second = clicked.matches[1]
 clicked.chooseMatch(at: 1)
 assert(clicked.collection == second && !clicked.picking, "clicked \(clicked.collection.id)")
 
+// First-launch welcome: empty history and no `welcomed` flag. The first keystroke or closing the panel ends it for good.
+let welcomeDefaults = freshDefaults()
+let welcomeURL = tempDir().appendingPathComponent("history.json")
+let welcomeSession = Session(history: History(url: welcomeURL), folder: tempDir(), defaults: welcomeDefaults)
+assert(welcomeSession.welcome, "a fresh install shows the welcome")
+welcomeSession.type("a", now: t0)
+assert(!welcomeSession.welcome && welcomeDefaults.bool(forKey: "welcomed"), "the first keystroke ends the welcome")
+assert(!Session(history: History(url: welcomeURL), folder: tempDir(), defaults: welcomeDefaults).welcome, "a second launch does not welcome")
+
+// Closing the panel ends it too.
+let closedDefaults = freshDefaults()
+let closed = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: closedDefaults)
+assert(closed.welcome, "welcome before closing")
+closed.endWelcome()
+assert(!closed.welcome && closedDefaults.bool(forKey: "welcomed"), "closing the panel ends the welcome")
+
+// A user who already has rounds (an update, or a history migrated from AitorTyper) gets no welcome.
+let pettedURL = tempDir().appendingPathComponent("history.json")
+var pettedHistory = History(url: pettedURL)
+try! pettedHistory.add(RoundResult(date: Date(), lang: .es, wpm: 40, accuracy: 1, seconds: 30))
+let pettedDefaults = freshDefaults()
+let petted = Session(history: pettedHistory, folder: tempDir(), defaults: pettedDefaults)
+assert(!petted.welcome, "a history with a round gets no welcome")
+// Ending a welcome that is not showing writes nothing.
+petted.endWelcome()
+assert(pettedDefaults.object(forKey: "welcomed") == nil, "ending no welcome changes nothing")
+
+// A history file that cannot be read has rounds on disk: no welcome, and the flag stays unsaved.
+let brokenWelcomeURL = tempDir().appendingPathComponent("history.json")
+try! Data("not json".utf8).write(to: brokenWelcomeURL)
+let brokenDefaults = freshDefaults()
+let brokenWelcome = Session(history: History(url: brokenWelcomeURL), folder: tempDir(), defaults: brokenDefaults)
+assert(!brokenWelcome.welcome, "an unreadable history gets no welcome")
+brokenWelcome.endWelcome()
+assert(brokenDefaults.object(forKey: "welcomed") == nil, "no welcome to save")
+
 // The documented examples parse, with every quote kept and sourced.
 for (file, quotes) in [("Programming.json", 8), ("AIProgramming.es.json", 64)] {
     let example = try! Collection.parse(Data(contentsOf: URL(fileURLWithPath: "../../examples/\(file)")), id: "file:\(file)")
