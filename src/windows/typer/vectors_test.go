@@ -2,6 +2,7 @@ package typer
 
 import (
 	"encoding/json"
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -86,6 +87,20 @@ type vectors struct {
 		WPM    float64
 		Out    *float64
 		Record bool
+	}
+	Achievements []struct {
+		TimeZone string
+		Days     []struct {
+			Date     int64
+			Count    int
+			Lang     Lang
+			WPM      float64
+			Accuracy float64
+		}
+		Out []struct {
+			Name string
+			Date int64
+		}
 	}
 }
 
@@ -214,6 +229,30 @@ func TestVectors(t *testing.T) {
 		switch {
 		case found != (c.Out != nil), found && !near(best, *c.Out), record != c.Record:
 			t.Errorf("%v at %v in %v: record %v (found %v), isRecord %v; Swift %v, %v", c.WPMS, c.WPM, c.Lang, best, found, record, c.Out, c.Record)
+		}
+	}
+	for _, c := range v.Achievements {
+		loc, err := time.LoadLocation(c.TimeZone)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var rounds []RoundResult
+		for _, d := range c.Days {
+			for range d.Count {
+				rounds = append(rounds, RoundResult{Date: time.Unix(d.Date, 0).UTC(), Lang: d.Lang, WPM: d.WPM, Accuracy: d.Accuracy, Seconds: 30})
+			}
+		}
+		got := Earned(rounds, loc)
+		ok := len(got) == len(c.Out)
+		for i := 0; ok && i < len(got); i++ {
+			ok = got[i].Name == c.Out[i].Name && got[i].Date.Unix() == c.Out[i].Date
+		}
+		if !ok {
+			have := make([]string, len(got))
+			for i, a := range got {
+				have[i] = fmt.Sprintf("%s@%d", a.Name, a.Date.Unix())
+			}
+			t.Fatalf("%d rounds in %s: earned %v; Swift %v", len(rounds), c.TimeZone, have, c.Out)
 		}
 	}
 	for _, c := range v.Streaks {

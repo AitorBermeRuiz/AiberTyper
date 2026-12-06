@@ -44,7 +44,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 - **Honest score.** WPM counts only correct characters. Accuracy counts every keystroke, even the mistakes you fixed.
 - **Types like a real text field.** Accents and dead keys (´ + a → á, ñ) compose as usual, so Spanish is first class.
 - **Quotes worth typing.** Six built-in collections in Spanish and English, every themed quote with its source.
-- **Your history.** Each finished round is saved locally; the results screen shows whether the round is a record in its language, how you compare to your average and your last 20 rounds.
+- **Your history.** Each finished round is saved locally; the results screen shows whether the round is a record in its language, how you compare to your average, your last 20 rounds and any achievement it earned.
 - **A daily habit.** The results show your streak of days in a row and today's rounds against a goal of 3, and a dot on the menu bar or tray icon reminds you while today has no round yet.
 - **Learns your weak keys (macOS).** The app counts which keys and key pairs you miss, tells you why in a short tip, and picks quotes that practise them.
 - **Bring your own texts.** Import any JSON collection and star your favorites.
@@ -139,6 +139,7 @@ Then press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the t
 | **Accuracy** | The share of keystrokes that were right, counting mistakes you later fixed. |
 | **Recent WPM** | The average of your last 10 rounds, in any language. It sets the length of the next round. |
 | **Record** | A round that beats every earlier one in the same language. You get a <code>NUEVO RÉCORD</code> badge. |
+| **Achievement** | Something your history earns: the first round, 100, 500 and 1000 rounds, a round with no errors, a round at 50, 60, 80 or 100 WPM, a round in each language, and 7 or 30 days in a row. Nothing is stored: a copied history brings its achievements. The results show the ones a round earned as <code>LOGRO: Primera ronda, 50 ppm</code>, with the names separated by commas. |
 | **Streak** | Days in a row with at least one round, counted back from today (from yesterday while today has no round yet, so it does not read 0 every morning). The results show <code>Racha: 12 días</code> from 2 days on; **Ajustes → Historial** (macOS) also shows your best streak. While today has no round, the menu bar or tray icon carries a small dot. |
 | **Daily goal** | 3 rounds a day, fixed. The results show <code>Hoy: 2 de 3</code>, and <code>Objetivo de hoy cumplido</code> from the third on. One round a day is enough to keep the streak. |
 | **Weak key** | macOS: a key you miss more often than your keys overall, once it has at least 20 keystrokes. A weak pair is a key you miss more right after one particular key. The recent keystrokes of a key count more than its old ones, so it stops being weak as you improve; a key you stop typing keeps its tip until you practise it again. |

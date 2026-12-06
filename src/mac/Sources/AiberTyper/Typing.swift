@@ -203,6 +203,12 @@ func lineWindow(_ lines: [Range<Int>], cursor: Int, focus: Int = 3) -> (before: 
 /// Rounds a day needs to meet the daily goal (fixed).
 let dailyGoal = 3
 
+/// Something the history earns by its rules: its name, and the rule a list can show next to it.
+struct Achievement: Equatable {
+    var name: String
+    var rule: String
+}
+
 struct History {
     static let defaultURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("AiberTyper/history.json")
@@ -268,15 +274,63 @@ struct History {
         rounds.filter { $0.lang == lang }.map(\.wpm).max()
     }
 
+    /// Every achievement, in the order the list shows them.
+    static let achievements = [
+        Achievement(name: "Primera ronda", rule: "Termina una ronda"),
+        Achievement(name: "100 rondas", rule: "Termina 100 rondas"),
+        Achievement(name: "500 rondas", rule: "Termina 500 rondas"),
+        Achievement(name: "1000 rondas", rule: "Termina 1000 rondas"),
+        Achievement(name: "Sin errores", rule: "Una ronda con el 100 % de precisión"),
+        Achievement(name: "50 ppm", rule: "Una ronda a 50 ppm o más"),
+        Achievement(name: "60 ppm", rule: "Una ronda a 60 ppm o más"),
+        Achievement(name: "80 ppm", rule: "Una ronda a 80 ppm o más"),
+        Achievement(name: "100 ppm", rule: "Una ronda a 100 ppm o más"),
+        Achievement(name: "Bilingüe", rule: "Una ronda en cada idioma"),
+        Achievement(name: "Racha de 7 días", rule: "7 días seguidos con una ronda"),
+        Achievement(name: "Racha de 30 días", rule: "30 días seguidos con una ronda"),
+    ]
+
+    /// The achievements `rounds` earns, each with the date of the first round that satisfied its rule, in the order of
+    /// `achievements`. Nothing is stored: the list comes from the rounds alone.
+    static func earned(_ rounds: [RoundResult], calendar: Calendar) -> [(achievement: Achievement, date: Date)] {
+        var dates = [Date?](repeating: nil, count: achievements.count)
+        var days: Set<Date> = []
+        // The length of each run, stored at both of its ends: joining the runs around a new day costs one step each way,
+        // so a long history stays linear instead of walking the whole run once per day.
+        var runs: [Date: Int] = [:]
+        var langs: Set<Lang> = []
+        var longest = 0
+        for (i, r) in rounds.enumerated() {
+            let count = i + 1
+            let day = calendar.startOfDay(for: r.date)
+            if days.insert(day).inserted {
+                let left = runs[previous(day, calendar)] ?? 0, right = runs[step(day, 1, calendar)] ?? 0
+                let run = left + 1 + right
+                runs[step(day, -left, calendar)] = run
+                runs[step(day, right, calendar)] = run
+                longest = max(longest, run)
+            }
+            langs.insert(r.lang)
+            let ppm = Int(r.wpm.rounded()) // the WPM the app shows
+            let rules = [count >= 1, count >= 100, count >= 500, count >= 1000, r.accuracy == 1,
+                         ppm >= 50, ppm >= 60, ppm >= 80, ppm >= 100, langs.contains(.es) && langs.contains(.en),
+                         longest >= 7, longest >= 30]
+            for (index, satisfied) in rules.enumerated() where satisfied && dates[index] == nil { dates[index] = r.date }
+        }
+        return achievements.indices.compactMap { i in dates[i].map { (achievement: achievements[i], date: $0) } }
+    }
+
     /// Rounds on the day of `now`.
     static func roundsToday(_ rounds: [RoundResult], calendar: Calendar, now: Date) -> Int {
         rounds.filter { calendar.isDate($0.date, inSameDayAs: now) }.count
     }
 
-    /// The start of the day before `day`, stepped by the calendar: a daylight-saving day is not 86 400 s long.
-    private static func previous(_ day: Date, _ calendar: Calendar) -> Date {
-        calendar.startOfDay(for: calendar.date(byAdding: .day, value: -1, to: day)!)
+    /// The start of the day `days` days from `day`, stepped by the calendar: a daylight-saving day is not 86 400 s long.
+    private static func step(_ day: Date, _ days: Int, _ calendar: Calendar) -> Date {
+        calendar.startOfDay(for: calendar.date(byAdding: .day, value: days, to: day)!)
     }
+
+    private static func previous(_ day: Date, _ calendar: Calendar) -> Date { step(day, -1, calendar) }
 
     mutating func add(_ round: RoundResult) throws {
         // Another running instance may have saved rounds since this one read the file.

@@ -64,3 +64,7 @@ _Avoid_: average, mean
 **Record**:
 A round result whose WPM beats every earlier round result in the same language. The first round result in a language is never a record.
 _Avoid_: best, personal best
+
+**Achievement**:
+Something the history earns by a rule: the first round result, 100, 500 and 1000 round results, a round result with no wrong keystroke, a round result at 50, 60, 80 or 100 WPM as the app shows them, a round result in each language, and 7 or 30 days in a row. Nothing is stored: the list comes from the round results, with the date of the round that earned each, so a history copied from another computer brings its achievements. The results screen shows the new ones as `LOGRO: <nombre>`.
+_Avoid_: badge (the labels of the results screen are tags), trophy, medal

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
@@ -598,6 +599,76 @@ func Record(rounds []RoundResult, lang Lang) (float64, bool) {
 		}
 	}
 	return best, found
+}
+
+// Achievement is something the history earns by its rules: its name, and the rule a list can show next to it.
+type Achievement struct {
+	Name string `json:"name"`
+	Rule string `json:"rule"`
+}
+
+// Achievements are every achievement, in the order the list shows them.
+var Achievements = []Achievement{
+	{Name: "Primera ronda", Rule: "Termina una ronda"},
+	{Name: "100 rondas", Rule: "Termina 100 rondas"},
+	{Name: "500 rondas", Rule: "Termina 500 rondas"},
+	{Name: "1000 rondas", Rule: "Termina 1000 rondas"},
+	{Name: "Sin errores", Rule: "Una ronda con el 100 % de precisión"},
+	{Name: "50 ppm", Rule: "Una ronda a 50 ppm o más"},
+	{Name: "60 ppm", Rule: "Una ronda a 60 ppm o más"},
+	{Name: "80 ppm", Rule: "Una ronda a 80 ppm o más"},
+	{Name: "100 ppm", Rule: "Una ronda a 100 ppm o más"},
+	{Name: "Bilingüe", Rule: "Una ronda en cada idioma"},
+	{Name: "Racha de 7 días", Rule: "7 días seguidos con una ronda"},
+	{Name: "Racha de 30 días", Rule: "30 días seguidos con una ronda"},
+}
+
+// EarnedAchievement is an achievement the rounds earn, with the date of the first round that satisfied its rule.
+type EarnedAchievement struct {
+	Achievement
+	Date time.Time `json:"date"`
+}
+
+// Earned is the achievements rounds earns, each with the date of the first round that satisfied its rule, in the order
+// of Achievements. Nothing is stored: the list comes from the rounds alone.
+func Earned(rounds []RoundResult, loc *time.Location) []EarnedAchievement {
+	dates := make([]*time.Time, len(Achievements))
+	days := map[time.Time]bool{}
+	// The length of each run, stored at both of its ends: joining the runs around a new day costs one calendar step
+	// each way, so a long history stays linear instead of walking the whole run once per day.
+	runs := map[time.Time]int{}
+	langs := map[Lang]bool{}
+	longest := 0
+	for i, r := range rounds {
+		count := i + 1
+		d := day(r.Date, loc, 0)
+		if !days[d] {
+			days[d] = true
+			left, right := runs[day(d, loc, -1)], runs[day(d, loc, 1)]
+			run := left + 1 + right
+			runs[day(d, loc, -left)] = run
+			runs[day(d, loc, right)] = run
+			longest = max(longest, run)
+		}
+		langs[r.Lang] = true
+		ppm := int(math.Round(r.WPM)) // the WPM the app shows
+		rules := []bool{count >= 1, count >= 100, count >= 500, count >= 1000, r.Accuracy == 1,
+			ppm >= 50, ppm >= 60, ppm >= 80, ppm >= 100, langs[ES] && langs[EN],
+			longest >= 7, longest >= 30}
+		for j, satisfied := range rules {
+			if satisfied && dates[j] == nil {
+				at := r.Date
+				dates[j] = &at
+			}
+		}
+	}
+	var earned []EarnedAchievement
+	for i, at := range dates {
+		if at != nil {
+			earned = append(earned, EarnedAchievement{Achievements[i], *at})
+		}
+	}
+	return earned
 }
 
 // Contains is Swift's localizedStandardContains for collection names: case and accent insensitive.

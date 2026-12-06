@@ -153,6 +153,60 @@ assert(History.roundsPerDay(busy, calendar: madrid) == [at(12, 3, 0): 1, at(12, 
 assert(History.roundsPerDay(played([at(3, 29, 0, 30), at(3, 29, 23, 30)]), calendar: madrid) == [at(3, 29, 0): 2], "per day across spring forward")
 assert(dailyGoal == 3)
 
+// Achievements: a pure function of the history, each with the date of the round that earned it; nothing is stored.
+func earnedNames(_ rounds: [RoundResult]) -> [String] { History.earned(rounds, calendar: madrid).map { $0.achievement.name } }
+func earnedOn(_ rounds: [RoundResult], _ name: String) -> Date? {
+    History.earned(rounds, calendar: madrid).first { $0.achievement.name == name }?.date
+}
+func roundsOn(_ dates: [Date], lang: Lang = .es, wpm: Double = 40, accuracy: Double = 0.95) -> [RoundResult] {
+    dates.map { RoundResult(date: $0, lang: lang, wpm: wpm, accuracy: accuracy, seconds: 30) }
+}
+func playedOn(_ offset: Int) -> Date { madrid.date(byAdding: .day, value: offset, to: mon)! }
+func daily(_ count: Int) -> [RoundResult] { roundsOn((0..<count).map(playedOn)) }
+func sameDay(_ count: Int) -> [RoundResult] { roundsOn(Array(repeating: mon, count: count)) }
+
+assert(History.achievements.map(\.name) == ["Primera ronda", "100 rondas", "500 rondas", "1000 rondas", "Sin errores", "50 ppm",
+    "60 ppm", "80 ppm", "100 ppm", "Bilingüe", "Racha de 7 días", "Racha de 30 días"], "S6 order \(History.achievements.map(\.name))")
+assert(Set(History.achievements.map(\.name)).count == History.achievements.count
+    && History.achievements.allSatisfy { !$0.rule.isEmpty }, "names and rules \(History.achievements)")
+assert(earnedNames([]).isEmpty, "no rounds, no achievements")
+assert(earnedNames(sameDay(1)) == ["Primera ronda"] && earnedOn(sameDay(1), "Primera ronda") == mon, "1 round")
+assert(earnedNames(sameDay(99)) == ["Primera ronda"], "99 rounds")
+assert(earnedNames(sameDay(100)) == ["Primera ronda", "100 rondas"] && earnedOn(sameDay(100), "100 rondas") == mon, "100 rounds")
+assert(earnedNames(sameDay(499)).last == "100 rondas", "499 rounds")
+assert(earnedNames(sameDay(500)).last == "500 rondas" && earnedOn(sameDay(500), "500 rondas") == mon, "500 rounds")
+assert(earnedNames(sameDay(1000)).suffix(2) == ["500 rondas", "1000 rondas"] && earnedOn(sameDay(1000), "1000 rondas") == mon,
+       "1000 rounds")
+// Sin errores needs a round with no wrong keystroke at all.
+assert(!earnedNames(roundsOn([mon], accuracy: 0.999)).contains("Sin errores"), "one wrong keystroke is no Sin errores")
+assert(earnedNames(roundsOn([mon], accuracy: 1)) == ["Primera ronda", "Sin errores"]
+    && earnedOn(roundsOn([mon], accuracy: 1), "Sin errores") == mon, "100 % accuracy")
+// The WPM achievements compare the WPM as the app shows it, rounded to a whole number.
+for (wpm, names) in [(49.4, ["Primera ronda"]), (49.5, ["Primera ronda", "50 ppm"]), (50, ["Primera ronda", "50 ppm"]),
+                     (59.5, ["Primera ronda", "50 ppm", "60 ppm"]), (100, ["Primera ronda", "50 ppm", "60 ppm", "80 ppm", "100 ppm"])] {
+    assert(earnedNames(roundsOn([mon], wpm: wpm)) == names, "\(wpm) ppm: \(earnedNames(roundsOn([mon], wpm: wpm)))")
+}
+// Bilingüe needs a round in each language; its date is the first round in the second one.
+assert(!earnedNames(roundsOn([mon])).contains("Bilingüe"), "one language")
+// A ppm achievement takes the date of the round that reaches it.
+let fasterLater = roundsOn([mon]) + roundsOn([tue], wpm: 55) + roundsOn([wed], wpm: 100)
+assert(earnedOn(fasterLater, "50 ppm") == tue && earnedOn(fasterLater, "100 ppm") == wed, "ppm dates")
+let bilingual = roundsOn([mon]) + roundsOn([tue], lang: .en)
+assert(earnedOn(bilingual, "Bilingüe") == tue, "the round in the other language earns it")
+// The streaks use the calendar days of History.bestStreak, stepped by the calendar.
+assert(!earnedNames(daily(6)).contains("Racha de 7 días"), "6 days")
+assert(earnedOn(daily(7), "Racha de 7 días") == playedOn(6), "the 7th day earns it")
+assert(!earnedNames(daily(29)).contains("Racha de 30 días") && earnedOn(daily(30), "Racha de 30 días") == playedOn(29), "30 days")
+let spring = (0..<7).map { at(3, 25 + $0) } // 29 March 2026 is 23 hours long
+assert(earnedOn(roundsOn(spring), "Racha de 7 días") == at(3, 31), "a 7-day run across the daylight-saving change")
+let twoThatDay = roundsOn((0..<6).map { at(3, 25 + $0) }) + roundsOn([at(3, 31, 9), at(3, 31, 20)])
+assert(earnedOn(twoThatDay, "Racha de 7 días") == at(3, 31, 9), "the first round of the day that completes the run")
+let broken = roundsOn((0..<4).map { at(3, 20 + $0) }) + roundsOn((0..<7).map { at(4, 1 + $0) })
+assert(earnedOn(broken, "Racha de 7 días") == at(4, 7), "a gap breaks the run")
+// Days that arrive out of order join the runs on both sides: 2-4 and 6-8, then 5.
+let outOfOrder = roundsOn((0..<3).map { at(3, 2 + $0) }) + roundsOn((0..<3).map { at(3, 6 + $0) }) + roundsOn([at(3, 5)])
+assert(earnedOn(outOfOrder, "Racha de 7 días") == at(3, 5), "a day that joins two runs of 3")
+
 // Session saves the finished round with its language.
 let historyURL = tempDir().appendingPathComponent("history.json")
 let session = Session(history: History(url: historyURL), folder: tempDir(), defaults: freshDefaults())
@@ -207,6 +261,29 @@ assert(recordRound(before, lang: .en).isRecord, "beats the 40 of English, whatev
 assert(!inSpanish.isRecord, "\(inSpanish.result!.wpm) does not beat 72 in Spanish")
 assert(!recordRound([(.es, 60), (.es, 72)], lang: .en).isRecord, "the first round in English is no record")
 assert(!recordRound([(.es, inSpanish.result!.wpm)]).isRecord, "\(inSpanish.result!.wpm) does not beat itself: it must be greater")
+
+// Session exposes the achievements the finished round earned, like the record, and resets them with it.
+/// A finished round of "ab" over `seconds` on `history`: two correct characters.
+func achievementRound(_ history: History, seconds: Double = 0.5) -> Session {
+    let session = Session(history: history, folder: tempDir(), defaults: freshDefaults())
+    session.practice("ab")
+    session.type("a", now: t0)
+    session.type("ab", now: t0.addingTimeInterval(seconds))
+    return session
+}
+let firstURL = tempDir().appendingPathComponent("history.json")
+let firstSession = achievementRound(History(url: firstURL)) // 48 wpm
+assert(firstSession.newAchievements.map(\.name) == ["Primera ronda", "Sin errores"], "a first round: \(firstSession.newAchievements)")
+let secondSession = achievementRound(History(url: firstURL), seconds: 0.4) // 60 wpm
+assert(secondSession.newAchievements.map(\.name) == ["50 ppm", "60 ppm"], "only what is new: \(secondSession.newAchievements)")
+secondSession.newRound()
+assert(secondSession.newAchievements.isEmpty, "a new round resets the tag")
+// A round the history could not save earns nothing.
+let unsavedURL = tempDir().appendingPathComponent("history.json")
+try! Data("not json".utf8).write(to: unsavedURL)
+let unsaved = achievementRound(History(url: unsavedURL))
+assert(unsaved.newAchievements.isEmpty && !unsaved.note.isEmpty, "unsaved round, no achievements: \(unsaved.newAchievements)")
+assert((try! String(contentsOf: unsavedURL, encoding: .utf8)) == "not json", "unsaved history kept in place")
 
 // A history file corrupt at launch is read-only: add() throws (so the note shows) and the file stays as it is.
 let dir = tempDir()

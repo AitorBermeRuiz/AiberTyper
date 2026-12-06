@@ -428,6 +428,7 @@ struct TyperView: View {
                             Text("\(delta >= 0 ? "+" : "−")\(abs(delta)) sobre tu media").font(.system(size: 13, design: .rounded)).foregroundStyle(muted)
                         }
                     }
+                    if !session.newAchievements.isEmpty { achievementTag }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Rectangle().fill(border).frame(width: 1).padding(.vertical, 6).accessibilityHidden(true)
@@ -461,6 +462,22 @@ struct TyperView: View {
             }
         }
         .padding(30)
+    }
+
+    /// The achievements the finished round earned, in the style of the record tag. It gets its own line under it and
+    /// wraps inside its border: the longest first round fills two lines of the column, which must not clip them.
+    private var achievementTag: some View {
+        let names = session.newAchievements.map(\.name)
+        // A non-breaking space keeps a name whole and glues the label to the first one, so the tag breaks only after a
+        // comma, never inside a name (the worst first round broke "50" from "ppm" without it).
+        let shown = "LOGRO:\u{00A0}" + names.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: ", ")
+        return Text(shown)
+            .font(G.mono(11).bold())
+            .foregroundStyle(G.yellow)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(G.yellow.opacity(0.7)))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel("\(names.count == 1 ? "Logro" : "Logros"): " + names.joined(separator: ", "))
     }
 
     /// Days in a row (from 2 on) and today's rounds against the daily goal, left of the round buttons.

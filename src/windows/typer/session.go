@@ -79,7 +79,10 @@ type Session struct {
 	HasAverage    bool
 	// IsRecord: the finished round beats every saved round of its language (never true on the first one of a language).
 	IsRecord bool
-	Note     string
+	// NewAchievements are the achievements the finished round earned, in the order of Achievements; empty while it
+	// earned none.
+	NewAchievements []Achievement
+	Note            string
 	// RoundNumber counts rounds started.
 	RoundNumber int
 	// Visible: the panel is on screen; the live stats only tick while it is.
@@ -121,6 +124,7 @@ func (s *Session) NewRound() {
 	s.Round = NewRound(PickQuotes(s.Collection.Quotes(s.Lang), CharsFor(wpm, 30+rand.Float64()*30), CharsFor(wpm, 90)))
 	s.Result = nil
 	s.IsRecord = false
+	s.NewAchievements = nil
 	s.Note = ""
 	s.RoundNumber++
 }
@@ -272,8 +276,21 @@ func (s *Session) Type(text string, now time.Time) {
 	s.AverageBefore, s.HasAverage = s.history.RecentWPM()
 	best, found := Record(s.history.Rounds, s.Lang)
 	s.IsRecord = found && score.WPM > best
-	if err := s.history.Add(result); err != nil {
+	wasEarned := map[string]bool{}
+	for _, a := range Earned(s.history.Rounds, time.Local) {
+		wasEarned[a.Name] = true
+	}
+	err := s.history.Add(result)
+	if err != nil {
 		s.Note = "No se pudo guardar el historial: " + err.Error()
+	}
+	s.NewAchievements = nil // a round the history could not keep earns nothing
+	if err == nil {
+		for _, a := range Earned(s.history.Rounds, time.Local) {
+			if !wasEarned[a.Name] {
+				s.NewAchievements = append(s.NewAchievements, a.Achievement)
+			}
+		}
 	}
 	s.Result = &result
 }

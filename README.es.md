@@ -44,7 +44,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 - **Puntuación honesta.** Las ppm cuentan solo los caracteres correctos. La precisión cuenta cada pulsación, incluidos los errores que corregiste.
 - **Escribe como un campo de texto normal.** Los acentos y las teclas muertas (´ + a → á, ñ) se componen como siempre: el español es de primera.
 - **Citas que merece la pena escribir.** Seis colecciones incluidas, en español e inglés, y cada cita temática con su fuente.
-- **Tu historial.** Cada ronda terminada se guarda en tu Mac; la pantalla de resultados muestra si la ronda es un récord en su idioma, cómo vas frente a tu media y tus últimas 20 rondas.
+- **Tu historial.** Cada ronda terminada se guarda en tu Mac; la pantalla de resultados muestra si la ronda es un récord en su idioma, cómo vas frente a tu media, tus últimas 20 rondas y los logros que haya ganado.
 - **Un hábito diario.** Los resultados muestran tu racha de días seguidos y las rondas de hoy frente a un objetivo de 3, y un punto en el icono de la barra de menús o de la bandeja te lo recuerda mientras hoy no tengas ninguna ronda.
 - **Aprende tus teclas débiles (macOS).** La app cuenta qué teclas y qué pares de teclas fallas, te dice por qué en un consejo corto y elige citas que las practican.
 - **Tus propios textos.** Importa cualquier colección en JSON y marca tus favoritas.
@@ -139,6 +139,7 @@ Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación
 | **Precisión** | La proporción de pulsaciones acertadas, contando los errores que corregiste después. |
 | **ppm recientes** | La media de tus últimas 10 rondas, en cualquier idioma. Decide la duración de la siguiente ronda. |
 | **Récord** | Una ronda que supera a todas las anteriores en el mismo idioma. Te llevas la etiqueta <code>NUEVO RÉCORD</code>. |
+| **Logro** | Algo que gana tu historial: la primera ronda, 100, 500 y 1000 rondas, una ronda sin errores, una ronda a 50, 60, 80 o 100 ppm, una ronda en cada idioma y 7 o 30 días seguidos. No se guarda nada: un historial copiado trae sus logros. Los resultados muestran los que ha ganado una ronda como <code>LOGRO: Primera ronda, 50 ppm</code>, con los nombres separados por comas. |
 | **Racha** | Los días seguidos con al menos una ronda, contados hacia atrás desde hoy (desde ayer mientras hoy no tengas ninguna, para que no marque 0 cada mañana). Los resultados muestran <code>Racha: 12 días</code> a partir de 2 días; **Ajustes → Historial** (macOS) también muestra tu mejor racha. Mientras hoy no tengas ninguna ronda, el icono de la barra de menús o de la bandeja lleva un pequeño punto. |
 | **Objetivo diario** | 3 rondas al día, fijo. Los resultados muestran <code>Hoy: 2 de 3</code>, y <code>Objetivo de hoy cumplido</code> a partir de la tercera. Basta una ronda al día para mantener la racha. |
 | **Tecla débil** | macOS: una tecla que fallas más que tus teclas en conjunto, cuando ya tiene al menos 20 pulsaciones. Un par débil es una tecla que fallas más justo después de otra concreta. Las pulsaciones recientes de una tecla cuentan más que las antiguas, así que deja de ser débil cuando mejoras; una tecla que dejas de escribir conserva su consejo hasta que la practicas otra vez. |
