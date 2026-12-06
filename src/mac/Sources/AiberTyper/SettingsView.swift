@@ -1,4 +1,42 @@
+import ServiceManagement
 import SwiftUI
+
+/// The login item's real state. Nothing is copied: the system is read again on every `refresh` (S2).
+final class LoginItem: ObservableObject {
+    @Published private(set) var status = SMAppService.Status.notRegistered
+    @Published private(set) var error = ""
+
+    /// `.notFound` also reads as off: the system reports it before the app registers itself (task L2).
+    var on: Bool { status == .enabled || status == .requiresApproval }
+    var needsApproval: Bool { status == .requiresApproval }
+
+    /// The window hosting the settings view, so only this window becoming key refreshes the row.
+    weak var window: NSWindow?
+
+    /// Read when Ajustes appears, because the user can remove the login item in System Settings.
+    func refresh() {
+        status = SMAppService.mainApp.status
+        error = ""
+    }
+
+    /// The typing panel and the import dialogs become key too; they must not wipe an unseen error.
+    func refresh(for note: Notification) {
+        guard let window, note.object as? NSWindow === window else { return }
+        refresh()
+    }
+
+    func toggle() {
+        let wanted = !on
+        do {
+            if wanted { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            error = ""
+        } catch {
+            self.error = (wanted ? "No se pudo activar: " : "No se pudo desactivar: ") + error.localizedDescription
+        }
+        // The checkbox goes back to the real state, whatever the call said.
+        status = SMAppService.mainApp.status
+    }
+}
 
 /// The tab shown in the settings window. `@StateObject` works without the SwiftUI macro plugin missing from this toolchain.
 final class SettingsTab: ObservableObject {
@@ -19,6 +57,7 @@ struct SettingsView: View {
     /// Not private: the README screenshots pass `SettingsTab(.analisis)` to start on that tab.
     @StateObject var current = SettingsTab()
     @AppStorage("hideImportHelp") private var hideImportHelp = false
+    @StateObject private var login = LoginItem()
     @Environment(\.colorSchemeContrast) private var contrast
 
     private var muted: Color { G.muted(contrast) }
@@ -42,6 +81,10 @@ struct SettingsView: View {
         .frame(width: 640, height: 560)
         .background(G.bg)
         .foregroundStyle(G.fg)
+        // The window outlives a close (`isReleasedWhenClosed = false`), so a reopen or coming back
+        // from System Settings only shows up as this window becoming key again, not as a new appear.
+        .background(WindowReader { login.window = $0 }.frame(width: 0, height: 0).allowsHitTesting(false))
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { login.refresh(for: $0) }
     }
 
     // MARK: Header
@@ -84,6 +127,16 @@ struct SettingsView: View {
     // MARK: Ajustes
 
     private var ajustes: some View {
+        // The approval line and an error can push the tab past the window; then it scrolls instead of clipping.
+        ViewThatFits(in: .vertical) {
+            ajustesContent
+            // Bottom first, so the error and the footer are on screen without needing a scroll.
+            ScrollView { ajustesContent }.defaultScrollAnchor(.bottom)
+        }
+        .onAppear { login.refresh() }
+    }
+
+    private var ajustesContent: some View {
         VStack(alignment: .leading, spacing: 0) {
             section("Atajo")
             line("Abrir el panel", "Funciona desde cualquier app.") {
@@ -117,20 +170,23 @@ struct SettingsView: View {
                 link(session.collection.name + " ›") { current.tab = .colecciones }
             }
             section("Importar")
-            HoverButton(action: { hideImportHelp.toggle() }) { _ in
-                HStack(spacing: 10) {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 10, weight: .black))
-                        .foregroundStyle(hideImportHelp ? .clear : G.bg)
-                        .frame(width: 16, height: 16)
-                        .background(RoundedRectangle(cornerRadius: 4).fill(hideImportHelp ? .clear : G.pink))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(hideImportHelp ? muted : .clear, lineWidth: 1))
-                    Text("Mostrar el formato al importar").font(.system(size: 13, design: .rounded))
+            checkbox("Mostrar el formato al importar", on: !hideImportHelp) { hideImportHelp.toggle() }
+            section("Inicio")
+            VStack(alignment: .leading, spacing: 0) {
+                checkbox("Abrir al iniciar sesión", on: login.on) { login.toggle() }
+                if login.needsApproval {
+                    HStack(spacing: 10) {
+                        Text("Actívalo en Ajustes del Sistema, en Ítems de inicio.")
+                            .font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
+                        link("Abrir Ajustes del Sistema") { SMAppService.openSystemSettingsLoginItems() }
+                    }
+                    .padding(.bottom, 10)
                 }
-                .padding(.vertical, 10)
-                .contentShape(Rectangle())
+                if !login.error.isEmpty {
+                    Text(login.error).font(.system(size: 12, design: .rounded)).foregroundStyle(G.neon)
+                        .padding(.bottom, 10).fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .accessibilityAddTraits(hideImportHelp ? [] : .isSelected)
             Spacer()
             HStack {
                 Text("Aiber Typer")
@@ -139,6 +195,23 @@ struct SettingsView: View {
             }
             .font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
         }
+    }
+
+    private func checkbox(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        HoverButton(action: action) { _ in
+            HStack(spacing: 10) {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 10, weight: .black))
+                    .foregroundStyle(on ? G.bg : .clear)
+                    .frame(width: 16, height: 16)
+                    .background(RoundedRectangle(cornerRadius: 4).fill(on ? G.pink : .clear))
+                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(on ? .clear : muted, lineWidth: 1))
+                Text(title).font(.system(size: 13, design: .rounded))
+            }
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func section(_ title: String) -> some View {
@@ -491,4 +564,25 @@ private struct ActivityCalendar: View {
         guard p.x >= 0, p.y >= 0, col < Self.weeks, row < 7, col * 7 + row < count else { return nil }
         return col * 7 + row
     }
+}
+
+/// The window SwiftUI hosts this view in. Zero-sized: it is only here to be told the window.
+private struct WindowReader: NSViewRepresentable {
+    let onWindow: (NSWindow?) -> Void
+
+    final class Probe: NSView {
+        var onWindow: ((NSWindow?) -> Void)?
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            onWindow?(window)
+        }
+    }
+
+    func makeNSView(context: Context) -> Probe {
+        let probe = Probe()
+        probe.onWindow = onWindow
+        return probe
+    }
+
+    func updateNSView(_ probe: Probe, context: Context) { probe.onWindow = onWindow }
 }
