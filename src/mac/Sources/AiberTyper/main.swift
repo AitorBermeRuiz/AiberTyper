@@ -130,8 +130,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// Covers every way the panel leaves the screen, including hidesOnDeactivate, which skips hide().
     func windowDidChangeOcclusionState(_ notification: Notification) {
         let visible = panel.occlusionState.contains(.visible)
-        // The welcome ends when the panel goes away, whatever closed it. Comparing with the previous state keeps a
-        // launch-time notification from ending it before the panel is ever on screen.
+        // The welcome ends on any visible → not-visible change: the panel closed, hidden on deactivate, on another Space
+        // or behind a locked screen; the panel floats above normal windows, so in each of them the user has seen it.
+        // The transition guard (it was visible) keeps a launch-time notification from ending it before the panel shows.
         if session.visible, !visible { session.endWelcome() }
         session.visible = visible
     }
@@ -380,7 +381,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func hide() {
-        panel.orderOut(nil) // the occlusion change above ends the welcome
+        panel.orderOut(nil) // windowDidChangeOcclusionState ends the welcome
         previousApp?.activate()
     }
 
