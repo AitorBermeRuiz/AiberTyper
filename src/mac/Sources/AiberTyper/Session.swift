@@ -15,6 +15,8 @@ import Observation
     private(set) var averageBefore: Double?
     /// The finished round beats every saved round of its language (never true on the first one of a language).
     private(set) var isRecord = false
+    /// The achievements the finished round earned, in the order of `History.achievements`; empty while it earned none.
+    private(set) var newAchievements: [Achievement] = []
     private(set) var note = ""
     /// Counts rounds started, so the view can refocus the field on each one.
     private(set) var roundNumber = 0
@@ -78,6 +80,7 @@ import Observation
                                             maxChars: charsFor(wpm: wpm, seconds: 90), weight: stats.weight()))
         result = nil
         isRecord = false
+        newAchievements = []
         note = ""
         roundNumber += 1
     }
@@ -184,11 +187,17 @@ import Observation
         let result = RoundResult(date: now, lang: lang, wpm: s.wpm, accuracy: s.accuracy, seconds: s.seconds)
         averageBefore = history.recentWPM
         isRecord = History.record(history.rounds, lang: result.lang).map { s.wpm > $0 } ?? false
+        let earned = Set(History.earned(history.rounds, calendar: .current).map { $0.achievement.name })
+        var saved = true
         do {
             try history.add(result)
         } catch {
             note = "No se pudo guardar el historial: \(error.localizedDescription)"
+            saved = false // a round the history could not keep earns nothing
         }
+        newAchievements = saved
+            ? History.earned(history.rounds, calendar: .current).map { $0.achievement }.filter { !earned.contains($0.name) }
+            : []
         stats.learn(round.strokes)
         // shortcut: the last instance to finish a round wins, re-read and merge like History.add if two instances ever matter.
         try? JSONEncoder().encode(stats).write(to: statsURL, options: .atomic)

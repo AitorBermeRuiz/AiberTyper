@@ -1,4 +1,849 @@
 {
+  "achievements" : [
+    {
+      "days" : [
+
+      ],
+      "out" : [
+
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 99,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 100,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "100 rondas"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.999,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 1,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "Sin errores"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 49.4
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 49.5
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "50 ppm"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 59.5
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "50 ppm"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "60 ppm"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 100
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "50 ppm"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "60 ppm"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "80 ppm"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "100 ppm"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796122800,
+          "lang" : "en",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1796122800,
+          "name" : "Bilingüe"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796122800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796209200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796295600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796382000,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796468400,
+          "lang" : "es",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796122800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796209200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796295600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796382000,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796468400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796554800,
+          "lang" : "es",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1796554800,
+          "name" : "Racha de 7 días"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796122800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796209200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796295600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796382000,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796468400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796554800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796641200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796727600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796814000,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796900400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1796986800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1797073200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1797159600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1797246000,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1797332400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1797418800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1797505200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1797591600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1797678000,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1797764400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1797850800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1797937200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1798023600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1798110000,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1798196400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1798282800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1798369200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1798455600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1798542000,
+          "lang" : "es",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1796554800,
+          "name" : "Racha de 7 días"
+        },
+        {
+          "date" : 1798542000,
+          "name" : "Racha de 30 días"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774436400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774522800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774609200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774695600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774778400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774864800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774951200,
+          "lang" : "es",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1774436400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1774951200,
+          "name" : "Racha de 7 días"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774436400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774522800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774609200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774695600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774778400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774864800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774940400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774980000,
+          "lang" : "es",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1774436400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1774940400,
+          "name" : "Racha de 7 días"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774004400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774090800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774177200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1774263600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1775037600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1775124000,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1775210400,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1775296800,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1775383200,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1775469600,
+          "lang" : "es",
+          "wpm" : 40
+        },
+        {
+          "accuracy" : 0.95,
+          "count" : 1,
+          "date" : 1775556000,
+          "lang" : "es",
+          "wpm" : 40
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1774004400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1775556000,
+          "name" : "Racha de 7 días"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    },
+    {
+      "days" : [
+        {
+          "accuracy" : 1,
+          "count" : 1,
+          "date" : 1796036400,
+          "lang" : "es",
+          "wpm" : 82
+        }
+      ],
+      "out" : [
+        {
+          "date" : 1796036400,
+          "name" : "Primera ronda"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "Sin errores"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "50 ppm"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "60 ppm"
+        },
+        {
+          "date" : 1796036400,
+          "name" : "80 ppm"
+        }
+      ],
+      "timeZone" : "Europe/Madrid"
+    }
+  ],
   "charsFor" : [
     {
       "out" : 300,

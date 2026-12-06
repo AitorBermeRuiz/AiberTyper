@@ -132,6 +132,77 @@ func TestSessionSavesRounds(t *testing.T) {
 	}
 }
 
+// Session exposes the achievements the finished round earned, like the record, and resets them with it.
+func achievementNames(list []Achievement) []string {
+	out := make([]string, len(list))
+	for i, a := range list {
+		out[i] = a.Name
+	}
+	return out
+}
+
+// achievementRound is a finished round of "ab" over seconds on history: two correct characters.
+func achievementRound(t *testing.T, history *History, seconds float64) *Session {
+	dir := t.TempDir()
+	s := NewSession(history, filepath.Join(dir, "Colecciones"), LoadSettings(filepath.Join(dir, "settings.json")))
+	s.practice("ab")
+	s.Type("a", t0)
+	s.Type("ab", t0.Add(time.Duration(seconds*float64(time.Second))))
+	return s
+}
+
+// Earned counts calendar days of consecutive rounds, whatever order the rounds arrive in.
+func TestEarnedJoinsRuns(t *testing.T) {
+	loc, err := time.LoadLocation("Europe/Madrid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	on := func(d int) time.Time { return time.Date(2026, time.March, d, 12, 0, 0, 0, loc) }
+	dayRounds := func(days ...int) []RoundResult {
+		out := make([]RoundResult, len(days))
+		for i, d := range days {
+			out[i] = RoundResult{Date: on(d), Lang: ES, WPM: 40, Accuracy: 0.95, Seconds: 30}
+		}
+		return out
+	}
+	// Days that arrive out of order join the runs on both sides: 2-4 and 6-8, then 5.
+	rounds := append(append(dayRounds(2, 3, 4), dayRounds(6, 7, 8)...), dayRounds(5)...)
+	for _, a := range Earned(rounds, loc) {
+		if a.Name == "Racha de 7 días" {
+			if !a.Date.Equal(on(5)) {
+				t.Fatalf("Racha de 7 días earned at %v, want the round of 5 March", a.Date)
+			}
+			return
+		}
+	}
+	t.Fatalf("Racha de 7 días not earned: %v", Earned(rounds, loc))
+}
+
+func TestSessionAchievements(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "history.json")
+	if got := achievementNames(achievementRound(t, NewHistory(path), 0.5).NewAchievements); !slices.Equal(got, []string{"Primera ronda", "Sin errores"}) {
+		t.Errorf("a first round: %v", got)
+	}
+	second := achievementRound(t, NewHistory(path), 0.4) // 60 wpm
+	if got := achievementNames(second.NewAchievements); !slices.Equal(got, []string{"50 ppm", "60 ppm"}) {
+		t.Errorf("only what is new: %v", got)
+	}
+	second.NewRound()
+	if len(second.NewAchievements) != 0 {
+		t.Errorf("a new round resets the tag: %v", achievementNames(second.NewAchievements))
+	}
+	// A round the history could not save earns nothing.
+	bad := filepath.Join(t.TempDir(), "history.json")
+	os.WriteFile(bad, []byte("not json"), 0o644)
+	unsaved := achievementRound(t, NewHistory(bad), 0.5)
+	if len(unsaved.NewAchievements) != 0 || unsaved.Note == "" {
+		t.Errorf("unsaved round, no achievements: %v %q", achievementNames(unsaved.NewAchievements), unsaved.Note)
+	}
+	if data, _ := os.ReadFile(bad); string(data) != "not json" {
+		t.Errorf("unsaved history kept in place: %s", data)
+	}
+}
+
 func TestHistoryReadOnly(t *testing.T) {
 	round := RoundResult{Date: t0, Lang: ES, WPM: 50, Accuracy: 1, Seconds: 40}
 	// A history file corrupt at launch is read-only: Add fails (so the note shows) and the file stays as it is.

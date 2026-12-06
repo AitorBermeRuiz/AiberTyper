@@ -49,10 +49,16 @@ struct StreakCase: Encodable {
 }
 /// A round tried against a history: `out` is History.record of the round's language, `record` what Session.type sets.
 struct RecordCase: Encodable { var langs: [Lang]; var wpms: [Double]; var lang: Lang; var wpm: Double; var out: Double?; var record: Bool }
+/// A day of round results in `timeZone` (Unix seconds): `count` of them, all the same language, WPM and accuracy.
+struct AchievementDay: Encodable { var date: Int; var count: Int; var lang: Lang; var wpm: Double; var accuracy: Double }
+/// `out` is History.earned of the rounds the days hold.
+struct EarnedCase: Encodable { var name: String; var date: Int }
+struct AchievementCase: Encodable { var timeZone: String; var days: [AchievementDay]; var out: [EarnedCase] }
 struct Vectors: Encodable {
     var maxChars: Int; var dailyGoal: Int
     var charsFor: [CharsCase]; var wrapLines: [WrapCase]; var lineWindow: [WindowCase]; var markRuns: [RunsCase]
     var rounds: [RoundCase]; var parse: [ParseCase]; var contains: [ContainsCase]; var streaks: [StreakCase]; var records: [RecordCase]
+    var achievements: [AchievementCase]
 }
 
 let stoic = Collection.stoic.es, general = Collection.general.en
@@ -204,6 +210,39 @@ let recordCases = recordInputs.map { langs, wpms, lang, wpm in
     return RecordCase(langs: langs, wpms: wpms, lang: lang, wpm: wpm, out: best, record: best.map { wpm > $0 } ?? false)
 }
 
+// Achievements: the boundaries of S6 and D2, each with the date of the round that earned it.
+func day(_ date: Date, _ count: Int = 1, _ lang: Lang = .es, _ wpm: Double = 40, _ accuracy: Double = 0.95) -> AchievementDay {
+    AchievementDay(date: Int(date.timeIntervalSince1970), count: count, lang: lang, wpm: wpm, accuracy: accuracy)
+}
+let achievementInputs: [[AchievementDay]] = [
+    [],
+    [day(mon)],
+    [day(mon, 99)],
+    [day(mon, 100)],
+    [day(mon, 1, .es, 40, 0.999)],
+    [day(mon, 1, .es, 40, 1)],
+    [day(mon, 1, .es, 49.4)],
+    [day(mon, 1, .es, 49.5)],
+    [day(mon, 1, .es, 59.5)],
+    [day(mon, 1, .es, 100)],
+    [day(mon), day(tue, 1, .en)],
+    ((0..<6).map { day(at(11, 30 + $0)) }),
+    ((0..<7).map { day(at(11, 30 + $0)) }),
+    ((0..<30).map { day(at(11, 30 + $0)) }),
+    ((0..<7).map { day(at(3, 25 + $0)) }), // 29 March 2026 is 23 hours long
+    ((0..<6).map { day(at(3, 25 + $0)) } + [day(at(3, 31, 9)), day(at(3, 31, 20))]),
+    ((0..<4).map { day(at(3, 20 + $0)) } + (0..<7).map { day(at(4, 1 + $0)) }),
+    [day(mon, 1, .es, 82, 1)],
+]
+let achievementCases = achievementInputs.map { days in
+    let rounds = days.flatMap { d in (0..<d.count).map { _ in
+        RoundResult(date: Date(timeIntervalSince1970: TimeInterval(d.date)), lang: d.lang, wpm: d.wpm, accuracy: d.accuracy, seconds: 30)
+    } }
+    let earned = History.earned(rounds, calendar: madrid).map { EarnedCase(name: $0.achievement.name, date: Int($0.date.timeIntervalSince1970)) }
+    return AchievementCase(timeZone: madrid.timeZone.identifier, days: days, out: earned)
+}
+
 write(Vectors(maxChars: Collection.maxChars, dailyGoal: dailyGoal, charsFor: charsCases, wrapLines: wrapCases, lineWindow: windowCases,
-              markRuns: runsCases, rounds: rounds, parse: parseCases, contains: containsCases, streaks: streakCases, records: recordCases), "vectors.json")
+              markRuns: runsCases, rounds: rounds, parse: parseCases, contains: containsCases, streaks: streakCases, records: recordCases,
+              achievements: achievementCases), "vectors.json")
 print("wrote \(out.path)")

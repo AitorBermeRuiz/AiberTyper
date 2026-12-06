@@ -201,6 +201,27 @@ func wrapWidth(s string, w float32, width func(string) float32) []string {
 	return append(lines, line)
 }
 
+// wrapAt breaks s only where sep starts, so a piece is never split, and leaves a piece wider than w on a line of its
+// own. The achievement tag uses it because wrapWidth splits at any Unicode space, including the non-breaking space that
+// keeps a name whole in the Mac app.
+func wrapAt(s, sep string, w float32, width func(string) float32) []string {
+	var lines []string
+	line := ""
+	for _, part := range strings.Split(s, sep) {
+		next := part
+		if line != "" {
+			next = line + sep + part
+		}
+		if line != "" && width(next) > w {
+			lines = append(lines, line)
+			line = part
+			continue
+		}
+		line = next
+	}
+	return append(lines, line)
+}
+
 // paragraph draws s wrapped to w; returns its height.
 func (v *view) paragraph(s string, f *font, x, y, w float32, col color) float32 {
 	lines := v.wrap(s, f, w)
@@ -671,9 +692,22 @@ func (v *view) results(r typer.RoundResult) float32 {
 	half := (contentW - 1) / 2
 	y := float32(pad)
 
-	// Left: the WPM, big, with the record tag and the change against the average.
+	// Left: the WPM, big, with the record tag, the achievements and the change against the average.
+	tagF := mono(11, true)
+	var logroLines []string
+	if len(s.NewAchievements) > 0 {
+		names := make([]string, len(s.NewAchievements))
+		for i, a := range s.NewAchievements {
+			names[i] = a.Name
+		}
+		// The achievement tag gets its own line under the record tag and breaks only between names, never inside one.
+		logroLines = wrapAt("LOGRO: "+strings.Join(names, ", "), ", ", half-12, func(s string) float32 { return v.width(s, tagF) })
+	}
 	big := ui(104, heavy)
-	leftH := label().height + 6 + big.height*0.86 + 6 + mono(11, true).height + 4
+	leftH := label().height + 6 + big.height*0.86 + 6 + tagF.height + 4
+	if len(logroLines) > 0 {
+		leftH += 6 + float32(len(logroLines))*tagF.height + 4
+	}
 	// Right: accuracy, time, correct characters and errors in a 2×2 grid.
 	cellH := mono(30, true).height + 2 + ui(12, regular).height
 	rightH := 2*cellH + 22
@@ -695,7 +729,6 @@ func (v *view) results(r typer.RoundResult) float32 {
 		deleteBrush(b)
 	}
 	ly += big.height*0.86 + 6
-	tagF := mono(11, true)
 	x := float32(pad)
 	if s.IsRecord {
 		tw := v.width("NUEVO RÉCORD", tagF) + 12
@@ -711,6 +744,17 @@ func (v *view) results(r typer.RoundResult) float32 {
 		}
 		f := ui(13, regular)
 		v.text(fmt.Sprintf("%s%d sobre tu media", sign, delta), f, x, ly+(tagF.height+4-f.height)/2, muted())
+	}
+	if len(logroLines) > 0 {
+		ly += tagF.height + 4 + 6
+		w := float32(0)
+		for _, line := range logroLines {
+			w = max(w, v.width(line, tagF))
+		}
+		v.strokeRound(pad, ly, w+12, float32(len(logroLines))*tagF.height+4, 3, 1, gYellow.times(0.7))
+		for i, line := range logroLines {
+			v.text(line, tagF, pad+6, ly+2+float32(i)*tagF.height, gYellow)
+		}
 	}
 
 	// Divider.
