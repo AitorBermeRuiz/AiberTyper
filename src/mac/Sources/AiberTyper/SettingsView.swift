@@ -408,7 +408,7 @@ private struct ActivityCalendar: View {
         return VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topLeading) {
                 ForEach(months, id: \.self) { i in
-                    Text(es.shortStandaloneMonthSymbols[cal.component(.month, from: days[i]) - 1].replacingOccurrences(of: ".", with: ""))
+                    Text(days[i].formatted(Date.FormatStyle(locale: Locale(identifier: "es"), calendar: cal).month(.abbreviated)).replacingOccurrences(of: ".", with: ""))
                         .offset(x: CGFloat(i / 7) * Self.step)
                 }
             }
