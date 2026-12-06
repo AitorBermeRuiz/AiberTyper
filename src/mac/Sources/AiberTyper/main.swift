@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -10,8 +11,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let session: Session = {
         guard bench else { return Session() }
         UserDefaults.standard.removePersistentDomain(forName: "aiber-bench")
+        let defaults = UserDefaults(suiteName: "aiber-bench")!
+        defaults.set(true, forKey: "welcomed") // a benchmark run gets no welcome
         return Session(history: History(url: benchDir.appendingPathComponent("history.json")), folder: benchDir.appendingPathComponent("Colecciones"),
-                       defaults: UserDefaults(suiteName: "aiber-bench")!)
+                       defaults: defaults)
     }()
     var panel: NSPanel!
     var statusItem: NSStatusItem!
@@ -79,6 +82,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return nil
         }
         if bench { readBenchCommands() }
+        // First launch opens the panel with the welcome line. A start at login never opens the panel, and a user
+        // whose login item is already enabled has found Ajustes and needs no welcome.
+        if session.welcome, SMAppService.mainApp.status != .enabled { show() }
     }
 
     /// One command per line: `show`, `hide`, `type <wpm>`. Each answers one line when done; end of input quits.
@@ -370,8 +376,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func hide() {
+        session.endWelcome()
         panel.orderOut(nil)
         previousApp?.activate()
+    }
+
+    /// Quitting with ⌘Q must not bring the welcome back on the next launch.
+    func applicationWillTerminate(_ notification: Notification) {
+        session.endWelcome()
     }
 }
 
