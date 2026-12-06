@@ -484,10 +484,11 @@ private struct ActivityCalendar: View {
         CGRect(x: Self.edge + CGFloat(i / 7) * Self.step, y: Self.edge + CGFloat(i % 7) * Self.step, width: Self.cell, height: Self.cell)
     }
 
-    /// The day under a point of the Canvas (gaps count as the cell before them), nil outside the days shown.
+    /// The day under a hover or tap point (gaps count as the cell before them), nil outside the days shown.
+    /// The handlers sit after `.padding(-edge)`, so their points already start at cell 0, without the edge.
     private func index(_ p: CGPoint, count: Int) -> Int? {
-        let col = Int(((p.x - Self.edge) / Self.step).rounded(.down)), row = Int(((p.y - Self.edge) / Self.step).rounded(.down))
-        guard p.x >= Self.edge, p.y >= Self.edge, col < Self.weeks, row < 7, col * 7 + row < count else { return nil }
+        let col = Int((p.x / Self.step).rounded(.down)), row = Int((p.y / Self.step).rounded(.down))
+        guard p.x >= 0, p.y >= 0, col < Self.weeks, row < 7, col * 7 + row < count else { return nil }
         return col * 7 + row
     }
 }
