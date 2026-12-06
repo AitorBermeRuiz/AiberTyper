@@ -297,6 +297,16 @@ stale.type("ax", now: t0.addingTimeInterval(3)) // 4 wpm, one error: nothing of 
 assert(stale.newAchievements.isEmpty, "the other instance's round earns nothing here: \(stale.newAchievements.map(\.name))")
 assert(History(url: twoInstanceURL).rounds.count == 6, "both instances' rounds kept")
 
+// The Historial list: every achievement in order, each with the date of the round that earned it, nil while it is not.
+let listed = Session(history: seeded([(.es, 48)]), folder: tempDir(), defaults: freshDefaults())
+assert(listed.achievements.map(\.achievement.name) == History.achievements.map(\.name), "the whole list: \(listed.achievements)")
+assert(listed.achievements.compactMap { $0.date == nil ? nil : $0.achievement.name } == ["Primera ronda", "Sin errores"],
+       "only the earned ones have a date: \(listed.achievements)")
+assert(listed.achievements.first { $0.achievement.name == "Sin errores" }?.date == t0, "the date of the round that earned it")
+let noRounds = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: freshDefaults())
+assert(noRounds.achievements.count == History.achievements.count && noRounds.achievements.allSatisfy { $0.date == nil },
+       "nothing earned on an empty history: \(noRounds.achievements)")
+
 // A history file corrupt at launch is read-only: add() throws (so the note shows) and the file stays as it is.
 let dir = tempDir()
 let corrupt = dir.appendingPathComponent("history.json")

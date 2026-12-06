@@ -323,6 +323,18 @@ struct SettingsView: View {
                 }
                 .padding(.top, 22)
                 ActivityCalendar(perDay: session.roundsPerDay, muted: muted, border: border).padding(.top, 14)
+                section("Logros")
+                // Two per row: the 12 names and their dates or rules fit the width. Not lazy, so every row lays out at once.
+                Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 12) {
+                    let items = session.achievements
+                    ForEach(Array(stride(from: 0, to: items.count, by: 2)), id: \.self) { i in
+                        GridRow {
+                            achievementItem(items[i].achievement, earned: items[i].date)
+                            if i + 1 < items.count { achievementItem(items[i + 1].achievement, earned: items[i + 1].date) }
+                        }
+                    }
+                }
+                .padding(.bottom, 4)
                 section("Velocidad")
                 HStack(spacing: 34) {
                     stat("\(Int((recent.reduce(0, +) / Double(recent.count)).rounded()))", "media últimas \(recent.count)")
@@ -361,6 +373,19 @@ struct SettingsView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading) }
+    }
+
+    /// One achievement of the Historial list: earned ones with the date of the round, the rest dimmed with their rule.
+    private func achievementItem(_ achievement: Achievement, earned date: Date?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(achievement.name).font(.system(size: 13, weight: .medium, design: .rounded))
+                .foregroundStyle(date == nil ? muted : G.fg)
+            Text(date.map { $0.formatted(.dateTime.day().month(.abbreviated).year().locale(Locale(identifier: "es"))) }
+                ?? achievement.rule)
+                .font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     /// The numbers of the round whose bar is selected.

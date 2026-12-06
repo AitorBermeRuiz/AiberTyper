@@ -220,4 +220,10 @@ import Observation
     func roundsToday(now: Date = Date()) -> Int { History.roundsToday(history.rounds, calendar: .current, now: now) }
     /// Rounds per day, keyed by the start of the day in the user's calendar.
     var roundsPerDay: [Date: Int] { History.roundsPerDay(history.rounds, calendar: .current) }
+    /// Every achievement, in the order of `History.achievements`, with the date of the round that earned it; nil while
+    /// it is not earned yet.
+    var achievements: [(achievement: Achievement, date: Date?)] {
+        let earned = History.earned(history.rounds, calendar: .current)
+        return History.achievements.map { a in (achievement: a, date: earned.first { $0.achievement == a }?.date) }
+    }
 }
