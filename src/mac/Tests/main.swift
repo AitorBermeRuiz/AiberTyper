@@ -385,7 +385,7 @@ welcomeSession.type("a", now: t0)
 assert(!welcomeSession.welcome && welcomeDefaults.bool(forKey: "welcomed"), "the first keystroke ends the welcome")
 assert(!Session(history: History(url: welcomeURL), folder: tempDir(), defaults: welcomeDefaults).welcome, "a second launch does not welcome")
 
-// Closing the panel or quitting ends it too: both call `endWelcome()`.
+// Closing the panel and quitting end it too: closing through `windowDidChangeOcclusionState`, quitting directly.
 let closedDefaults = freshDefaults()
 let closed = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: closedDefaults)
 assert(closed.welcome, "welcome before closing")
