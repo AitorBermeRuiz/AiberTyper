@@ -113,6 +113,7 @@ func schedule(_ target: String) -> (events: [(t: Double, text: String, typo: Boo
 
 @MainActor func run(_ lang: Lang) throws {
     let session = try makeSession(lang)
+    session.visible = true // as in the open panel: the typing renders take the live branch, which draws the ghost
     // The UI is in Spanish whatever the language, so the picker and the results are shot once.
     let shared = lang == .en
     if shared {
