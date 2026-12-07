@@ -1,3 +1,4 @@
+import Accessibility
 import ServiceManagement
 import SwiftUI
 
@@ -46,7 +47,16 @@ final class SettingsTab: ObservableObject {
     @Published var bar: Int?
     /// Análisis tints the keycaps by time instead of misses.
     @Published var speed = false
+    /// The front card in Análisis, in the order the coach ranks its tips.
+    @Published var tip = 0
+    @Published fileprivate var tipTurn: TipTurn?
     init(_ tab: Tab = .ajustes) { self.tab = tab }
+}
+
+fileprivate struct TipTurn: Equatable {
+    let from: Int
+    let count: Int
+    let backward: Bool
 }
 
 /// Settings window: Ajustes, Colecciones, Historial and Análisis tabs.
@@ -61,6 +71,8 @@ struct SettingsView: View {
     @AppStorage("hideImportHelp") private var hideImportHelp = false
     @StateObject private var login = LoginItem()
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.settled) private var settled
 
     private var muted: Color { G.muted(contrast) }
     private var border: Color { G.border(contrast) }
@@ -438,7 +450,8 @@ struct SettingsView: View {
     // MARK: Análisis
 
     private var analisis: some View {
-        let tips = session.stats.tips.prefix(4)
+        let tips = Array(session.stats.tips.prefix(4))
+        let selected = min(current.tip, max(0, tips.count - 1))
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .lastTextBaseline) {
                 section("Teclas")
@@ -462,21 +475,139 @@ struct SettingsView: View {
                     .font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
             }
             section("Consejos")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .trailing) {
+                    if tips.count > 1 {
+                        HStack(spacing: 8) {
+                            tipButton(backward: true, tips: tips)
+                            Text("\(selected + 1) / \(tips.count)")
+                                .font(G.mono(12).weight(.medium)).foregroundStyle(muted)
+                                .accessibilityLabel("Consejo \(selected + 1) de \(tips.count)")
+                            tipButton(backward: false, tips: tips)
+                        }
+                        .padding(.top, 12) // center on the heading, not its asymmetric padding
+                    }
+                }
             if tips.isEmpty {
                 Text("Todavía no hay suficientes datos. Los consejos aparecen cuando una tecla falla o tarda más que el resto.")
                     .font(.system(size: 13, design: .rounded)).foregroundStyle(muted)
             } else {
-                // Four three-line tips are taller than the room left under the keys.
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(tips, id: \.self) {
-                            Text($0).font(.system(size: 13, design: .rounded)).fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                tipDeck(tips, selected: selected)
+            }
+        }
+        .onChange(of: tips.count) {
+            current.tipTurn = nil
+            if current.tip != selected { current.tip = selected }
+        }
+    }
+
+    private func tipButton(backward: Bool, tips: [String]) -> some View {
+        let label = backward ? "Consejo anterior" : "Consejo siguiente"
+        return HoverButton(action: {
+            let from = min(current.tip, tips.count - 1)
+            let target = (from + tips.count + (backward ? -1 : 1)) % tips.count
+            current.tipTurn = TipTurn(from: from, count: tips.count, backward: backward)
+            current.tip = target
+            AccessibilityNotification.Announcement("Consejo \(target + 1) de \(tips.count). \(tips[target])").post()
+        }) { hovered in
+            Image(systemName: backward ? "chevron.left" : "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(G.pink)
+                .frame(width: 28, height: 24)
+                .background(G.pink.opacity(hovered ? 0.18 : 0), in: Capsule())
+                .overlay(Capsule().strokeBorder(hovered ? G.pink : border))
+                .contentShape(Capsule())
+        }
+        .accessibilityLabel(label)
+        .help(label)
+    }
+
+    private func tipDeck(_ tips: [String], selected: Int) -> some View {
+        let turn = current.tipTurn.flatMap { $0.count == tips.count ? $0 : nil }
+        let outline = border
+        // Size the deck to the tallest tip. Only the front card reads or takes part in accessibility.
+        return ZStack {
+            ForEach(tips, id: \.self) { Self.tipContent($0) }
+        }
+        .hidden()
+        .accessibilityHidden(true)
+        .overlay {
+            if settled || reduceMotion || tips.count == 1 {
+                Self.tipStack(tips, selected: selected, turn: nil, progress: 1, outline: outline)
+            } else {
+                Color.clear.keyframeAnimator(initialValue: CGFloat(1), trigger: turn) { _, progress in
+                    Self.tipStack(tips, selected: selected, turn: turn, progress: progress, outline: outline)
+                } keyframes: { _ in
+                    MoveKeyframe(0)
+                    LinearKeyframe(1, duration: 0.56)
                 }
             }
         }
+        .allowsHitTesting(false)
+        .padding(.bottom, CGFloat(tips.count - 1) * 8)
+    }
+
+    nonisolated private static func tipStack(_ tips: [String], selected: Int, turn: TipTurn?, progress: CGFloat,
+                                             outline: Color) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 13)
+        let phase = turn == nil ? 1 : progress
+        let ease = phase * phase * (3 - 2 * phase)
+        let backward = turn?.backward == true
+        let fold = backward ? 1 - phase : phase
+        return ZStack {
+            ForEach(Array(tips.enumerated()), id: \.element) { index, tip in
+                let start = (index - (turn?.from ?? selected) + tips.count) % tips.count
+                let end = (index - selected + tips.count) % tips.count
+                let depth = CGFloat(start) + CGFloat(end - start) * ease
+                let turning = turn != nil && (backward ? end == 0 : start == 0)
+                let lift = turning && fold > 0 && fold < 1 ? sin(.pi * fold) : 0
+                let rise = !turning && end == 0 ? 8 * sin(.pi * phase) : 0
+                let oldFace = start == 0 ? max(0, 1 - phase / 0.24) : 0
+                let newFace = end == 0 ? max(0, (phase - 0.55) / 0.45) : 0
+                let light = max(0.24, 1 - Double(depth) * 0.26) + Double(lift) * 0.2
+                // Swap the turning card's stacking order while it is lifted and almost edge-on.
+                let order = turning ? (fold < 0.53 ? 1.0 : -Double(tips.count)) : -Double(depth)
+                tipContent(tip)
+                    .opacity(max(oldFace, newFace))
+                    .frame(maxHeight: .infinity)
+                    .background {
+                        shape.fill(G.bg)
+                            .overlay {
+                                shape.fill(RadialGradient(colors: [G.neon.opacity(0.25 * light), .clear],
+                                                          center: .topLeading, startRadius: 0, endRadius: 300))
+                            }
+                            .overlay {
+                                shape.strokeBorder(LinearGradient(colors: [G.pink.opacity(light), outline,
+                                                                           G.neon.opacity(0.7 * light)],
+                                                                  startPoint: .topLeading, endPoint: .bottomTrailing))
+                            }
+                            .shadow(color: G.neon.opacity(0.24 * light), radius: 9, y: 3)
+                    }
+                    .scaleEffect(1 - depth * 0.05 + lift * 0.06)
+                    .rotation3DEffect(.degrees(Double(-lift * 67)), axis: (x: 1, y: 0, z: 0), perspective: 0.55)
+                    .offset(y: depth * 8 - lift * 34 - rise)
+                    .zIndex(order)
+                    .accessibilityHidden(end != 0)
+            }
+        }
+        .padding(24).clipped().padding(-24) // reserve space for the lifted rim without moving the layout
+    }
+
+    nonisolated private static func tipContent(_ tip: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "lightbulb")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(G.pink)
+                .frame(width: 34, height: 34)
+                .background(G.pink.opacity(0.14), in: RoundedRectangle(cornerRadius: 9))
+                .accessibilityHidden(true)
+            Text(tip)
+                .font(.system(size: 13, design: .rounded))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 11)
+        .frame(minHeight: 64)
     }
 
     /// One key of the heat map: the more it fails, the stronger the fill, full at 20 % of misses. With Velocidad on,
