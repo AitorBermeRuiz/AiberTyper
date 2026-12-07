@@ -80,9 +80,39 @@ struct KeyStats: Codable, Equatable {
     /// Advice in Spanish for the weak keys, then for the weak pairs, worst first.
     var tips: [String] { weakKeys.compactMap(tip(key:)) + weakPairs.compactMap(tip(pair:)) }
 
+    /// The line in Spanish for a key, or else a pair, that was weak in `before` and no longer is because its own miss
+    /// rate went down; nil when none did. A key that leaves the list only because the overall rate rose gets nothing.
+    func progress(since before: KeyStats) -> String? {
+        func improved(_ table: KeyPath<KeyStats, [String: Tally]>, _ weak: [String], now: [String]) -> String? {
+            weak.first { !now.contains($0) && (self[keyPath: table][$0]?.rate ?? 1) < (before[keyPath: table][$0]?.rate ?? 0) }
+        }
+        if let key = improved(\.keys, before.weakKeys, now: weakKeys) { return "\(Self.name(key)) ya no es una tecla débil." }
+        guard let pair = improved(\.pairs, before.weakPairs, now: weakPairs) else { return nil }
+        return "\(Self.name(String(pair.dropFirst()))) después de \(Self.name(String(pair.prefix(1)))) ya no es un par débil."
+    }
+
+    /// The eight fingers that type letters, left pinky to right pinky; `missRate(finger:)` takes an index into it.
+    static let fingerNames = fingerColumns.map(finger)
+
+    /// Miss rate of the letters finger `index` of `fingerNames` types; nil until they have enough keystrokes.
+    func missRate(finger index: Int) -> Double? { rate { Self.fingerID($0) == Self.fingerColumns[index] } }
+
+    /// Miss rate of the letters the left or the right hand types; nil until they have enough keystrokes.
+    func missRate(left: Bool) -> Double? { rate { Self.isLeft($0) == left } }
+
     private var overall: Double {
-        let all = keys.values.reduce(into: Tally()) { $0.hits += $1.hits; $0.misses += $1.misses }
+        let all = Self.sum(keys.values)
         return all.count > 0 ? all.rate : 0
+    }
+
+    private static func sum<Tallies: Sequence>(_ tallies: Tallies) -> Tally where Tallies.Element == Tally {
+        tallies.reduce(into: Tally()) { $0.hits += $1.hits; $0.misses += $1.misses }
+    }
+
+    /// Miss rate of the letter keys whose column passes `column`, with the keycaps' threshold.
+    private func rate(_ column: (Int) -> Bool) -> Double? {
+        let total = Self.sum(keys.filter { Self.place($0.key).map { column($0.column) } ?? false }.values)
+        return total.count >= Self.enough ? total.rate : nil
     }
 
     private func weak(_ table: [String: Tally], above bar: (String) -> Double) -> [String] {
@@ -113,6 +143,8 @@ struct KeyStats: Codable, Equatable {
     private static func isLeft(_ column: Int) -> Bool { column < columns / 2 }
     /// Which finger types `column`: one number per finger, since each index finger covers two columns (3 and 4, 5 and 6).
     private static func fingerID(_ column: Int) -> Int { column == 4 ? 3 : column == 5 ? 6 : column }
+    /// The `fingerID` of each letter finger, left pinky to right pinky (thumbs type no letter).
+    private static let fingerColumns = [0, 1, 2, 3, 6, 7, 8, 9]
     private static func hand(left: Bool) -> String { left ? "izquierda" : "derecha" }
     private static func finger(_ column: Int) -> String { fingers[column] + (isLeft(column) ? " izquierdo" : " derecho") }
     private static func name(_ key: String) -> String { key == " " ? "«espacio»" : "«\(key.uppercased())»" }
