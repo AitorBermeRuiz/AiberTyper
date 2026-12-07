@@ -12,11 +12,9 @@ enum G {
     static let textSize: CGFloat = 23
     /// We wrap the text ourselves (to show only a few lines), so count how many monospaced characters fit
     /// the 584 pt text column (640 card minus 28 padding per side).
-    static let charsPerLine: Int = {
-        let font = NSFont.monospacedSystemFont(ofSize: textSize, weight: .regular)
-        let advance = ("M" as NSString).size(withAttributes: [.font: font]).width
-        return max(10, Int((584 - 2) / advance))
-    }()
+    static let charsPerLine = max(10, Int((584 - 2) / advance))
+    /// Width of one SF Mono character of the typed text; the caret is placed with it.
+    static let advance = ("M" as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: textSize, weight: .regular)]).width
 
     /// SF Mono: typed text, header signature, numbers.
     static func mono(_ size: CGFloat) -> Font { .system(size: size, design: .monospaced) }
@@ -391,7 +389,13 @@ struct TyperView: View {
         let window = lineWindow(lines, cursor: typed.count)
         return VStack(alignment: .leading, spacing: 8) {
             if let before = window.before { dimmed(rendered(target, typed, lines[before])) }
-            ForEach(window.focus, id: \.self) { text(rendered(target, typed, lines[$0])) }
+            ForEach(window.focus, id: \.self) { i in
+                text(rendered(target, typed, lines[i]))
+                    .background(alignment: .leading) {
+                        // One caret per line: moving to another line (or scrolling the window) shows a new one, so it jumps.
+                        if session.smoothCaret, lines[i].contains(typed.count) { caret(column: typed.count - lines[i].lowerBound) }
+                    }
+            }
             if let after = window.after { dimmed(rendered(target, typed, lines[after])) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -402,6 +406,16 @@ struct TyperView: View {
             .font(G.mono(G.textSize))
             .lineLimit(1)
             .fixedSize()
+    }
+
+    /// The caret behind the current character, placed with the monospaced advance; it slides along its line (S11).
+    /// An 80 ms slide retargeted on each keystroke is never behind the typing (S12).
+    private func caret(column: Int) -> some View {
+        RoundedRectangle(cornerRadius: 3).fill(G.pink)
+            .frame(width: G.advance)
+            .offset(x: CGFloat(column) * G.advance)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: column)
+            .accessibilityHidden(true)
     }
 
     private func dimmed(_ line: AttributedString) -> some View {
@@ -423,7 +437,7 @@ struct TyperView: View {
                 a.backgroundColor = G.neon.opacity(0.2)
             case .cursor:
                 a.foregroundColor = G.bg
-                a.backgroundColor = G.pink
+                if !session.smoothCaret { a.backgroundColor = G.pink }
             case .pending: a.foregroundColor = muted.opacity(contrast == .increased ? 0.8 : 0.5)
             }
             out += a

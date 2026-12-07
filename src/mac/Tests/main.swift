@@ -827,5 +827,13 @@ assert(paced.ghost(now: t0.addingTimeInterval(10)) == 50.0 / 300, "S10: one sixt
 paced.showsGhost = false
 assert(paced.ghost(now: t0.addingTimeInterval(10)) == nil, "the switch off hides the ghost")
 
+// The sliding caret switch (S11, D2): on by default, saved under `smoothCaret`.
+let caretDefaults = freshDefaults()
+let caretSession = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: caretDefaults)
+assert(caretSession.smoothCaret && caretDefaults.object(forKey: "smoothCaret") == nil, "the sliding caret is on by default")
+caretSession.smoothCaret = false
+assert(!Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: caretDefaults).smoothCaret,
+       "the caret switch is saved")
+
 for suite in suites { UserDefaults.standard.removePersistentDomain(forName: suite) }
 print("self-check OK")

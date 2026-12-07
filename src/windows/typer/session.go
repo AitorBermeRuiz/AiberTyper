@@ -21,10 +21,12 @@ type Settings struct {
 	HideImportHelp bool     `json:"hideImportHelp,omitempty"`
 	// Ghost is the ghost switch; on unless turned off.
 	Ghost bool `json:"ghost"`
+	// SmoothCaret is the sliding caret switch; on unless turned off.
+	SmoothCaret bool `json:"smoothCaret"`
 }
 
 func LoadSettings(path string) *Settings {
-	s := &Settings{path: path, Ghost: true}
+	s := &Settings{path: path, Ghost: true, SmoothCaret: true}
 	var keys map[string]json.RawMessage
 	if data, err := os.ReadFile(path); err == nil && json.Unmarshal(unicodeText(data), &keys) == nil {
 		// Each key on its own, like UserDefaults: a bad value falls back to its default and keeps the others.
@@ -34,6 +36,7 @@ func LoadSettings(path string) *Settings {
 		setting(keys, "hotKey", &s.HotKey)
 		setting(keys, "hideImportHelp", &s.HideImportHelp)
 		setting(keys, "ghost", &s.Ghost)
+		setting(keys, "smoothCaret", &s.SmoothCaret)
 	}
 	return s
 }
@@ -310,6 +313,14 @@ func (s *Session) ShowsGhost() bool { return s.settings.Ghost }
 
 func (s *Session) ToggleGhost() {
 	s.settings.Ghost = !s.settings.Ghost
+	s.save()
+}
+
+// SmoothCaret is the sliding caret switch (the tray menu's "Cursor que se desliza").
+func (s *Session) SmoothCaret() bool { return s.settings.SmoothCaret }
+
+func (s *Session) ToggleSmoothCaret() {
+	s.settings.SmoothCaret = !s.settings.SmoothCaret
 	s.save()
 }
 
