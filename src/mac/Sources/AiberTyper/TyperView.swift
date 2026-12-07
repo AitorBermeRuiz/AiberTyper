@@ -130,11 +130,23 @@ final class HoverState: ObservableObject {
 }
 
 /// Content that animates once when it appears: `played` is false on its first frame and true from then on.
+/// With `settled`, it shows the end at once: the README renders, which never run `onAppear`.
 struct PlayOnAppear<Content: View>: View {
     @ViewBuilder let content: (_ played: Bool) -> Content
     @StateObject private var played = HoverState()
+    @Environment(\.settled) private var settled
 
-    var body: some View { content(played.on).onAppear { played.on = true } }
+    var body: some View { content(played.on || settled).onAppear { played.on = true } }
+}
+
+private struct SettledKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// Draws every one-shot animation at its end (see `PlayOnAppear`).
+    var settled: Bool {
+        get { self[SettledKey.self] }
+        set { self[SettledKey.self] = newValue }
+    }
 }
 
 /// A whole number that counts through the values between two states when animated.
@@ -467,7 +479,7 @@ struct TyperView: View {
                 Capsule().fill(LinearGradient(colors: [G.pink, G.neon], startPoint: .leading, endPoint: .trailing))
                     .frame(width: g.size.width * progress)
                     .shadow(color: G.neon.opacity(0.8), radius: 6)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: progress)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: progress)
             }
             .overlay(alignment: .leading) {
                 if let shown {
