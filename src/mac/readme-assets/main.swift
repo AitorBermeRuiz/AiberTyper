@@ -176,15 +176,21 @@ func coachStats() -> KeyStats {
 /// The typing coach: the tip under the results and the Análisis tab of the settings window.
 @MainActor func coach() throws {
     let session = try makeSession(.es, stats: coachStats())
-    // The clock is passed in, so the round takes no real time: 64 wpm, with an O for each of the first two P, fixed with backspace.
-    let target = session.round.target, end = Date()
-    let start = end.addingTimeInterval(-Double(target.count) / 5 / 64 * 60)
-    session.type(String(target.prefix(1)), now: start)
-    for typo in target.indices.filter({ target[$0] == "p" }).prefix(2) {
-        session.type(target[..<typo] + "o", now: start)
-        session.type(String(target[..<typo]), now: start)
+    // The clock is passed in, so the round takes no real time: one keystroke at a time near 64 wpm, slower in the second
+    // sixth so the speed curve shows a dip, with an O for each of the first two P, fixed with backspace.
+    let chars = Array(session.round.target), step = 60.0 / 64 / 5
+    let typos = Set(chars.indices.filter { chars[$0] == "p" }.prefix(2))
+    var at = Date().addingTimeInterval(-2 * Double(chars.count) * step)
+    for i in chars.indices {
+        at += step * (i > chars.count / 6 && i < chars.count / 3 ? 1.8 : 1)
+        if typos.contains(i) {
+            session.type(String(chars[..<i]) + "o", now: at)
+            at += step
+            session.type(String(chars[..<i]), now: at)
+            at += step
+        }
+        session.type(String(chars[...i]), now: at)
     }
-    session.type(target, now: end)
     writePNG(render(session, scale: 2), "tip.png")
 
     let window = RoundedRectangle(cornerRadius: 14, style: .continuous)
