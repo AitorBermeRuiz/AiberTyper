@@ -28,6 +28,8 @@ struct Round {
     /// When the field's text last changed: a deletion is a keystroke too.
     private var lastKey: Date?
     private var finished = false
+    /// Seconds since `start` and `correct` after each change of the text: the speed curve, in memory only.
+    private var samples: [(seconds: Double, correct: Int)] = []
 
     init(quotes: [Quote] = []) {
         self.quotes = quotes
@@ -63,6 +65,7 @@ struct Round {
             if strokeAt == i { strokes[strokes.count - 1].typed = new[i] }
         }
         typed = String(new)
+        if new != old, let start { samples.append((now.timeIntervalSince(start), correct)) }
         let pendingAccent = new.last.map { "´¨`^~ˆ˜".contains($0) && $0 != goal.last } ?? false
         guard new.count == goal.count, !pendingAccent, let start, let s = live(now: now) else { return nil }
         finished = true
@@ -81,6 +84,27 @@ struct Round {
 
     /// Seconds since the first keystroke; nil before it.
     func elapsed(now: Date = Date()) -> Double? { start.map { now.timeIntervalSince($0) } }
+
+    /// WPM in equal windows of about 2 s from the first keystroke to the last change; empty before any time passed.
+    func speeds() -> [Double] {
+        guard let duration = samples.last?.seconds, duration > 0 else { return [] }
+        let n = max(1, Int((duration / 2).rounded()))
+        // The last edge is the last sample itself, so rounding never drops it.
+        func correct(at i: Int) -> Int {
+            let t = i == n ? duration : duration * Double(i) / Double(n)
+            return samples.last { $0.seconds <= t }?.correct ?? 0
+        }
+        return (0..<n).map { max(0, Double(correct(at: $0 + 1) - correct(at: $0)) / 5 / (duration / Double(n) / 60)) }
+    }
+
+    /// 1 − the speeds' standard deviation / their mean, in 0...1; nil with fewer than 2 windows or no speed.
+    var consistency: Double? {
+        let s = speeds()
+        let mean = s.reduce(0, +) / Double(s.count)
+        guard s.count > 1, mean > 0 else { return nil }
+        let deviation = (s.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(s.count)).squareRoot()
+        return min(1, max(0, 1 - deviation / mean))
+    }
 
     /// Typed characters that match the target at the same position.
     var correct: Int { zip(target, typed).filter { $0 == $1 }.count }

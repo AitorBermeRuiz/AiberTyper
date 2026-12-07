@@ -721,6 +721,31 @@ var lateAccent = Round(quotes: [Quote(text: "aá")])
 for text in ["x", "x´", "xá"] { lateAccent.type(text, now: t0) }
 assert(lateAccent.strokes == [Round.Stroke(expected: "a", typed: "x", previous: nil, next: "á")], "late accent \(lateAccent.strokes)")
 
+// Round speed curve: one speed per 2 s window from the first keystroke to the last change; consistency is
+// 1 − standard deviation / mean. A whole-second base date keeps the window edges exact.
+let z = Date(timeIntervalSinceReferenceDate: 0)
+/// Types `text` one character per entry of `times` (seconds from `z`).
+func typed(_ text: String, at times: [Double]) -> Round {
+    var round = Round(quotes: [Quote(text: text)])
+    for (i, at) in times.enumerated() { round.type(String(text.prefix(i + 1)), now: z.addingTimeInterval(at)) }
+    return round
+}
+let steady = typed(String(repeating: "a", count: 25), at: (0..<25).map { Double($0) * 0.5 })
+assert(steady.speeds().count == 6 && steady.speeds().allSatisfy { abs($0 - 24) < 1e-9 }, "steady \(steady.speeds())") // 4 chars / 5 / (2 s / 60)
+assert(abs(steady.consistency! - 1) < 1e-9, "steady consistency \(String(describing: steady.consistency))")
+let dip = typed(String(repeating: "a", count: 11), at: [0, 0.5, 1, 1.5, 2, 3, 4, 4.5, 5, 5.5, 6])
+assert(zip(dip.speeds(), [24.0, 12, 24]).allSatisfy { abs($0 - $1) < 1e-9 } && dip.speeds().count == 3, "dip \(dip.speeds())")
+assert(abs(dip.consistency! - (1 - 32.0.squareRoot() / 20)) < 1e-9, "dip consistency \(String(describing: dip.consistency))") // mean 20, variance 32
+let short = typed("abcd", at: [0, 1, 2, 2.5])
+assert(short.speeds().count == 1 && abs(short.speeds()[0] - 14.4) < 1e-9 && short.consistency == nil, "short \(short.speeds())")
+var deleted = Round(quotes: [Quote(text: "abcdefghij")])
+for (text, at) in [("a", 0.0), ("ab", 0.5), ("abc", 1), ("abcd", 1.5), ("abcde", 2), ("abc", 3), ("abcd", 4)] {
+    deleted.type(text, now: z.addingTimeInterval(at))
+}
+assert(deleted.speeds().count == 2 && abs(deleted.speeds()[0] - 24) < 1e-9 && deleted.speeds()[1] == 0, "deletion \(deleted.speeds())") // 5 → 4 correct clamps at 0
+assert(deleted.consistency == 0, "deletion consistency \(String(describing: deleted.consistency))") // mean 12, deviation 12
+assert(Round(quotes: [Quote(text: "ab")]).speeds().isEmpty, "no keystroke, no curve")
+
 /// `count` keystrokes on `key`, each typed as `typed`.
 func strokes(_ key: Character, typed: Character, after previous: Character? = nil, count: Int) -> [Round.Stroke] {
     Array(repeating: Round.Stroke(expected: key, typed: typed, previous: previous, next: nil), count: count)

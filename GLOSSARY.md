@@ -61,6 +61,10 @@ _Avoid_: speed
 **Accuracy**:
 The share of keystrokes that were right, counting mistakes the user later corrected.
 
+**Consistency**:
+How even the WPM stayed across one round: 100 % minus the standard deviation of its speed over 2 s windows divided by their mean. Computed from the round in memory and stored nowhere; a round under 3 s has none. Mac only. The UI calls it "regularidad" and shows it as `Regularidad: 82%` over the round's speed curve.
+_Avoid_: steadiness, stability
+
 **Recent WPM**:
 The average WPM of the last 10 round results in the history, in any language. It sets how long the next round is.
 _Avoid_: average, mean
