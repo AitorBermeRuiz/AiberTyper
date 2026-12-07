@@ -284,6 +284,18 @@ try! Data("not json".utf8).write(to: unsavedURL)
 let unsaved = achievementRound(History(url: unsavedURL))
 assert(unsaved.newAchievements.isEmpty && !unsaved.note.isEmpty, "unsaved round, no achievements: \(unsaved.newAchievements)")
 assert((try! String(contentsOf: unsavedURL, encoding: .utf8)) == "not json", "unsaved history kept in place")
+// Another instance saves a round while this one runs: the achievements are compared against the refreshed history, so
+// only what this round itself earns is announced.
+let twoInstanceURL = tempDir().appendingPathComponent("history.json")
+var otherInstance = History(url: twoInstanceURL)
+for _ in 0..<4 { try! otherInstance.add(RoundResult(date: t0, lang: .es, wpm: 20, accuracy: 0.9, seconds: 30)) }
+let stale = Session(history: History(url: twoInstanceURL), folder: tempDir(), defaults: freshDefaults())
+try! otherInstance.add(RoundResult(date: t0, lang: .es, wpm: 100, accuracy: 1, seconds: 30)) // the perfect round of the other one
+stale.practice("ab")
+stale.type("a", now: t0)
+stale.type("ax", now: t0.addingTimeInterval(3)) // 4 wpm, one error: nothing of its own
+assert(stale.newAchievements.isEmpty, "the other instance's round earns nothing here: \(stale.newAchievements.map(\.name))")
+assert(History(url: twoInstanceURL).rounds.count == 6, "both instances' rounds kept")
 
 // A history file corrupt at launch is read-only: add() throws (so the note shows) and the file stays as it is.
 let dir = tempDir()

@@ -187,7 +187,6 @@ import Observation
         let result = RoundResult(date: now, lang: lang, wpm: s.wpm, accuracy: s.accuracy, seconds: s.seconds)
         averageBefore = history.recentWPM
         isRecord = History.record(history.rounds, lang: result.lang).map { s.wpm > $0 } ?? false
-        let earned = Set(History.earned(history.rounds, calendar: .current).map { $0.achievement.name })
         var saved = true
         do {
             try history.add(result)
@@ -195,9 +194,14 @@ import Observation
             note = "No se pudo guardar el historial: \(error.localizedDescription)"
             saved = false // a round the history could not keep earns nothing
         }
-        newAchievements = saved
-            ? History.earned(history.rounds, calendar: .current).map { $0.achievement }.filter { !earned.contains($0.name) }
-            : []
+        if saved {
+            // Both sides come from the history add() just re-read, not the one this session loaded: another instance
+            // may have saved rounds, and the achievements they earned, since. Its last round is this one.
+            let earned = Set(History.earned(Array(history.rounds.dropLast()), calendar: .current).map { $0.achievement.name })
+            newAchievements = History.earned(history.rounds, calendar: .current).map { $0.achievement }.filter { !earned.contains($0.name) }
+        } else {
+            newAchievements = []
+        }
         stats.learn(round.strokes)
         // shortcut: the last instance to finish a round wins, re-read and merge like History.add if two instances ever matter.
         try? JSONEncoder().encode(stats).write(to: statsURL, options: .atomic)
