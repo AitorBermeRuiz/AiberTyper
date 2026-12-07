@@ -91,6 +91,11 @@ func (r *Round) Live(now time.Time) (Score, bool) {
 	return s, true
 }
 
+// Elapsed is the seconds since the first keystroke; false before it.
+func (r *Round) Elapsed(now time.Time) (float64, bool) {
+	return now.Sub(r.start).Seconds(), r.started
+}
+
 // Correct counts typed characters that match the target at the same position.
 func (r *Round) Correct() int {
 	n := 0

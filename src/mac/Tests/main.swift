@@ -803,5 +803,29 @@ for broken in ["nope", pinnedJSON.replacingOccurrences(of: #""misses":15"#, with
     assert(coachSession().stats == KeyStats(), "broken stats: \(broken)")
 }
 
+// Ghost (S7, S9, S10): where the recent pace would be since the first keystroke, as a fraction of the bar.
+assert(ghostFraction(pace: 60, seconds: 10, length: 300) == 50.0 / 300, "60 wpm for 10 s is 50 of 300 characters")
+assert(ghostFraction(pace: 60, seconds: 100, length: 300) == 1, "the ghost stops at the end of the bar")
+assert(ghostFraction(pace: nil, seconds: 10, length: 300) == nil, "no pace, no ghost")
+
+// The session's ghost: no pace with an empty history, the recent WPM before the round otherwise, nothing before the
+// first keystroke. The switch is on by default and saved under `ghost`.
+let ghostDefaults = freshDefaults()
+let noPace = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: ghostDefaults)
+assert(noPace.showsGhost && ghostDefaults.object(forKey: "ghost") == nil, "the ghost is on by default")
+noPace.practice("hola mundo")
+noPace.type("h", now: t0)
+assert(noPace.ghost(now: t0.addingTimeInterval(10)) == nil, "an empty history has no ghost")
+noPace.showsGhost = false
+assert(!Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: ghostDefaults).showsGhost,
+       "the switch is saved")
+let paced = Session(history: seeded([(.es, 60)]), folder: tempDir(), defaults: freshDefaults())
+paced.practice(String(repeating: "a", count: 300))
+assert(paced.ghost(now: t0) == nil, "no ghost before the first keystroke")
+paced.type("a", now: t0)
+assert(paced.ghost(now: t0.addingTimeInterval(10)) == 50.0 / 300, "S10: one sixth of the bar")
+paced.showsGhost = false
+assert(paced.ghost(now: t0.addingTimeInterval(10)) == nil, "the switch off hides the ghost")
+
 for suite in suites { UserDefaults.standard.removePersistentDomain(forName: suite) }
 print("self-check OK")

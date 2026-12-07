@@ -495,6 +495,10 @@ func (v *view) typing() float32 {
 		v.c.fillRoundBrush(v.ox+pad, v.oy+y, fw, 4, 2, b)
 		deleteBrush(b)
 	}
+	// The ghost: where the recent pace would be, moved on the 500 ms stats tick.
+	if ghost, ok := s.Ghost(now()); ok {
+		v.fillRound(pad+(barW-2)*float32(ghost), y-4, 2, 12, 1, gFg.times(0.5))
+	}
 	y += 4 + gap
 
 	// Footer: key hints on the left, the round actions on the right.

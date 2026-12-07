@@ -340,6 +340,41 @@ func TestRecentWPMs(t *testing.T) {
 	}
 }
 
+// The ghost: no pace with an empty history, the recent WPM before the round otherwise, nothing before the first
+// keystroke. The switch is on by default and saved under "ghost".
+func TestGhost(t *testing.T) {
+	dir := t.TempDir()
+	settings := filepath.Join(dir, "settings.json")
+	noPace := NewSession(NewHistory(filepath.Join(dir, "h.json")), dir, LoadSettings(settings))
+	if !noPace.ShowsGhost() {
+		t.Error("the ghost is on by default")
+	}
+	noPace.practice("hola mundo")
+	noPace.Type("h", t0)
+	if _, ok := noPace.Ghost(t0.Add(10 * time.Second)); ok {
+		t.Error("an empty history has no ghost")
+	}
+	noPace.ToggleGhost()
+	if NewSession(NewHistory(filepath.Join(dir, "h.json")), dir, LoadSettings(settings)).ShowsGhost() {
+		t.Error("the switch is saved")
+	}
+	h := NewHistory(filepath.Join(t.TempDir(), "history.json"))
+	h.Add(RoundResult{Date: t0, Lang: ES, WPM: 60, Accuracy: 1, Seconds: 30})
+	paced := NewSession(h, dir, LoadSettings(filepath.Join(t.TempDir(), "settings.json")))
+	paced.practice(strings.Repeat("a", 300))
+	if _, ok := paced.Ghost(t0); ok {
+		t.Error("no ghost before the first keystroke")
+	}
+	paced.Type("a", t0)
+	if g, ok := paced.Ghost(t0.Add(10 * time.Second)); !ok || g != 50.0/300 {
+		t.Errorf("S10: one sixth of the bar, got %v %v", g, ok)
+	}
+	paced.ToggleGhost()
+	if _, ok := paced.Ghost(t0.Add(10 * time.Second)); ok {
+		t.Error("the switch off hides the ghost")
+	}
+}
+
 func TestToggleLanguageAndRoundLength(t *testing.T) {
 	s := newSession(t)
 	before, number := s.Lang, s.RoundNumber

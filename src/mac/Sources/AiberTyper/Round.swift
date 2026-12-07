@@ -70,6 +70,9 @@ struct Round {
         return (wpm, accuracy)
     }
 
+    /// Seconds since the first keystroke; nil before it.
+    func elapsed(now: Date = Date()) -> Double? { start.map { now.timeIntervalSince($0) } }
+
     /// Typed characters that match the target at the same position.
     var correct: Int { zip(target, typed).filter { $0 == $1 }.count }
 

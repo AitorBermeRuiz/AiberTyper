@@ -326,6 +326,15 @@ func (r *RoundResult) UnmarshalJSON(b []byte) error {
 // CharsFor is the number of characters a typist at wpm covers in seconds (a "word" is 5 characters).
 func CharsFor(wpm, seconds float64) int { return int(wpm * 5 * seconds / 60) }
 
+// GhostFraction is the ghost's place on the progress bar: how much of a length-character text a typist at pace covers in
+// seconds, stopping at the end. False without a pace (an empty history) or a text.
+func GhostFraction(pace float64, hasPace bool, seconds float64, length int) (float64, bool) {
+	if !hasPace || length <= 0 {
+		return 0, false
+	}
+	return min(1, float64(CharsFor(pace, seconds))/float64(length)), true
+}
+
 func runeCount(s string) int { return len([]rune(s)) }
 
 // PickQuotes returns whole shuffled quotes whose space-joined text reaches chars characters without passing

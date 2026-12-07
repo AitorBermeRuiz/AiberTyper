@@ -31,6 +31,12 @@ type vectors struct {
 		WPM, Seconds float64
 		Out          int
 	}
+	Ghost []struct {
+		Pace    *float64
+		Seconds float64
+		Length  int
+		Out     *float64
+	}
 	WrapLines []struct {
 		Text  string
 		Width int
@@ -134,6 +140,16 @@ func TestVectors(t *testing.T) {
 	for _, c := range v.CharsFor {
 		if got := CharsFor(c.WPM, c.Seconds); got != c.Out {
 			t.Errorf("CharsFor(%v, %v) = %d, Swift %d", c.WPM, c.Seconds, got, c.Out)
+		}
+	}
+	for _, c := range v.Ghost {
+		pace := 0.0
+		if c.Pace != nil {
+			pace = *c.Pace
+		}
+		got, ok := GhostFraction(pace, c.Pace != nil, c.Seconds, c.Length)
+		if ok != (c.Out != nil) || ok && got != *c.Out {
+			t.Errorf("GhostFraction(%v, %v, %d) = %v %v, Swift %v", c.Pace, c.Seconds, c.Length, got, ok, c.Out)
 		}
 	}
 	for _, c := range v.WrapLines {

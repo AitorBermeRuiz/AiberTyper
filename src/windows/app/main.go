@@ -245,6 +245,7 @@ const (
 	cmdHotKey
 	cmdImport
 	cmdFolder
+	cmdGhost
 	cmdQuit
 	cmdCollection = 100
 )
@@ -279,6 +280,11 @@ func (a *app) showMenu() {
 	add(menu, mfPopup, packs, "Colección")
 	add(menu, mfString, cmdImport, "Importar colección…")
 	add(menu, mfString, cmdFolder, "Abrir carpeta de colecciones")
+	ghost := uintptr(mfString)
+	if s.ShowsGhost() {
+		ghost |= mfChecked
+	}
+	add(menu, ghost, cmdGhost, "Mostrar tu marca")
 	pAppendMenuW.Call(menu, mfSeparator, 0, 0)
 	add(menu, mfString, cmdQuit, "Salir")
 
@@ -303,6 +309,8 @@ func (a *app) showMenu() {
 	case cmd == cmdFolder:
 		os.MkdirAll(s.Folder, 0o755)
 		pShellExecuteW.Call(0, uintptr(unsafe.Pointer(wstr("open"))), uintptr(unsafe.Pointer(wstr(s.Folder))), 0, 0, swShowNormal)
+	case cmd == cmdGhost:
+		a.do(s.ToggleGhost)
 	case cmd == cmdQuit:
 		pPostQuitMessage.Call(0)
 	case cmd >= cmdCollection && int(cmd-cmdCollection) < len(sorted):
