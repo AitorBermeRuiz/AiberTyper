@@ -1,7 +1,7 @@
 import Foundation
 
-/// What the user gets wrong, learned from the keystrokes of every finished round: counts per key and per pair
-/// of keys, and what was typed instead. For the keys and pairs a round contains, recent rounds weigh more, so it
+/// What the user gets wrong or hesitates on, learned from the keystrokes of every finished round: counts and times
+/// per key and per pair of keys, and what was typed instead. For the keys and pairs a round contains, recent rounds weigh more, so it
 /// follows the user as they improve; a key the user stops typing keeps its counts.
 struct KeyStats: Codable, Equatable {
     struct Tally: Codable, Equatable {
@@ -16,37 +16,61 @@ struct KeyStats: Codable, Equatable {
         }
     }
 
-    /// Keystrokes a key or a pair needs before it can count as weak.
+    /// Seconds spent on the timed keystrokes of a key or a pair, as totals: never a keystroke or a time of its own.
+    struct Timing: Codable, Equatable {
+        var count = 0.0, sum = 0.0, squares = 0.0
+        var mean: Double { sum / count }
+        mutating func add(_ time: Double) { count += 1; sum += time; squares += time * time }
+        /// Lower end of the mean time's 90 % confidence interval: how slow the key is at least.
+        var floor: Double {
+            let variance = count > 1 ? max(0, (squares - sum * sum / count) / (count - 1)) : 0
+            return mean - 1.645 * (variance / count).squareRoot()
+        }
+    }
+
+    /// Keystrokes a key or a pair needs before it can count as weak, and timed keystrokes before it can count as slow.
     static let enough = 20.0
     /// Stands for the typed character when the user jumped to the letter after the expected one.
     private static let skipped = "skip"
 
-    // The names of these three properties are the `stats.json` format: renaming one drops the saved stats.
+    // The names of these five properties are the `stats.json` format: renaming one drops the saved stats.
     /// By expected key, lowercased.
     private var keys: [String: Tally] = [:]
     /// By the key before plus the expected key, both lowercased.
     private var pairs: [String: Tally] = [:]
     /// By expected key: what was typed instead, and how often.
     private var slips: [String: [String: Double]] = [:]
+    /// Like `keys` and `pairs`, for the keystrokes that have a time.
+    private var keyTimes: [String: Timing] = [:]
+    private var pairTimes: [String: Timing] = [:]
 
     /// Adds the keystrokes of one round. First it fades by 2 % the counts of the keys and pairs the round contains,
     /// once each: a keystroke counts half after 34 rounds with its key, and a key the round lacks keeps its counts.
     mutating func learn(_ strokes: [Round.Stroke]) {
         let fade = 0.98
         let faded = { (tally: Tally) in Tally(hits: tally.hits * fade, misses: tally.misses * fade) }
+        let fadedTime = { (time: Timing) in Timing(count: time.count * fade, sum: time.sum * fade, squares: time.squares * fade) }
         let round = strokes.map { stroke in
             let key = String(stroke.expected).lowercased()
             return (stroke: stroke, key: key, pair: stroke.previous.map { String($0).lowercased() + key })
         }
         for key in Set(round.map(\.key)) {
             keys[key] = keys[key].map(faded)
+            keyTimes[key] = keyTimes[key].map(fadedTime)
             slips[key] = slips[key]?.mapValues { $0 * fade }
         }
-        for pair in Set(round.compactMap(\.pair)) { pairs[pair] = pairs[pair].map(faded) }
+        for pair in Set(round.compactMap(\.pair)) {
+            pairs[pair] = pairs[pair].map(faded)
+            pairTimes[pair] = pairTimes[pair].map(fadedTime)
+        }
         for (stroke, key, pair) in round {
             let hit = stroke.typed == stroke.expected
             keys[key, default: Tally()].add(hit: hit)
             if let pair { pairs[pair, default: Tally()].add(hit: hit) }
+            if let time = stroke.time {
+                keyTimes[key, default: Timing()].add(time)
+                if let pair { pairTimes[pair, default: Timing()].add(time) }
+            }
             if !hit { slips[key, default: [:]][stroke.typed == stroke.next ? Self.skipped : String(stroke.typed), default: 0] += 1 }
         }
     }
@@ -66,10 +90,25 @@ struct KeyStats: Codable, Equatable {
         return weak(pairs) { pair in max(bar, keys[String(pair.dropFirst())]?.rate ?? 0) }
     }
 
-    /// Weighs a quote for `pickQuotes`: 1 with nothing weak in it, 31 when every character is a weak key or closes
-    /// a weak pair. A typical text holds a few percent of them, so the weak ones come up about twice as often.
+    /// Keys that take longer than the user's keys do overall, slowest first.
+    var slowKeys: [String] {
+        let bar = overallTime
+        return slow(keyTimes) { _ in bar }
+    }
+
+    /// Pairs whose second key takes longer after the first one than it does anywhere, slowest first.
+    var slowPairs: [String] {
+        let bar = overallTime
+        return slow(pairTimes) { pair in max(bar, keyTimes[String(pair.dropFirst())]?.mean ?? 0) }
+    }
+
+    /// How much longer than the user's overall mean `key` takes, 0.4 for 40 % more; nil until it has enough timed keystrokes.
+    func slowness(_ key: String) -> Double? { keyTimes[key].flatMap { $0.count >= Self.enough ? $0.mean / overallTime - 1 : nil } }
+
+    /// Weighs a quote for `pickQuotes`: 1 with nothing weak or slow in it, 31 when every character is a weak or slow
+    /// key or closes such a pair. A typical text holds a few percent of them, so they come up about twice as often.
     func weight() -> (Quote) -> Double {
-        let weakKeySet = Set(weakKeys), weakPairSet = Set(weakPairs)
+        let weakKeySet = Set(weakKeys + slowKeys), weakPairSet = Set(weakPairs + slowPairs)
         return { quote in
             let chars = Array(quote.text.lowercased()).map { String($0) }
             let count = chars.indices.filter { weakKeySet.contains(chars[$0]) || $0 > 0 && weakPairSet.contains(chars[$0 - 1] + chars[$0]) }.count
@@ -77,8 +116,10 @@ struct KeyStats: Codable, Equatable {
         }
     }
 
-    /// Advice in Spanish for the weak keys, then for the weak pairs, worst first.
-    var tips: [String] { weakKeys.compactMap(tip(key:)) + weakPairs.compactMap(tip(pair:)) }
+    /// Advice in Spanish for the weak keys, the weak pairs, the slow keys and the slow pairs, in that order, worst first.
+    var tips: [String] {
+        weakKeys.compactMap(tip(key:)) + weakPairs.compactMap(tip(pair:)) + slowKeys.map(tip(slowKey:)) + slowPairs.compactMap(tip(slowPair:))
+    }
 
     /// The line in Spanish for a key, or else a pair, that was weak in `before` and no longer is because its own miss
     /// rate went down; nil when none did. A key that leaves the list only because the overall rate rose gets nothing.
@@ -105,6 +146,11 @@ struct KeyStats: Codable, Equatable {
         return all.count > 0 ? all.rate : 0
     }
 
+    private var overallTime: Double {
+        let all = keyTimes.values.reduce(into: Timing()) { $0.count += $1.count; $0.sum += $1.sum }
+        return all.count > 0 ? all.mean : 0
+    }
+
     private static func sum<Tallies: Sequence>(_ tallies: Tallies) -> Tally where Tallies.Element == Tally {
         tallies.reduce(into: Tally()) { $0.hits += $1.hits; $0.misses += $1.misses }
     }
@@ -116,6 +162,11 @@ struct KeyStats: Codable, Equatable {
     }
 
     private func weak(_ table: [String: Tally], above bar: (String) -> Double) -> [String] {
+        table.filter { $0.value.count >= Self.enough && $0.value.floor > bar($0.key) }
+            .sorted { ($0.value.floor, $0.key) > ($1.value.floor, $1.key) }.map(\.key)
+    }
+
+    private func slow(_ table: [String: Timing], above bar: (String) -> Double) -> [String] {
         table.filter { $0.value.count >= Self.enough && $0.value.floor > bar($0.key) }
             .sorted { ($0.value.floor, $0.key) > ($1.value.floor, $1.key) }.map(\.key)
     }
@@ -149,6 +200,7 @@ struct KeyStats: Codable, Equatable {
     private static func finger(_ column: Int) -> String { fingers[column] + (isLeft(column) ? " izquierdo" : " derecho") }
     private static func name(_ key: String) -> String { key == " " ? "«espacio»" : "«\(key.uppercased())»" }
     private static func percent(_ tally: Tally) -> String { "\(Int((tally.rate * 100).rounded()))%" }
+    private static func percentMore(_ ratio: Double) -> String { "\(Int(((ratio - 1) * 100).rounded()))%" }
 
     /// Why `key` fails, from what is typed instead most often, and what to do about it.
     private func tip(key: String) -> String? {
@@ -198,15 +250,56 @@ struct KeyStats: Codable, Equatable {
         }
         return head + "Van con manos distintas: no cambies de mano con prisa y mantén los índices en F y J."
     }
+
+    /// Why `key` takes longer, from where it sits. Anything that is not a letter gets the head alone.
+    private func tip(slowKey key: String) -> String {
+        let head = "Dudas en \(Self.name(key)): tardas un \(Self.percentMore((keyTimes[key]?.mean ?? 0) / overallTime)) más que en el resto."
+        guard let at = Self.place(key) else { return head }
+        if at.column == 4 || at.column == 5 {
+            return head + " Es un estiramiento del \(Self.finger(at.column)): alarga el dedo sin mover la mano y vuelve a la \(Self.isLeft(at.column) ? "F" : "J")."
+        }
+        if at.row != 1 {
+            return head + " Está en la fila \(Self.rowNames[at.row]): mueve solo el \(Self.finger(at.column)) y vuelve a la fila central."
+        }
+        return head + " Va con el \(Self.finger(at.column)); practícala despacio hasta que salga sola."
+    }
+
+    /// Why the second key of `pair` takes longer right after the first one. Only for two letters, like weak pairs.
+    private func tip(slowPair pair: String) -> String? {
+        let first = String(pair.prefix(1)), key = String(pair.dropFirst())
+        guard let time = pairTimes[pair], let keyTime = keyTimes[key], let a = Self.place(first), let b = Self.place(key) else { return nil }
+        let head = "Dudas en \(Self.name(key)) después de \(Self.name(first)): tardas un \(Self.percentMore(time.mean / keyTime.mean)) más que en otras \(Self.name(key)). "
+        if first == key { return head + "Es una letra doble: pulsa dos veces seguidas sin levantar la mano." }
+        if Self.fingerID(a.column) == Self.fingerID(b.column) {
+            return head + "Las dos van con el \(Self.finger(b.column)): mueve el dedo directo de una a otra, sin volver a la fila central."
+        }
+        if Self.isLeft(a.column) == Self.isLeft(b.column) {
+            let hand = Self.hand(left: Self.isLeft(b.column))
+            if a.row != b.row { return head + "Cambias de fila con la mano \(hand): deja la muñeca quieta y mueve solo los dedos." }
+            return head + "Las dos van con la mano \(hand): encadénalas como un solo gesto."
+        }
+        return head + "Van con manos distintas: prepara la segunda mano mientras pulsas la primera."
+    }
 }
 
 extension KeyStats {
+    /// Reads a `stats.json` from before the timings too: their tables are the only optional ones.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        keys = try container.decode([String: Tally].self, forKey: .keys)
+        pairs = try container.decode([String: Tally].self, forKey: .pairs)
+        slips = try container.decode([String: [String: Double]].self, forKey: .slips)
+        keyTimes = try container.decodeIfPresent([String: Timing].self, forKey: .keyTimes) ?? [:]
+        pairTimes = try container.decodeIfPresent([String: Timing].self, forKey: .pairTimes) ?? [:]
+    }
+
     /// The stats saved at `url`; empty when the file is missing, unreadable or holds counts the app never writes.
     init(url: URL) {
         self.init()
         guard let data = try? Data(contentsOf: url), let saved = try? JSONDecoder().decode(KeyStats.self, from: data),
               (Array(saved.keys.values) + saved.pairs.values).allSatisfy({ $0.hits >= 0 && $0.misses >= 0 }),
-              saved.slips.values.allSatisfy({ $0.values.allSatisfy { $0 >= 0 } }) else { return }
+              saved.slips.values.allSatisfy({ $0.values.allSatisfy { $0 >= 0 } }),
+              (Array(saved.keyTimes.values) + saved.pairTimes.values).allSatisfy({ $0.count >= 0 && $0.sum >= 0 && $0.squares >= 0 }) else { return }
         self = saved
     }
 }
