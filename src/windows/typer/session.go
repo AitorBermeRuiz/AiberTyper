@@ -276,16 +276,18 @@ func (s *Session) Type(text string, now time.Time) {
 	s.AverageBefore, s.HasAverage = s.history.RecentWPM()
 	best, found := Record(s.history.Rounds, s.Lang)
 	s.IsRecord = found && score.WPM > best
-	wasEarned := map[string]bool{}
-	for _, a := range Earned(s.history.Rounds, time.Local) {
-		wasEarned[a.Name] = true
-	}
 	err := s.history.Add(result)
 	if err != nil {
 		s.Note = "No se pudo guardar el historial: " + err.Error()
 	}
 	s.NewAchievements = nil // a round the history could not keep earns nothing
 	if err == nil {
+		// Both sides come from the history Add just re-read, not the one this session loaded: another instance may have
+		// saved rounds, and the achievements they earned, since. Its last round is this one.
+		wasEarned := map[string]bool{}
+		for _, a := range Earned(s.history.Rounds[:len(s.history.Rounds)-1], time.Local) {
+			wasEarned[a.Name] = true
+		}
 		for _, a := range Earned(s.history.Rounds, time.Local) {
 			if !wasEarned[a.Name] {
 				s.NewAchievements = append(s.NewAchievements, a.Achievement)

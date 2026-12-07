@@ -203,6 +203,32 @@ func TestSessionAchievements(t *testing.T) {
 	}
 }
 
+// Another instance saves a round while this one runs: the achievements are compared against the refreshed history, so
+// only what this round itself earns is announced.
+func TestSessionAchievementsAfterAnotherInstance(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "history.json")
+	other := NewHistory(path)
+	for range 4 {
+		if err := other.Add(RoundResult{Date: t0, Lang: ES, WPM: 20, Accuracy: 0.9, Seconds: 30}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dir := t.TempDir()
+	stale := NewSession(NewHistory(path), filepath.Join(dir, "Colecciones"), LoadSettings(filepath.Join(dir, "settings.json")))
+	if err := other.Add(RoundResult{Date: t0, Lang: ES, WPM: 100, Accuracy: 1, Seconds: 30}); err != nil { // the perfect round of the other one
+		t.Fatal(err)
+	}
+	stale.practice("ab")
+	stale.Type("a", t0)
+	stale.Type("ax", t0.Add(3*time.Second)) // 4 wpm, one error: nothing of its own
+	if got := achievementNames(stale.NewAchievements); len(got) != 0 {
+		t.Errorf("the other instance's round earns nothing here: %v", got)
+	}
+	if rounds := NewHistory(path); len(rounds.Rounds) != 6 {
+		t.Errorf("both instances' rounds kept: %d", len(rounds.Rounds))
+	}
+}
+
 func TestHistoryReadOnly(t *testing.T) {
 	round := RoundResult{Date: t0, Lang: ES, WPM: 50, Accuracy: 1, Seconds: 40}
 	// A history file corrupt at launch is read-only: Add fails (so the note shows) and the file stays as it is.
