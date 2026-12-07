@@ -103,7 +103,10 @@ struct KeyStats: Codable, Equatable {
     }
 
     /// How much longer than the user's overall mean `key` takes, 0.4 for 40 % more; nil until it has enough timed keystrokes.
-    func slowness(_ key: String) -> Double? { keyTimes[key].flatMap { $0.count >= Self.enough ? $0.mean / overallTime - 1 : nil } }
+    func slowness(_ key: String) -> Double? {
+        let bar = overallTime // 0 only in a hand-edited file
+        return keyTimes[key].flatMap { $0.count >= Self.enough && bar > 0 ? $0.mean / bar - 1 : nil }
+    }
 
     /// Weighs a quote for `pickQuotes`: 1 with nothing weak or slow in it, 31 when every character is a weak or slow
     /// key or closes such a pair. A typical text holds a few percent of them, so they come up about twice as often.
@@ -267,7 +270,7 @@ struct KeyStats: Codable, Equatable {
     /// Why the second key of `pair` takes longer right after the first one. Only for two letters, like weak pairs.
     private func tip(slowPair pair: String) -> String? {
         let first = String(pair.prefix(1)), key = String(pair.dropFirst())
-        guard let time = pairTimes[pair], let keyTime = keyTimes[key], let a = Self.place(first), let b = Self.place(key) else { return nil }
+        guard let time = pairTimes[pair], let keyTime = keyTimes[key], keyTime.sum > 0, let a = Self.place(first), let b = Self.place(key) else { return nil }
         let head = "Dudas en \(Self.name(key)) después de \(Self.name(first)): tardas un \(Self.percentMore(time.mean / keyTime.mean)) más que en otras \(Self.name(key)). "
         if first == key { return head + "Es una letra doble: pulsa dos veces seguidas sin levantar la mano." }
         if Self.fingerID(a.column) == Self.fingerID(b.column) {
