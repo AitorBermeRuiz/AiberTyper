@@ -62,7 +62,6 @@ enum G {
 struct WPMBars: View {
     let wpms: [Double]
     var height: CGFloat = 48
-    var barWidth: CGFloat = 22
     var selected: Int? = nil
     var onSelect: ((Int) -> Void)? = nil
 
@@ -72,7 +71,7 @@ struct WPMBars: View {
                 if let onSelect {
                     HoverButton(action: { onSelect(i) }) { hovered in
                         bar(i, hovered: hovered)
-                            .frame(maxWidth: barWidth, maxHeight: .infinity, alignment: .bottom)
+                            .frame(maxWidth: 22, maxHeight: .infinity, alignment: .bottom)
                             .contentShape(Rectangle()) // the whole column is clickable, not only the bar
                     }
                     .accessibilityLabel("Ronda \(i + 1): \(Int(wpms[i].rounded())) palabras por minuto")
@@ -92,7 +91,7 @@ struct WPMBars: View {
         return RoundedRectangle(cornerRadius: 3)
             .fill(i == highlighted ? AnyShapeStyle(LinearGradient(colors: [G.pink, G.neon], startPoint: .top, endPoint: .bottom))
                   : AnyShapeStyle(G.pink.opacity(hovered ? 0.65 : 0.3)))
-            .frame(maxWidth: barWidth)
+            .frame(maxWidth: 22)
             .frame(height: top > low ? 6 + (height - 6) * (wpms[i] - low) / (top - low) : height)
     }
 }
@@ -553,11 +552,11 @@ struct TyperView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             // History and this round's curve share one row; either takes it alone when the other has nothing to show.
-            let history = session.recentWPMs, speeds = session.round.speeds()
+            let history = Array(session.recentWPMs.suffix(15)), speeds = session.round.speeds()
             if history.count > 1 || speeds.count > 1 {
                 HStack(alignment: .top, spacing: 28) {
-                    if history.count > 1 { historyChart(history, beside: speeds.count > 1) }
-                    if speeds.count > 1 { roundCurve(speeds, seconds: r.seconds) }
+                    if history.count > 1 { historyChart(history, beside: speeds.count > 1).frame(maxWidth: .infinity, alignment: .leading) }
+                    if speeds.count > 1 { roundCurve(speeds, seconds: r.seconds).frame(maxWidth: .infinity) }
                 }
                 .padding(.top, 14)
                 .overlay(alignment: .top) { Rectangle().fill(border).frame(height: 1).accessibilityHidden(true) }
@@ -624,8 +623,8 @@ struct TyperView: View {
         .accessibilityLabel([streakText, goalText].compactMap { $0 }.joined(separator: ", "))
     }
 
-    /// Bars for recent rounds; the last one (this round) is highlighted. Beside the round's curve the bars narrow to
-    /// 14 pt and the column takes only their width.
+    /// Bars for recent rounds; the last one (this round) is highlighted. Beside the round's curve each column takes half the
+    /// row and the bars narrow to fit it.
     private func historyChart(_ wpms: [Double], beside: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -633,10 +632,8 @@ struct TyperView: View {
                 Spacer()
                 Text(beside ? "\(wpms.count) rondas" : "últimas \(wpms.count) rondas").font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
             }
-            WPMBars(wpms: wpms, barWidth: beside ? 14 : 22)
-                .frame(width: beside ? CGFloat(wpms.count) * 19 - 5 : nil, alignment: .leading)
+            WPMBars(wpms: wpms)
         }
-        .fixedSize(horizontal: beside, vertical: false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Historial de las últimas \(wpms.count) rondas: " + wpms.map { "\(Int($0.rounded()))" }.joined(separator: ", ") + " palabras por minuto")
     }
@@ -651,7 +648,7 @@ struct TyperView: View {
         let muted = muted
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                G.label("Esta ronda")
+                G.label("Esta ronda").fixedSize()
                 Spacer()
                 if let consistency {
                     (Text("Regularidad: ").foregroundStyle(muted) + Text("\(consistency)%").fontWeight(.semibold).foregroundStyle(G.fg))

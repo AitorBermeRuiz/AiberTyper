@@ -44,7 +44,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 - **Puntuación honesta.** Las ppm cuentan solo los caracteres correctos. La precisión cuenta cada pulsación, incluidos los errores que corregiste.
 - **Escribe como un campo de texto normal.** Los acentos y las teclas muertas (´ + a → á, ñ) se componen como siempre: el español es de primera.
 - **Citas que merece la pena escribir.** Seis colecciones incluidas, en español e inglés, y cada cita temática con su fuente.
-- **Tu historial.** Cada ronda terminada se guarda en tu Mac; la pantalla de resultados muestra si la ronda es un récord en su idioma, cómo vas frente a tu media, tus últimas 20 rondas, la velocidad de la ronda a lo largo del tiempo con su regularidad (`Regularidad: 82%`, macOS) y los logros que haya ganado.
+- **Tu historial.** Cada ronda terminada se guarda en tu Mac; la pantalla de resultados muestra si la ronda es un récord en su idioma, cómo vas frente a tu media, tus últimas rondas (15 en macOS, 20 en Windows), la velocidad de la ronda a lo largo del tiempo con su regularidad (`Regularidad: 82%`, macOS) y los logros que haya ganado.
 - **Un hábito diario.** Los resultados muestran tu racha de días seguidos y las rondas de hoy frente a un objetivo de 3, y un punto en el icono de la barra de menús o de la bandeja te lo recuerda mientras hoy no tengas ninguna ronda.
 - **Aprende tus teclas débiles (macOS).** La app cuenta en qué teclas y pares de teclas fallas o dudas, te dice por qué en un consejo corto, te avisa cuando una deja de ser débil, muestra tus fallos por dedo y por mano, y elige citas que las practican.
 - **Tus propios textos.** Importa cualquier colección en JSON y marca tus favoritas.

@@ -44,7 +44,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 - **Honest score.** WPM counts only correct characters. Accuracy counts every keystroke, even the mistakes you fixed.
 - **Types like a real text field.** Accents and dead keys (´ + a → á, ñ) compose as usual, so Spanish is first class.
 - **Quotes worth typing.** Six built-in collections in Spanish and English, every themed quote with its source.
-- **Your history.** Each finished round is saved locally; the results screen shows whether the round is a record in its language, how you compare to your average, your last 20 rounds, the round's speed over time with its consistency (`Regularidad: 82%`, macOS) and any achievement it earned.
+- **Your history.** Each finished round is saved locally; the results screen shows whether the round is a record in its language, how you compare to your average, your last rounds (15 on macOS, 20 on Windows), the round's speed over time with its consistency (`Regularidad: 82%`, macOS) and any achievement it earned.
 - **A daily habit.** The results show your streak of days in a row and today's rounds against a goal of 3, and a dot on the menu bar or tray icon reminds you while today has no round yet.
 - **Learns your weak keys (macOS).** The app counts which keys and key pairs you miss or hesitate on, tells you why in a short tip, tells you when one stops being weak, shows your misses by finger and hand, and picks quotes that practise them.
 - **Bring your own texts.** Import any JSON collection and star your favorites.
