@@ -62,6 +62,7 @@ enum G {
 struct WPMBars: View {
     let wpms: [Double]
     var height: CGFloat = 48
+    var barWidth: CGFloat = 22
     var selected: Int? = nil
     var onSelect: ((Int) -> Void)? = nil
 
@@ -71,7 +72,7 @@ struct WPMBars: View {
                 if let onSelect {
                     HoverButton(action: { onSelect(i) }) { hovered in
                         bar(i, hovered: hovered)
-                            .frame(maxWidth: 22, maxHeight: .infinity, alignment: .bottom)
+                            .frame(maxWidth: barWidth, maxHeight: .infinity, alignment: .bottom)
                             .contentShape(Rectangle()) // the whole column is clickable, not only the bar
                     }
                     .accessibilityLabel("Ronda \(i + 1): \(Int(wpms[i].rounded())) palabras por minuto")
@@ -91,7 +92,7 @@ struct WPMBars: View {
         return RoundedRectangle(cornerRadius: 3)
             .fill(i == highlighted ? AnyShapeStyle(LinearGradient(colors: [G.pink, G.neon], startPoint: .top, endPoint: .bottom))
                   : AnyShapeStyle(G.pink.opacity(hovered ? 0.65 : 0.3)))
-            .frame(maxWidth: 22)
+            .frame(maxWidth: barWidth)
             .frame(height: top > low ? 6 + (height - 6) * (wpms[i] - low) / (top - low) : height)
     }
 }
@@ -551,7 +552,16 @@ struct TyperView: View {
                 .padding(.leading, 36)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if session.recentWPMs.count > 1 { historyChart(session.recentWPMs) }
+            // History and this round's curve share one row; either takes it alone when the other has nothing to show.
+            let history = session.recentWPMs, speeds = session.round.speeds()
+            if history.count > 1 || speeds.count > 1 {
+                HStack(alignment: .top, spacing: 28) {
+                    if history.count > 1 { historyChart(history, beside: speeds.count > 1) }
+                    if speeds.count > 1 { roundCurve(speeds, seconds: r.seconds) }
+                }
+                .padding(.top, 14)
+                .overlay(alignment: .top) { Rectangle().fill(border).frame(height: 1).accessibilityHidden(true) }
+            }
             if let (heading, tip) = session.progress.map({ ("Progreso", $0) }) ?? session.stats.tips.first.map({ ("Consejo", $0) }) {
                 VStack(alignment: .leading, spacing: 6) {
                     G.label(heading)
@@ -614,20 +624,74 @@ struct TyperView: View {
         .accessibilityLabel([streakText, goalText].compactMap { $0 }.joined(separator: ", "))
     }
 
-    /// Bars for recent rounds; the last one (this round) is highlighted.
-    private func historyChart(_ wpms: [Double]) -> some View {
+    /// Bars for recent rounds; the last one (this round) is highlighted. Beside the round's curve the bars narrow to
+    /// 14 pt and the column takes only their width.
+    private func historyChart(_ wpms: [Double], beside: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 G.label("Historial")
                 Spacer()
-                Text("últimas \(wpms.count) rondas").font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
+                Text(beside ? "\(wpms.count) rondas" : "últimas \(wpms.count) rondas").font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
             }
-            WPMBars(wpms: wpms)
+            WPMBars(wpms: wpms, barWidth: beside ? 14 : 22)
+                .frame(width: beside ? CGFloat(wpms.count) * 19 - 5 : nil, alignment: .leading)
         }
-        .padding(.top, 14)
-        .overlay(alignment: .top) { Rectangle().fill(border).frame(height: 1).accessibilityHidden(true) }
+        .fixedSize(horizontal: beside, vertical: false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Historial de las últimas \(wpms.count) rondas: " + wpms.map { "\(Int($0.rounded()))" }.joined(separator: ", ") + " palabras por minuto")
+    }
+
+    /// This round's speed per window (`Round.speeds`) with its mean, the slowest window and the consistency.
+    private func roundCurve(_ speeds: [Double], seconds: Double) -> some View {
+        let lo = speeds.min() ?? 0, hi = speeds.max() ?? 0, dip = speeds.firstIndex(of: lo) ?? 0
+        let mean = speeds.reduce(0, +) / Double(speeds.count)
+        // Points span the round, so a point's second is its share of the round's time.
+        let dipSeconds = Int((Double(dip) / Double(speeds.count - 1) * seconds).rounded())
+        let consistency = session.round.consistency.map { Int(($0 * 100).rounded()) }
+        let muted = muted
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                G.label("Esta ronda")
+                Spacer()
+                if let consistency {
+                    (Text("Regularidad: ").foregroundStyle(muted) + Text("\(consistency)%").fontWeight(.semibold).foregroundStyle(G.fg))
+                        .font(.system(size: 12, design: .rounded))
+                }
+            }
+            Canvas { ctx, size in
+                // The bottom 16 pt hold the labels; the plot spans the slowest to the fastest window.
+                let w = size.width, plot = size.height - 16
+                let x = { (i: Int) in CGFloat(i) / CGFloat(speeds.count - 1) * w }
+                let y = { (v: Double) in 2 + (hi > lo ? 1 - (v - lo) / (hi - lo) : 0.5) * (plot - 2) }
+                var line = Path()
+                line.addLines(speeds.indices.map { CGPoint(x: x($0), y: y(speeds[$0])) })
+                var area = line
+                area.addLine(to: CGPoint(x: w, y: plot))
+                area.addLine(to: CGPoint(x: 0, y: plot))
+                area.closeSubpath()
+                ctx.fill(area, with: .linearGradient(Gradient(colors: [G.pink.opacity(0.32), G.pink.opacity(0)]),
+                                                     startPoint: .zero, endPoint: CGPoint(x: 0, y: plot)))
+                ctx.stroke(Path { $0.move(to: CGPoint(x: 0, y: y(mean))); $0.addLine(to: CGPoint(x: w, y: y(mean))) },
+                           with: .color(Color(0x7C5E66)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                ctx.stroke(line, with: .color(G.pink), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                let dot = CGPoint(x: x(dip), y: y(lo))
+                ctx.fill(Path(ellipseIn: CGRect(x: dot.x - 3.5, y: dot.y - 3.5, width: 7, height: 7)), with: .color(G.neon))
+                let font = G.mono(10).weight(.medium)
+                let dipLabel = ctx.resolve(Text("\(dipSeconds) s · \(Int(lo.rounded())) ppm").font(font).foregroundStyle(G.neon))
+                let first = ctx.resolve(Text("0 s").font(font).foregroundStyle(muted))
+                let last = ctx.resolve(Text("\(Int(seconds.rounded())) s").font(font).foregroundStyle(muted))
+                // The dip label stays inside the chart and hides an end label it would cover.
+                let half = dipLabel.measure(in: size).width / 2, dipX = min(max(dot.x, half), w - half)
+                ctx.draw(dipLabel, at: CGPoint(x: dipX, y: size.height), anchor: .bottom)
+                if dipX - half > first.measure(in: size).width + 6 { ctx.draw(first, at: CGPoint(x: 0, y: size.height), anchor: .bottomLeading) }
+                if dipX + half < w - last.measure(in: size).width - 6 { ctx.draw(last, at: CGPoint(x: w, y: size.height), anchor: .bottomTrailing) }
+            }
+            .frame(height: 62)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Velocidad de la ronda")
+        .accessibilityValue("entre \(Int(lo.rounded())) y \(Int(hi.rounded())) palabras por minuto, con un bajón a los \(dipSeconds) segundos"
+                            + (consistency.map { ". Regularidad: \($0) por ciento" } ?? ""))
     }
 
     private func cell(_ value: String, _ caption: String, _ color: Color = G.pink, size: CGFloat = 30, spoken: String) -> some View {
