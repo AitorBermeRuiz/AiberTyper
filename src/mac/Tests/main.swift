@@ -700,9 +700,17 @@ var watched = Round(quotes: [Quote(text: "hola")])
 for text in ["h", "hx", "hxl", "hx", "h", "ho"] { watched.type(text, now: t0) }
 assert(watched.strokes == [
     Round.Stroke(expected: "h", typed: "h", previous: nil, next: "o"),
-    Round.Stroke(expected: "o", typed: "x", previous: "h", next: "l"), // the "l" typed after this error is not kept
-    Round.Stroke(expected: "o", typed: "o", previous: "h", next: "l"),
+    Round.Stroke(expected: "o", typed: "x", previous: "h", next: "l", time: 0), // the "l" typed after this error is not kept
+    Round.Stroke(expected: "o", typed: "o", previous: "h", next: "l", time: 0),
 ], "strokes \(watched.strokes)")
+// Each stroke keeps the seconds since the previous keystroke; a gap over `Round.pause` is a pause and gets none.
+var timed = Round(quotes: [Quote(text: "hola mundo")])
+for (text, at) in [("h", 0.0), ("ho", 0.15), ("hol", 0.31), ("hola", 2.9), ("hola ", 3.05)] { timed.type(text, now: t0.addingTimeInterval(at)) }
+assert(timed.strokes.map { $0.time.map { ($0 * 100).rounded() } } == [nil, 15, 16, nil, 15], "times \(timed.strokes.map(\.time))")
+// A deletion is a keystroke too; characters that arrive together share one keystroke, so only the first is timed.
+var fixed = Round(quotes: [Quote(text: "abcd")])
+for (text, at) in [("a", 0.0), ("ax", 0.2), ("a", 0.5), ("abc", 0.6)] { fixed.type(text, now: t0.addingTimeInterval(at)) }
+assert(fixed.strokes.map { $0.time.map { ($0 * 10).rounded() } } == [nil, 2, 1, nil], "times after a fix \(fixed.strokes.map(\.time))")
 assert(accent.strokes == [Round.Stroke(expected: "á", typed: "á", previous: nil, next: nil)], "a composed dead key is one right keystroke")
 // An accent composed after a wrong letter changes no stroke: its position recorded none.
 var lateAccent = Round(quotes: [Quote(text: "aá")])
