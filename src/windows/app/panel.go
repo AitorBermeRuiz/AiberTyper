@@ -170,7 +170,7 @@ func (p *panel) center() {
 
 // Durations of the animations, as in TyperView: the progress bar's move and the results (count, tag, burst).
 const (
-	barMove      = 150 * time.Millisecond
+	barMove      = 80 * time.Millisecond
 	caretMove    = 80 * time.Millisecond
 	resultMotion = 1200 * time.Millisecond
 )

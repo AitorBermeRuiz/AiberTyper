@@ -24,6 +24,7 @@ struct Desk<Content: View>: View {
                 }
             }
             .environment(\.colorScheme, .dark)
+            .environment(\.settled, true) // each frame is a fresh render: show the results' count and record tag at their end
     }
 }
 
