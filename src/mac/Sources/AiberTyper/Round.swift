@@ -10,17 +10,23 @@ struct Round {
     private(set) var errors = 0
     private var keystrokes = 0
     /// A keystroke typed while everything before it was right: what the target expected, what came,
-    /// and the target characters around it.
+    /// the target characters around it, and the seconds since the keystroke before it.
     struct Stroke: Equatable {
         var expected: Character, typed: Character
         var previous: Character?, next: Character?
+        /// Nil for the first keystroke, after a pause, and for characters that arrived with the one before them.
+        var time: Double? = nil
     }
+    /// A gap between keystrokes longer than this many seconds is a pause, not a slow key.
+    static let pause = 2.0
     /// What `KeyStats` learns from. Keystrokes after an uncorrected error are left out: once the text is
     /// shifted, they say nothing about the keys.
     private(set) var strokes: [Stroke] = []
     /// Target index of the last stroke, so a dead key composing there can update it.
     private var strokeAt = -1
     private var start: Date?
+    /// When the field's text last changed: a deletion is a keystroke too.
+    private var lastKey: Date?
     private var finished = false
 
     init(quotes: [Quote] = []) {
@@ -37,6 +43,8 @@ struct Round {
         let new = Array(text.prefix(goal.count))
         let old = Array(typed)
         if start == nil, !new.isEmpty { start = now }
+        let gap = lastKey.map { now.timeIntervalSince($0) }.flatMap { $0 <= Self.pause ? $0 : nil }
+        if new != old { lastKey = now }
         if new.count > old.count {
             let clean = zip(new, goal).prefix { $0 == $1 }.count
             for i in old.count..<new.count {
@@ -44,7 +52,7 @@ struct Round {
                 if new[i] != goal[i] { errors += 1 }
                 guard i <= clean else { continue }
                 strokes.append(Stroke(expected: goal[i], typed: new[i], previous: i > 0 ? goal[i - 1] : nil,
-                                      next: i + 1 < goal.count ? goal[i + 1] : nil))
+                                      next: i + 1 < goal.count ? goal[i + 1] : nil, time: i == old.count ? gap : nil))
                 strokeAt = i
             }
         } else if new.count == old.count, let i = new.indices.last, new[i] != old[i] {
