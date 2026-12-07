@@ -818,23 +818,23 @@ assert(hands.missRate(left: true) == 0.5 && hands.missRate(left: false) == 0, "h
 assert(KeyStats().missRate(left: true) == nil, "no data")
 
 /// Hits on `key`, one per time in `times` (seconds since the keystroke before).
-func timed(_ key: Character, after previous: Character? = nil, _ times: [Double]) -> [Round.Stroke] {
+func timedHits(_ key: Character, after previous: Character? = nil, _ times: [Double]) -> [Round.Stroke] {
     times.map { Round.Stroke(expected: key, typed: key, previous: previous, next: nil, time: $0) }
 }
 func times(_ time: Double, _ count: Int) -> [Double] { Array(repeating: time, count: count) }
 
-// A key is slowB once enough timed keystrokes show it takes longer than the user's keys do overall.
+// A key is slow once enough timed keystrokes show it takes longer than the user's keys do overall.
 var slowB = KeyStats()
-slowB.learn(timed("a", times(0.1, 180)) + timed("b", times(0.2, 19)) + Array(repeating: Round.Stroke(expected: "b", typed: "b", previous: nil, next: nil), count: 1))
+slowB.learn(timedHits("a", times(0.1, 180)) + timedHits("b", times(0.2, 19)) + Array(repeating: Round.Stroke(expected: "b", typed: "b", previous: nil, next: nil), count: 1))
 assert(slowB.slowKeys.isEmpty && slowB.slowness("b") == nil && slowB.tips.isEmpty, "19 timed keystrokes are not enough \(slowB.slowKeys)")
 slowB = KeyStats()
-slowB.learn(timed("a", times(0.1, 180)) + timed("b", times(0.2, 20)))
+slowB.learn(timedHits("a", times(0.1, 180)) + timedHits("b", times(0.2, 20)))
 assert(slowB.slowKeys == ["b"] && slowB.slowPairs.isEmpty && slowB.weakKeys.isEmpty, "slowB \(slowB.slowKeys)")
 assert(abs(slowB.slowness("b")! - (0.2 / 0.11 - 1)) < 1e-9 && slowB.slowness("a")! < 0, "slowness \(String(describing: slowB.slowness("b")))")
 assert(slowB.tips == ["Dudas en «B»: tardas un 82% más que en el resto. Es un estiramiento del índice izquierdo: alarga el dedo sin mover la mano y vuelve a la F."], "slowB tip \(slowB.tips)")
 // A key above the bar on average but too uneven to be sure is not slow.
 var uneven = KeyStats()
-uneven.learn(timed("a", times(0.25, 200)) + timed("b", (0..<20).map { $0 % 2 == 0 ? 0.05 : 0.55 }))
+uneven.learn(timedHits("a", times(0.25, 200)) + timedHits("b", (0..<20).map { $0 % 2 == 0 ? 0.05 : 0.55 }))
 assert(uneven.slowKeys.isEmpty && uneven.slowness("b")! > 0, "uneven \(uneven.slowKeys)")
 // Slow keys and pairs weigh a quote like weak ones.
 assert(slowB.weight()(Quote(text: "abab")) == 16, "2 of 4 characters are slow")
@@ -842,7 +842,7 @@ assert(slowB.weight()(Quote(text: "abab")) == 16, "2 of 4 characters are slow")
 // The other slow keys and the slow pairs: the cause comes from where the fingers are.
 func slowTip(_ key: Character, after previous: Character? = nil) -> String {
     var s = KeyStats()
-    s.learn(timed(previous == nil ? "a" : key, times(0.1, 100)) + timed(key, after: previous, times(0.2, 20)))
+    s.learn(timedHits(previous == nil ? "a" : key, times(0.1, 100)) + timedHits(key, after: previous, times(0.2, 20)))
     return s.tips.last ?? ""
 }
 assert(slowTip("p") == "Dudas en «P»: tardas un 71% más que en el resto. Está en la fila superior: mueve solo el meñique derecho y vuelve a la fila central.", slowTip("p"))
@@ -855,21 +855,23 @@ assert(slowTip("e", after: "s").hasSuffix("otras «E». Cambias de fila con la m
 assert(slowTip("e", after: "w").hasSuffix("otras «E». Las dos van con la mano izquierda: encadénalas como un solo gesto."), slowTip("e", after: "w"))
 assert(slowTip("e", after: "j").hasSuffix("otras «E». Van con manos distintas: prepara la segunda mano mientras pulsas la primera."), slowTip("e", after: "j"))
 var slowPair = KeyStats()
-slowPair.learn(timed("e", times(0.1, 100)) + timed("e", after: "d", times(0.2, 20)))
+slowPair.learn(timedHits("e", times(0.1, 100)) + timedHits("e", after: "d", times(0.2, 20)))
 assert(slowPair.slowKeys.isEmpty && slowPair.slowPairs == ["de"] && slowPair.weight()(Quote(text: "de e")) == 8.5, "slow pair \(slowPair.slowKeys) \(slowPair.slowPairs)")
 
 // Weak keys come first, then slow ones.
 var weakAndSlow = KeyStats()
-weakAndSlow.learn(timed("a", times(0.1, 180)) + strokes("p", typed: "o", count: 10) + timed("p", times(0.1, 10)) + timed("b", times(0.2, 20)))
+weakAndSlow.learn(timedHits("a", times(0.1, 180)) + strokes("p", typed: "o", count: 10) + timedHits("p", times(0.1, 10)) + timedHits("b", times(0.2, 20)))
 assert(weakAndSlow.tips.count == 2 && weakAndSlow.tips[0].hasPrefix("Fallas «P»") && weakAndSlow.tips[1].hasPrefix("Dudas en «B»"), "order \(weakAndSlow.tips)")
 
 // stats.json holds totals only: the counts and the timings, faded like the counts, never a keystroke or a time.
 var twice = KeyStats()
-for _ in 0..<2 { twice.learn(timed("x", [0.3])) }
+for _ in 0..<2 { twice.learn(timedHits("x", after: "w", [0.3])) }
 let saved = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(twice)) as! [String: Any]
 assert(Set(saved.keys) == ["keys", "pairs", "slips", "keyTimes", "pairTimes"], "top level \(saved.keys)")
 let xTime = (saved["keyTimes"] as! [String: [String: Double]])["x"]!
-assert(Set(xTime.keys) == ["count", "sum", "squares"] && abs(xTime["count"]! - 1.98) < 1e-9, "timing \(xTime)")
+assert(Set(xTime.keys) == ["count", "sum", "squares"] && abs(xTime["count"]! - 1.98) < 1e-9
+    && abs(xTime["sum"]! - 0.594) < 1e-9 && abs(xTime["squares"]! - 0.1782) < 1e-9, "timing \(xTime)")
+assert((saved["pairTimes"] as! [String: [String: Double]])["wx"] == xTime, "pair timing faded like the key")
 
 // Session learns from each finished round and keeps the key stats next to the history.
 let coachURL = tempDir().appendingPathComponent("history.json")

@@ -43,7 +43,7 @@ struct Round {
         let new = Array(text.prefix(goal.count))
         let old = Array(typed)
         if start == nil, !new.isEmpty { start = now }
-        // A clock set back gives no time: a negative one would make stats.json unreadable.
+        // A zero gap is not a keystroke time, and a clock set back gives a negative one that would make stats.json unreadable.
         let gap = lastKey.map { now.timeIntervalSince($0) }.flatMap { $0 > 0 && $0 <= Self.pause ? $0 : nil }
         if new != old { lastKey = now }
         if new.count > old.count {
