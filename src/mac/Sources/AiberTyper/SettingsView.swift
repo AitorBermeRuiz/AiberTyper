@@ -442,6 +442,14 @@ struct SettingsView: View {
                     .padding(.leading, [0, 13, 39][row]) // a quarter and three quarters of a key, like a keyboard
                 }
             }
+            section("Dedos")
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .bottom, spacing: 6) {
+                    ForEach(KeyStats.fingerNames.indices, id: \.self) { fingerBar($0).padding(.leading, $0 == 4 ? 46 : 0) }
+                }
+                Text("Mano izquierda \(handPercent(left: true)) · Mano derecha \(handPercent(left: false))")
+                    .font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
+            }
             section("Consejos")
             if tips.isEmpty {
                 Text("Todavía no hay suficientes datos. Los consejos aparecen cuando una tecla falla más que el resto.")
@@ -469,11 +477,34 @@ struct SettingsView: View {
         }
         .frame(width: 46, height: 42)
         // 0.8 at most: the text on solid neon falls under 4.5:1 contrast.
-        .background(RoundedRectangle(cornerRadius: 6).fill(G.neon.opacity(0.8 * min(Double(percent ?? 0) / 20, 1))))
+        .background(RoundedRectangle(cornerRadius: 6).fill(G.neon.opacity(0.8 * Self.heat(percent))))
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(border, lineWidth: 1))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(percent.map { "\(key.uppercased()): falla el \($0)%" } ?? "\(key.uppercased()): sin datos suficientes")
     }
+
+    /// One finger's bar: as tall and as red as a keycap with the same miss rate would be.
+    private func fingerBar(_ finger: Int) -> some View {
+        let percent = session.stats.missRate(finger: finger).map { Int(($0 * 100).rounded()) }
+        let name = KeyStats.fingerNames[finger]
+        return VStack(spacing: 4) {
+            Text(percent.map { "\($0)%" } ?? " ").font(G.mono(10))
+            RoundedRectangle(cornerRadius: 4).fill(G.neon.opacity(0.8 * Self.heat(percent)))
+                .frame(height: 24 * Self.heat(percent))
+                .frame(width: 46, height: 24, alignment: .bottom)
+                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(border, lineWidth: 1))
+            Text(name.prefix { $0 != " " }.capitalized).font(.system(size: 11, design: .rounded)).foregroundStyle(muted)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name.prefix(1).uppercased() + name.dropFirst() + (percent.map { ": \($0)% de fallos" } ?? ": sin datos suficientes"))
+    }
+
+    private func handPercent(left: Bool) -> String {
+        session.stats.missRate(left: left).map { "\(Int(($0 * 100).rounded()))%" } ?? "sin datos"
+    }
+
+    /// How strong a miss rate looks, from 0 to 1: full at 20 %.
+    private static func heat(_ percent: Int?) -> Double { min(Double(percent ?? 0) / 20, 1) }
 
     /// "Hoy, 22:41", "Ayer, 19:05" or "3 oct, 18:20".
     private static func when(_ date: Date) -> String {

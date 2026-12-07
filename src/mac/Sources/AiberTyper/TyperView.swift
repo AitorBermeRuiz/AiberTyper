@@ -552,9 +552,9 @@ struct TyperView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             if session.recentWPMs.count > 1 { historyChart(session.recentWPMs) }
-            if let tip = session.stats.tips.first {
+            if let (heading, tip) = session.progress.map({ ("Progreso", $0) }) ?? session.stats.tips.first.map({ ("Consejo", $0) }) {
                 VStack(alignment: .leading, spacing: 6) {
-                    G.label("Consejo")
+                    G.label(heading)
                     Text(tip).font(.system(size: 13, design: .rounded)).fixedSize(horizontal: false, vertical: true)
                 }
             }

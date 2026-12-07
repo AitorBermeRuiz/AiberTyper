@@ -24,6 +24,8 @@ import Observation
     /// The achievements the finished round earned, in the order of `History.achievements`; empty while it earned none.
     private(set) var newAchievements: [Achievement] = []
     private(set) var note = ""
+    /// The finished round took a weak key or pair off the list (`KeyStats.progress`); nil when it did not.
+    private(set) var progress: String?
     /// Counts rounds started, so the view can refocus the field on each one.
     private(set) var roundNumber = 0
     /// The panel is on screen; the live stats only tick while it is.
@@ -211,7 +213,9 @@ import Observation
         } else {
             newAchievements = []
         }
+        let statsBefore = stats
         stats.learn(round.strokes)
+        progress = stats.progress(since: statsBefore)
         // shortcut: the last instance to finish a round wins, re-read and merge like History.add if two instances ever matter.
         try? JSONEncoder().encode(stats).write(to: statsURL, options: .atomic)
         self.result = result

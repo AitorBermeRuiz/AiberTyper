@@ -768,6 +768,43 @@ onlyPair.learn(strokes("q", typed: "q", after: "u", count: 100) + strokes("q", t
 assert(onlyPair.weakKeys.isEmpty && onlyPair.weight()(Quote(text: "que eq")) == 6, "1 of 6 characters closes a weak pair")
 assert(pickQuotes(from: four, chars: 3, maxChars: .max, weight: { $0.text == "bbbb" ? 1e12 : 1 }).map(\.text) == ["bbbb"], "weighted pick")
 
+// A weak key graduates when a round takes it off the list by lowering its own miss rate.
+var weakP = KeyStats()
+weakP.learn(strokes("a", typed: "a", count: 180) + strokes("a", typed: "s", count: 20) + strokes("p", typed: "o", count: 10) + strokes("p", typed: "p", count: 10))
+assert(weakP.weakKeys == ["p"] && weakP.progress(since: weakP) == nil, "weak before \(weakP.weakKeys)")
+var improved = weakP
+improved.learn(strokes("p", typed: "p", count: 60))
+assert(improved.weakKeys.isEmpty && improved.progress(since: weakP) == "«P» ya no es una tecla débil.", "graduated \(improved.weakKeys)")
+// Still weak although it went down: no message.
+var notYet = weakP
+notYet.learn(strokes("p", typed: "p", count: 5))
+assert(notYet.weakKeys == ["p"] && notYet.progress(since: weakP) == nil, "not yet \(notYet.weakKeys)")
+// Off the list only because the overall miss rate went up: no message.
+var worse = weakP
+worse.learn(strokes("a", typed: "s", count: 200))
+assert(!worse.weakKeys.contains("p") && worse.progress(since: weakP) == nil, "worse \(worse.weakKeys)")
+// A pair graduates the same way, and a key comes first when both do.
+var pairDone = paired
+pairDone.learn(strokes("q", typed: "q", after: "e", count: 200))
+assert(!pairDone.weakPairs.contains("eq") && pairDone.progress(since: paired) == "«Q» después de «E» ya no es un par débil.", "pair \(pairDone.weakPairs)")
+var both = weakP
+both.learn(strokes("q", typed: "q", after: "u", count: 100) + strokes("q", typed: "w", after: "e", count: 12) + strokes("q", typed: "q", after: "e", count: 12))
+var bothDone = both
+bothDone.learn(strokes("q", typed: "q", after: "e", count: 200) + strokes("p", typed: "p", count: 200))
+assert(both.weakKeys.contains("p") && both.weakPairs.contains("eq") && !bothDone.weakKeys.contains("p") && !bothDone.weakPairs.contains("eq") && bothDone.progress(since: both) == "«P» ya no es una tecla débil.",
+    "both \(both.weakKeys) \(both.weakPairs) -> \(bothDone.weakKeys) \(bothDone.weakPairs)")
+
+// Fingers and hands sum the keys they type (accents with their letter), with the keycaps' threshold.
+assert(KeyStats.fingerNames == ["meñique izquierdo", "anular izquierdo", "corazón izquierdo", "índice izquierdo",
+    "índice derecho", "corazón derecho", "anular derecho", "meñique derecho"], "\(KeyStats.fingerNames)")
+var hands = KeyStats()
+hands.learn(strokes("f", typed: "f", count: 15) + strokes("g", typed: "h", count: 5) + strokes("á", typed: "a", count: 10)
+    + strokes("j", typed: "j", count: 19) + strokes("p", typed: "p", count: 30) + strokes(" ", typed: "x", count: 30))
+assert(hands.missRate(finger: 3) == 0.25 && hands.missRate(finger: 0) == nil && hands.missRate(finger: 4) == nil
+    && hands.missRate(finger: 7) == 0 && hands.missRate(finger: 1) == nil, "fingers \((0..<8).map { hands.missRate(finger: $0) })")
+assert(hands.missRate(left: true) == 0.5 && hands.missRate(left: false) == 0, "hands")
+assert(KeyStats().missRate(left: true) == nil, "no data")
+
 // Session learns from each finished round and keeps the key stats next to the history.
 let coachURL = tempDir().appendingPathComponent("history.json")
 func coachSession() -> Session { Session(history: History(url: coachURL), folder: tempDir(), defaults: freshDefaults()) }
@@ -795,6 +832,16 @@ for _ in 0..<40 {
     if pinned.round.target.hasPrefix("p") { weakFirst += 1 }
 }
 assert(weakFirst >= 30, "weak quote first in \(weakFirst) of 40 rounds")
+
+// Session shows the graduation on the round that earns it, and nothing on the next one.
+let progressURL = tempDir().appendingPathComponent("history.json")
+try! JSONEncoder().encode(weakP).write(to: progressURL.deletingLastPathComponent().appendingPathComponent("stats.json"))
+let progressing = Session(history: History(url: progressURL), folder: tempDir(), defaults: freshDefaults())
+for round in 0..<2 {
+    progressing.practice(String(repeating: "p", count: 60))
+    for n in 1...60 { progressing.type(String(repeating: "p", count: n), now: t0.addingTimeInterval(Double(n))) }
+    assert(progressing.progress == (round == 0 ? "«P» ya no es una tecla débil." : nil), "round \(round): \(String(describing: progressing.progress))")
+}
 
 // A stats file that cannot be used (unreadable, or counts the app never writes) starts empty.
 let statsURL = coachURL.deletingLastPathComponent().appendingPathComponent("stats.json")
