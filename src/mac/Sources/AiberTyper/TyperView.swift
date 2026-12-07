@@ -253,15 +253,18 @@ struct TyperView: View {
             if let source = session.round.source {
                 Text("— \(source)").font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
             }
-            // Redraw twice a second so WPM keeps moving while you pause; idle when hidden or not started.
+            // Redraw twice a second so WPM and the ghost keep moving while you pause; idle when hidden or not started.
             if session.visible, session.round.live() != nil {
                 TimelineView(.periodic(from: .now, by: 0.5)) { context in
-                    liveStats(session.round.live(now: context.date))
+                    VStack(alignment: .leading, spacing: 20) {
+                        liveStats(session.round.live(now: context.date))
+                        progressBar(now: context.date)
+                    }
                 }
             } else {
                 liveStats(session.round.live())
+                progressBar(now: nil)
             }
-            progressBar
             HStack(spacing: 16) {
                 keyHint("Tab", "idioma")
                 keyHint("Shift+Tab", "colección")
@@ -437,8 +440,13 @@ struct TyperView: View {
         }
     }
 
-    private var progressBar: some View {
+    /// The typed fraction and, from the first keystroke on (`now` is the tick), the ghost at the recent pace.
+    private func progressBar(now: Date?) -> some View {
         let progress = session.round.target.isEmpty ? 0 : Double(session.round.typed.count) / Double(session.round.target.count)
+        let ghost = now.flatMap { session.ghost(now: $0) }
+        // Placed where it will be at the next tick and moved there linearly, so it is exact at every instant.
+        let shown = now.flatMap { session.ghost(now: reduceMotion ? $0 : $0.addingTimeInterval(0.5)) }
+        let side = ghost.map { progress >= $0 ? ", por delante de tu marca" : ", por detrás de tu marca" } ?? ""
         return GeometryReader { g in
             ZStack(alignment: .leading) {
                 Capsule().fill(border)
@@ -447,11 +455,20 @@ struct TyperView: View {
                     .shadow(color: G.neon.opacity(0.8), radius: 6)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: progress)
             }
+            .overlay(alignment: .leading) {
+                if let shown {
+                    RoundedRectangle(cornerRadius: 1).fill(G.fg.opacity(0.5))
+                        .frame(width: 2, height: 12)
+                        .offset(x: (g.size.width - 2) * shown)
+                        .animation(reduceMotion ? nil : .linear(duration: 0.5), value: shown)
+                        .accessibilityHidden(true)
+                }
+            }
         }
         .frame(height: 4)
         .accessibilityElement()
         .accessibilityLabel("Progreso")
-        .accessibilityValue("\(Int((progress * 100).rounded())) por ciento")
+        .accessibilityValue("\(Int((progress * 100).rounded())) por ciento" + side)
     }
 
     private func results(_ r: RoundResult) -> some View {

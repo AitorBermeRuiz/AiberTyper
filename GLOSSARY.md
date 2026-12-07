@@ -61,6 +61,10 @@ The share of keystrokes that were right, counting mistakes the user later correc
 The average WPM of the last 10 round results in the history, in any language. It sets how long the next round is.
 _Avoid_: average, mean
 
+**Ghost**:
+A faint mark on the progress bar during a round: where the user would be, from their first keystroke, typing at the recent WPM they had when the round started. It stops at the end of the bar, and there is none while the history is empty. The UI calls it "tu marca" and a switch turns it off.
+_Avoid_: pacer, rival
+
 **Record**:
 A round result whose WPM beats every earlier round result in the same language. The first round result in a language is never a record.
 _Avoid_: best, personal best

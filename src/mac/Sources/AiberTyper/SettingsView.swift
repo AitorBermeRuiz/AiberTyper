@@ -169,6 +169,9 @@ struct SettingsView: View {
             line("Colección activa", "Se elige en Colecciones o con Shift+Tab en el panel.") {
                 link(session.collection.name + " ›") { current.tab = .colecciones }
             }
+            section("Panel")
+            checkbox("Mostrar tu marca en la barra de progreso", detail: "Una marca avanza al ritmo de tu media reciente.",
+                     on: session.showsGhost) { session.showsGhost.toggle() }
             section("Importar")
             checkbox("Mostrar el formato al importar", on: !hideImportHelp) { hideImportHelp.toggle() }
             section("Inicio")
@@ -197,16 +200,19 @@ struct SettingsView: View {
         }
     }
 
-    private func checkbox(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+    private func checkbox(_ title: String, detail: String? = nil, on: Bool, action: @escaping () -> Void) -> some View {
         HoverButton(action: action) { _ in
-            HStack(spacing: 10) {
+            HStack(alignment: detail == nil ? .center : .top, spacing: 10) {
                 Image(systemName: "checkmark")
                     .font(.system(size: 10, weight: .black))
                     .foregroundStyle(on ? G.bg : .clear)
                     .frame(width: 16, height: 16)
                     .background(RoundedRectangle(cornerRadius: 4).fill(on ? G.pink : .clear))
                     .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(on ? .clear : muted, lineWidth: 1))
-                Text(title).font(.system(size: 13, design: .rounded))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.system(size: 13, design: .rounded))
+                    if let detail { Text(detail).font(.system(size: 12, design: .rounded)).foregroundStyle(muted) }
+                }
             }
             .padding(.vertical, 10)
             .contentShape(Rectangle())

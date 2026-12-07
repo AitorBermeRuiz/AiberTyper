@@ -135,6 +135,13 @@ struct RoundResult: Codable, Equatable {
 /// Characters a typist at `wpm` covers in `seconds` (a "word" is 5 characters).
 func charsFor(wpm: Double, seconds: Double) -> Int { Int(wpm * 5 * seconds / 60) }
 
+/// The ghost's place on the progress bar: how much of a `length`-character text a typist at `pace` covers in `seconds`,
+/// stopping at the end. Nil without a pace (an empty history) or a text.
+func ghostFraction(pace: Double?, seconds: Double, length: Int) -> Double? {
+    guard let pace, length > 0 else { return nil }
+    return min(1, Double(charsFor(wpm: pace, seconds: seconds)) / Double(length))
+}
+
 /// Whole shuffled quotes whose space-joined text reaches `chars` characters without passing
 /// `maxChars`. Quotes that fit come first; an oversize one is taken only when none fits,
 /// so the round is never empty. With a `weight`, a quote twice as heavy is twice as likely to come first.

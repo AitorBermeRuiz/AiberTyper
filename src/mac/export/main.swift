@@ -30,6 +30,8 @@ write(UnicodeTables(wide: ranges(Collection.isWide), whitespace: ranges { Charac
 // Test vectors: inputs and what the Swift code returns for them.
 struct Pair: Encodable { var lower: Int; var upper: Int; init(_ r: Range<Int>) { lower = r.lowerBound; upper = r.upperBound } }
 struct CharsCase: Encodable { var wpm: Double; var seconds: Double; var out: Int }
+/// `out` is ghostFraction; a nil pace is an empty history.
+struct GhostCase: Encodable { var pace: Double?; var seconds: Double; var length: Int; var out: Double? }
 struct WrapCase: Encodable { var text: String; var width: Int; var out: [Pair] }
 struct WindowCase: Encodable { var lines: [Pair]; var cursor: Int; var before: Int?; var focus: Pair; var after: Int? }
 struct Run: Encodable { var range: Pair; var mark: String }
@@ -56,13 +58,15 @@ struct EarnedCase: Encodable { var name: String; var date: Int }
 struct AchievementCase: Encodable { var timeZone: String; var days: [AchievementDay]; var out: [EarnedCase] }
 struct Vectors: Encodable {
     var maxChars: Int; var dailyGoal: Int
-    var charsFor: [CharsCase]; var wrapLines: [WrapCase]; var lineWindow: [WindowCase]; var markRuns: [RunsCase]
+    var charsFor: [CharsCase]; var ghost: [GhostCase]; var wrapLines: [WrapCase]; var lineWindow: [WindowCase]; var markRuns: [RunsCase]
     var rounds: [RoundCase]; var parse: [ParseCase]; var contains: [ContainsCase]; var streaks: [StreakCase]; var records: [RecordCase]
     var achievements: [AchievementCase]
 }
 
 let stoic = Collection.stoic.es, general = Collection.general.en
 let charsCases = [(40.0, 90.0), (40, 30), (20, 90), (73.5, 47.2), (120, 60)].map { CharsCase(wpm: $0, seconds: $1, out: charsFor(wpm: $0, seconds: $1)) }
+let ghostInputs: [(Double?, Double, Int)] = [(60, 10, 300), (60, 100, 300), (nil, 10, 300), (40, 0, 100), (73.5, 12.3, 250), (60, 10, 0)]
+let ghostCases = ghostInputs.map { GhostCase(pace: $0, seconds: $1, length: $2, out: ghostFraction(pace: $0, seconds: $1, length: $2)) }
 
 var wrapInputs: [(String, Int)] = [("aaa bbb ccc", 7), ("aaaaaaaaaa", 4), ("ab", 7), ("", 5), ("a  b   c", 2), ("uno dos", 3)]
 for width in [10, 37, 41, 50] {
@@ -242,7 +246,7 @@ let achievementCases = achievementInputs.map { days in
     return AchievementCase(timeZone: madrid.timeZone.identifier, days: days, out: earned)
 }
 
-write(Vectors(maxChars: Collection.maxChars, dailyGoal: dailyGoal, charsFor: charsCases, wrapLines: wrapCases, lineWindow: windowCases,
+write(Vectors(maxChars: Collection.maxChars, dailyGoal: dailyGoal, charsFor: charsCases, ghost: ghostCases, wrapLines: wrapCases, lineWindow: windowCases,
               markRuns: runsCases, rounds: rounds, parse: parseCases, contains: containsCases, streaks: streakCases, records: recordCases,
               achievements: achievementCases), "vectors.json")
 print("wrote \(out.path)")

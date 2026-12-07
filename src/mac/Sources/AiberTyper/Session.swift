@@ -11,6 +11,10 @@ import Observation
     private(set) var favorites: Set<String>
     let folder: URL
     private(set) var round = Round()
+    /// The ghost's reference pace: the recent WPM before the round started, fixed for the round; nil with an empty history.
+    private(set) var pace: Double?
+    /// The ghost switch in Ajustes, saved as `ghost`; on unless turned off.
+    var showsGhost: Bool { didSet { defaults.set(showsGhost, forKey: "ghost") } }
     private(set) var result: RoundResult?
     private(set) var averageBefore: Double?
     /// The finished round beats every saved round of its language (never true on the first one of a language).
@@ -44,6 +48,7 @@ import Observation
         self.defaults = defaults
         favorites = Set(defaults.stringArray(forKey: "favorites") ?? [])
         lang = Lang(rawValue: defaults.string(forKey: "lang") ?? "") ?? .es
+        showsGhost = defaults.object(forKey: "ghost") as? Bool ?? true
         collection = .general
         reloadCollections() // switches to the saved collection when it loads
         if roundNumber == 0 { newRound() }
@@ -74,8 +79,9 @@ import Observation
     }
 
     func newRound() {
+        pace = history.recentWPM
         // First run has no history: assume an average typist (40 wpm).
-        let wpm = history.recentWPM ?? 40
+        let wpm = pace ?? 40
         round = Round(quotes: pickQuotes(from: collection.quotes(lang), chars: charsFor(wpm: wpm, seconds: .random(in: 30...60)),
                                             maxChars: charsFor(wpm: wpm, seconds: 90), weight: stats.weight()))
         result = nil
@@ -206,6 +212,12 @@ import Observation
         // shortcut: the last instance to finish a round wins, re-read and merge like History.add if two instances ever matter.
         try? JSONEncoder().encode(stats).write(to: statsURL, options: .atomic)
         self.result = result
+    }
+
+    /// The ghost's fraction of the progress bar at `now`; nil with the switch off, no pace or before the first keystroke.
+    func ghost(now: Date = Date()) -> Double? {
+        guard showsGhost, let seconds = round.elapsed(now: now) else { return nil }
+        return ghostFraction(pace: pace, seconds: seconds, length: round.target.count)
     }
 
     /// WPM of the last 20 saved rounds, oldest first; after a round it ends with that round.

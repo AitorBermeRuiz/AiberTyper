@@ -19,10 +19,12 @@ type Settings struct {
 	Favorites      []string `json:"favorites,omitempty"`
 	HotKey         *HotKey  `json:"hotKey,omitempty"`
 	HideImportHelp bool     `json:"hideImportHelp,omitempty"`
+	// Ghost is the ghost switch; on unless turned off.
+	Ghost bool `json:"ghost"`
 }
 
 func LoadSettings(path string) *Settings {
-	s := &Settings{path: path}
+	s := &Settings{path: path, Ghost: true}
 	var keys map[string]json.RawMessage
 	if data, err := os.ReadFile(path); err == nil && json.Unmarshal(unicodeText(data), &keys) == nil {
 		// Each key on its own, like UserDefaults: a bad value falls back to its default and keeps the others.
@@ -31,6 +33,7 @@ func LoadSettings(path string) *Settings {
 		setting(keys, "favorites", &s.Favorites)
 		setting(keys, "hotKey", &s.HotKey)
 		setting(keys, "hideImportHelp", &s.HideImportHelp)
+		setting(keys, "ghost", &s.Ghost)
 	}
 	return s
 }
@@ -95,6 +98,10 @@ type Session struct {
 
 	history  *History
 	settings *Settings
+	// pace is the ghost's reference pace: the recent WPM before the round started, fixed for the round; hasPace is
+	// false with an empty history.
+	pace    float64
+	hasPace bool
 }
 
 func NewSession(history *History, folder string, settings *Settings) *Session {
@@ -116,9 +123,10 @@ func NewSession(history *History, folder string, settings *Settings) *Session {
 func (s *Session) save() { s.settings.Save() } // like UserDefaults, a failed write is not reported
 
 func (s *Session) NewRound() {
+	s.pace, s.hasPace = s.history.RecentWPM()
 	// First run has no history: assume an average typist (40 wpm).
-	wpm, ok := s.history.RecentWPM()
-	if !ok {
+	wpm := s.pace
+	if !s.hasPace {
 		wpm = 40
 	}
 	s.Round = NewRound(PickQuotes(s.Collection.Quotes(s.Lang), CharsFor(wpm, 30+rand.Float64()*30), CharsFor(wpm, 90)))
@@ -295,6 +303,24 @@ func (s *Session) Type(text string, now time.Time) {
 		}
 	}
 	s.Result = &result
+}
+
+// ShowsGhost is the ghost switch (the tray menu's "Mostrar tu marca").
+func (s *Session) ShowsGhost() bool { return s.settings.Ghost }
+
+func (s *Session) ToggleGhost() {
+	s.settings.Ghost = !s.settings.Ghost
+	s.save()
+}
+
+// Ghost is the ghost's fraction of the progress bar at now; false with the switch off, no pace or before the first
+// keystroke.
+func (s *Session) Ghost(now time.Time) (float64, bool) {
+	seconds, started := s.Round.Elapsed(now)
+	if !s.settings.Ghost || !started {
+		return 0, false
+	}
+	return GhostFraction(s.pace, s.hasPace, seconds, len(s.Round.Target))
 }
 
 // RecentWPMs are the WPM of the last 20 saved rounds, oldest first; after a round it ends with that round.
