@@ -700,8 +700,8 @@ var watched = Round(quotes: [Quote(text: "hola")])
 for text in ["h", "hx", "hxl", "hx", "h", "ho"] { watched.type(text, now: t0) }
 assert(watched.strokes == [
     Round.Stroke(expected: "h", typed: "h", previous: nil, next: "o"),
-    Round.Stroke(expected: "o", typed: "x", previous: "h", next: "l", time: 0), // the "l" typed after this error is not kept
-    Round.Stroke(expected: "o", typed: "o", previous: "h", next: "l", time: 0),
+    Round.Stroke(expected: "o", typed: "x", previous: "h", next: "l"), // the "l" typed after this error is not kept
+    Round.Stroke(expected: "o", typed: "o", previous: "h", next: "l"),
 ], "strokes \(watched.strokes)")
 // Each stroke keeps the seconds since the previous keystroke; a gap over `Round.pause` is a pause and gets none.
 var timed = Round(quotes: [Quote(text: "hola mundo")])
@@ -711,6 +711,10 @@ assert(timed.strokes.map { $0.time.map { ($0 * 100).rounded() } } == [nil, 15, 1
 var fixed = Round(quotes: [Quote(text: "abcd")])
 for (text, at) in [("a", 0.0), ("ax", 0.2), ("a", 0.5), ("abc", 0.6)] { fixed.type(text, now: t0.addingTimeInterval(at)) }
 assert(fixed.strokes.map { $0.time.map { ($0 * 10).rounded() } } == [nil, 2, 1, nil], "times after a fix \(fixed.strokes.map(\.time))")
+// A clock set back between two keystrokes gives no time: a negative one would make stats.json unreadable.
+var setBack = Round(quotes: [Quote(text: "abc")])
+for (text, at) in [("a", 0.0), ("ab", -0.5)] { setBack.type(text, now: t0.addingTimeInterval(at)) }
+assert(setBack.strokes.map(\.time) == [nil, nil], "clock set back \(setBack.strokes.map(\.time))")
 assert(accent.strokes == [Round.Stroke(expected: "á", typed: "á", previous: nil, next: nil)], "a composed dead key is one right keystroke")
 // An accent composed after a wrong letter changes no stroke: its position recorded none.
 var lateAccent = Round(quotes: [Quote(text: "aá")])
@@ -889,6 +893,13 @@ try! Data(#"{"keys":{"p":{"hits":1,"misses":2}},"pairs":{"ap":{"hits":1,"misses"
 var untimed = KeyStats()
 untimed.learn(strokes("p", typed: "o", count: 2) + strokes("p", typed: "p", after: "a", count: 1))
 assert(KeyStats(url: untimedURL) == untimed, "untimed \(KeyStats(url: untimedURL))")
+// A hand-edited file with zero times loads, and neither the tips nor the Velocidad keycaps divide by zero.
+let zeroPairURL = tempDir().appendingPathComponent("stats.json")
+try! Data(#"{"keys":{},"pairs":{},"slips":{},"keyTimes":{"e":{"count":20,"sum":0,"squares":0},"a":{"count":100,"sum":10,"squares":1}},"pairTimes":{"de":{"count":20,"sum":4,"squares":0.8}}}"#.utf8).write(to: zeroPairURL)
+assert(KeyStats(url: zeroPairURL).tips == ["Dudas en «A»: tardas un 20% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola."], "a pair is not slower than a key with no time: \(KeyStats(url: zeroPairURL).tips)")
+let zeroAllURL = tempDir().appendingPathComponent("stats.json")
+try! Data(#"{"keys":{},"pairs":{},"slips":{},"keyTimes":{"a":{"count":20,"sum":0,"squares":0}}}"#.utf8).write(to: zeroAllURL)
+assert(KeyStats(url: zeroAllURL).slowness("a") == nil, "no overall time, no slowness")
 
 // newRound weighs the quotes with the stats: the one full of the weak key comes first in 31 of 32 rounds, not in half.
 // Each round holds exactly one quote: two would pass the 300-character cap.
