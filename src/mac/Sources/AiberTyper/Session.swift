@@ -15,6 +15,8 @@ import Observation
     private(set) var pace: Double?
     /// The ghost switch in Ajustes, saved as `ghost`; on unless turned off.
     var showsGhost: Bool { didSet { defaults.set(showsGhost, forKey: "ghost") } }
+    /// The sliding caret switch in Ajustes, saved as `smoothCaret`; on unless turned off.
+    var smoothCaret: Bool { didSet { defaults.set(smoothCaret, forKey: "smoothCaret") } }
     private(set) var result: RoundResult?
     private(set) var averageBefore: Double?
     /// The finished round beats every saved round of its language (never true on the first one of a language).
@@ -49,6 +51,7 @@ import Observation
         favorites = Set(defaults.stringArray(forKey: "favorites") ?? [])
         lang = Lang(rawValue: defaults.string(forKey: "lang") ?? "") ?? .es
         showsGhost = defaults.object(forKey: "ghost") as? Bool ?? true
+        smoothCaret = defaults.object(forKey: "smoothCaret") as? Bool ?? true
         collection = .general
         reloadCollections() // switches to the saved collection when it loads
         if roundNumber == 0 { newRound() }

@@ -172,6 +172,8 @@ struct SettingsView: View {
             section("Panel")
             checkbox("Mostrar tu marca en la barra de progreso", detail: "Una marca avanza al ritmo de tu media reciente.",
                      on: session.showsGhost) { session.showsGhost.toggle() }
+            checkbox("Cursor que se desliza", detail: "El cursor se desliza de una letra a la siguiente.",
+                     on: session.smoothCaret) { session.smoothCaret.toggle() }
             section("Importar")
             checkbox("Mostrar el formato al importar", on: !hideImportHelp) { hideImportHelp.toggle() }
             section("Inicio")

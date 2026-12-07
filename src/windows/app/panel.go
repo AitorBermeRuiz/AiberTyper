@@ -39,9 +39,13 @@ type panel struct {
 	resultAt       time.Time
 	barFrom, barTo float32
 	barAt          time.Time
-	frames         bool
-	highSurrogate  uint16
-	dirty          bool
+	// The sliding caret: the start of the cursor's line, and its column moving from caretFrom to caretTo since caretAt.
+	caretLine          int
+	caretFrom, caretTo float32
+	caretAt            time.Time
+	frames             bool
+	highSurrogate      uint16
+	dirty              bool
 	// Render timing, reported and reset by the bench's "stats".
 	renderN              int
 	renderSum, renderMax time.Duration
@@ -112,7 +116,7 @@ func (p *panel) render() {
 		copy(unsafe.Slice((*byte)(p.bits), w*h*4), p.background)
 	}
 	v := &view{c: p.frame, app: p.app, s: s, ox: shadowMargin, oy: shadowMargin, hover: p.hover, pressed: p.pressed,
-		age: p.resultAge(start), bar: p.barShown(start)}
+		age: p.resultAge(start), bar: p.barShown(start), caret: p.caretShown(start)}
 	v.draw()
 	p.hits = v.hits
 	gdip("GdipFlush", p.frame.g, 1)
@@ -167,6 +171,7 @@ func (p *panel) center() {
 // Durations of the animations, as in TyperView: the progress bar's move and the results (count, tag, burst).
 const (
 	barMove      = 150 * time.Millisecond
+	caretMove    = 80 * time.Millisecond
 	resultMotion = 1200 * time.Millisecond
 )
 
@@ -191,6 +196,28 @@ func (p *panel) track(t time.Time) {
 			p.barFrom = progress
 		}
 	}
+	// The caret slides along its line and jumps to another line (which is also when the line window scrolls).
+	line, column := -1, float32(0)
+	if s.Result == nil {
+		cursor := len(s.Round.Typed())
+		for _, l := range typer.WrapLines(s.Round.Target, charsPerLine) {
+			if l.Lo <= cursor && cursor < l.Hi {
+				line, column = l.Lo, float32(cursor-l.Lo)
+			}
+		}
+	}
+	if line != p.caretLine || column != p.caretTo {
+		p.caretFrom, p.caretTo, p.caretAt = p.caretShown(t), column, t
+		if !motion || line != p.caretLine {
+			p.caretFrom = column
+		}
+		p.caretLine = line
+	}
+}
+
+// caretShown is the column of the sliding caret at t.
+func (p *panel) caretShown(t time.Time) float32 {
+	return p.caretFrom + (p.caretTo-p.caretFrom)*float32(easeOut(float64(t.Sub(p.caretAt))/float64(caretMove)))
 }
 
 // resultAge is how long the results have been on screen; a still result is past every animation.
@@ -208,7 +235,7 @@ func (p *panel) barShown(t time.Time) float32 {
 
 // settle ends every animation at once (bench screenshots show the final frame).
 func (p *panel) settle() {
-	p.resultAt, p.barFrom = time.Time{}, p.barTo
+	p.resultAt, p.barFrom, p.caretFrom = time.Time{}, p.barTo, p.caretTo
 }
 
 // updateTimer ticks twice a second only while the stats can change on screen: visible, round started, not finished.
@@ -225,7 +252,8 @@ func (p *panel) updateTimer() {
 		pKillTimer.Call(p.hwnd, 1)
 	}
 	p.timer = want
-	frames := s.Visible && (p.resultAge(t) < resultMotion || p.barFrom != p.barTo && t.Sub(p.barAt) < barMove)
+	frames := s.Visible && (p.resultAge(t) < resultMotion || p.barFrom != p.barTo && t.Sub(p.barAt) < barMove ||
+		p.caretFrom != p.caretTo && t.Sub(p.caretAt) < caretMove)
 	switch {
 	case frames && !p.frames:
 		pSetTimer.Call(p.hwnd, 2, 15, 0)

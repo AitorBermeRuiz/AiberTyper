@@ -246,6 +246,7 @@ const (
 	cmdImport
 	cmdFolder
 	cmdGhost
+	cmdCaret
 	cmdQuit
 	cmdCollection = 100
 )
@@ -285,6 +286,11 @@ func (a *app) showMenu() {
 		ghost |= mfChecked
 	}
 	add(menu, ghost, cmdGhost, "Mostrar tu marca")
+	caret := uintptr(mfString)
+	if s.SmoothCaret() {
+		caret |= mfChecked
+	}
+	add(menu, caret, cmdCaret, "Cursor que se desliza")
 	pAppendMenuW.Call(menu, mfSeparator, 0, 0)
 	add(menu, mfString, cmdQuit, "Salir")
 
@@ -311,6 +317,8 @@ func (a *app) showMenu() {
 		pShellExecuteW.Call(0, uintptr(unsafe.Pointer(wstr("open"))), uintptr(unsafe.Pointer(wstr(s.Folder))), 0, 0, swShowNormal)
 	case cmd == cmdGhost:
 		a.do(s.ToggleGhost)
+	case cmd == cmdCaret:
+		a.do(s.ToggleSmoothCaret)
 	case cmd == cmdQuit:
 		pPostQuitMessage.Call(0)
 	case cmd >= cmdCollection && int(cmd-cmdCollection) < len(sorted):

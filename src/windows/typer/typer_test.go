@@ -375,6 +375,20 @@ func TestGhost(t *testing.T) {
 	}
 }
 
+// The sliding caret switch (S11, D2): on by default, saved under "smoothCaret".
+func TestSmoothCaret(t *testing.T) {
+	dir := t.TempDir()
+	settings := filepath.Join(dir, "settings.json")
+	s := NewSession(NewHistory(filepath.Join(dir, "h.json")), dir, LoadSettings(settings))
+	if !s.SmoothCaret() {
+		t.Error("the sliding caret is on by default")
+	}
+	s.ToggleSmoothCaret()
+	if NewSession(NewHistory(filepath.Join(dir, "h.json")), dir, LoadSettings(settings)).SmoothCaret() {
+		t.Error("the caret switch is saved")
+	}
+}
+
 func TestToggleLanguageAndRoundLength(t *testing.T) {
 	s := newSession(t)
 	before, number := s.Lang, s.RoundNumber

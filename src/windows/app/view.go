@@ -151,6 +151,8 @@ type view struct {
 	// progress bar drawn, which moves to the typed fraction.
 	age time.Duration
 	bar float32
+	// caret is the column of the sliding caret on the cursor's line, which moves to the cursor's column.
+	caret float32
 }
 
 // easeOut runs from 0 to 1 as x does, fast first; x is clamped to [0, 1].
@@ -576,6 +578,10 @@ func (v *view) line(target, typed []rune, span typer.Span, x, y float32, dimmed 
 		tmp = newCanvas(newBitmap(pw, ph, pixelFormat32bppPARGB, nil), c.scale)
 		c, ox, oy = tmp, margin, margin
 	}
+	// The sliding caret goes behind every character it passes, like the Mac's background.
+	if cursor := len(typed); v.s.SmoothCaret() && span.Lo <= cursor && cursor < span.Hi {
+		c.fillRound(ox+v.caret*f.advance, oy, f.advance, f.height, 3, gPink.times(opacity))
+	}
 	for _, run := range runs {
 		rx := ox + float32(run.Span.Lo-span.Lo)*f.advance
 		rw := float32(run.Span.Hi-run.Span.Lo) * f.advance
@@ -588,7 +594,9 @@ func (v *view) line(target, typed []rune, span typer.Span, x, y float32, dimmed 
 			c.fillRect(rx, oy, rw, f.height, gNeon.times(0.2*opacity))
 		case typer.Cursor:
 			fg = gBg
-			c.fillRect(rx, oy, rw, f.height, gPink.times(opacity))
+			if !v.s.SmoothCaret() {
+				c.fillRect(rx, oy, rw, f.height, gPink.times(opacity))
+			}
 		case typer.Pending:
 			fg = muted().times(map[bool]float64{false: 0.5, true: 0.8}[highContrast])
 		}
