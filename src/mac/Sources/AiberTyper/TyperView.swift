@@ -131,6 +131,53 @@ final class HoverState: ObservableObject {
     @Published var on = false
 }
 
+/// Content that animates once when it appears: `played` is false on its first frame and true from then on.
+struct PlayOnAppear<Content: View>: View {
+    @ViewBuilder let content: (_ played: Bool) -> Content
+    @StateObject private var played = HoverState()
+
+    var body: some View { content(played.on).onAppear { played.on = true } }
+}
+
+/// A whole number that counts through the values between two states when animated.
+struct CountUp: View, Animatable {
+    var value: Double
+    var animatableData: Double {
+        get { value }
+        set { value = newValue }
+    }
+
+    var body: some View { Text("\(Int(value.rounded()))") }
+}
+
+/// One burst of particles in the brand colors: `t` goes from 0 to 1 once, and nothing is drawn outside that run.
+struct Burst: View, Animatable {
+    var t: Double
+    var animatableData: Double {
+        get { t }
+        set { t = newValue }
+    }
+
+    var body: some View {
+        Canvas { ctx, size in
+            guard t > 0, t < 1 else { return }
+            let colors = [G.pink, G.neon, G.yellow]
+            for i in 0..<36 {
+                // Fixed pseudo-random angle and speed per particle, so every burst looks the same.
+                let angle = Double(i) / 36 * 2 * .pi + sin(Double(i) * 12.9898) * 0.3
+                let distance = (60 + 50 * abs(sin(Double(i) * 78.233))) * t
+                let r = 2 + Double(i % 3)
+                let x = size.width / 2 + cos(angle) * distance, y = size.height / 2 + sin(angle) * distance + 30 * t * t
+                ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)),
+                         with: .color(colors[i % 3].opacity(1 - t)))
+            }
+        }
+        .frame(width: 320, height: 220)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 struct TyperView: View {
     let session: Session
     var onImport: () -> Void
@@ -138,6 +185,7 @@ struct TyperView: View {
     var onSettings: () -> Void
     @FocusState private var focused: Bool
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var muted: Color { G.muted(contrast) }
     private var border: Color { G.border(contrast) }
@@ -397,6 +445,7 @@ struct TyperView: View {
                 Capsule().fill(LinearGradient(colors: [G.pink, G.neon], startPoint: .leading, endPoint: .trailing))
                     .frame(width: g.size.width * progress)
                     .shadow(color: G.neon.opacity(0.8), radius: 6)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: progress)
             }
         }
         .frame(height: 4)
@@ -411,24 +460,38 @@ struct TyperView: View {
         let seconds = Int(r.seconds.rounded())
         return VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 6) {
-                    G.label("Palabras por minuto")
-                    Text("\(wpm)").font(.system(size: 104, weight: .heavy, design: .rounded)).tracking(-3)
-                        .foregroundStyle(LinearGradient(colors: [G.fg, G.pink], startPoint: .top, endPoint: .bottom))
-                        .accessibilityLabel("\(wpm) palabras por minuto")
-                    HStack(spacing: 8) {
-                        if session.isRecord {
-                            Text("NUEVO RÉCORD").font(G.mono(11).bold()).foregroundStyle(G.yellow)
-                                .padding(.horizontal, 6).padding(.vertical, 2)
-                                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(G.yellow.opacity(0.7)))
-                                .accessibilityLabel("Nuevo récord")
+                // The WPM counts up and a record pops in once; with Reduce Motion everything shows at once.
+                PlayOnAppear { played in
+                    VStack(alignment: .leading, spacing: 6) {
+                        G.label("Palabras por minuto")
+                        CountUp(value: played || reduceMotion ? r.wpm : 0)
+                            .font(.system(size: 104, weight: .heavy, design: .rounded)).tracking(-3)
+                            .foregroundStyle(LinearGradient(colors: [G.fg, G.pink], startPoint: .top, endPoint: .bottom))
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: played)
+                            .background {
+                                if session.isRecord && !reduceMotion {
+                                    Burst(t: played ? 1 : 0).animation(.easeOut(duration: 1.2), value: played)
+                                }
+                            }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(wpm) palabras por minuto")
+                        HStack(spacing: 8) {
+                            if session.isRecord {
+                                Text("NUEVO RÉCORD").font(G.mono(11).bold()).foregroundStyle(G.yellow)
+                                    .padding(.horizontal, 6).padding(.vertical, 2)
+                                    .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(G.yellow.opacity(0.7)))
+                                    .scaleEffect(played || reduceMotion ? 1 : 0.3)
+                                    .opacity(played || reduceMotion ? 1 : 0)
+                                    .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.55).delay(0.4), value: played)
+                                    .accessibilityLabel("Nuevo récord")
+                            }
+                            if let avg = session.averageBefore {
+                                let delta = Int((r.wpm - avg).rounded())
+                                Text("\(delta >= 0 ? "+" : "−")\(abs(delta)) sobre tu media").font(.system(size: 13, design: .rounded)).foregroundStyle(muted)
+                            }
                         }
-                        if let avg = session.averageBefore {
-                            let delta = Int((r.wpm - avg).rounded())
-                            Text("\(delta >= 0 ? "+" : "−")\(abs(delta)) sobre tu media").font(.system(size: 13, design: .rounded)).foregroundStyle(muted)
-                        }
+                        if !session.newAchievements.isEmpty { achievementTag }
                     }
-                    if !session.newAchievements.isEmpty { achievementTag }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Rectangle().fill(border).frame(width: 1).padding(.vertical, 6).accessibilityHidden(true)
