@@ -38,14 +38,18 @@ Three round results in one day, fixed. It only measures today: one round is enou
 _Avoid_: target, quota
 
 **Key stats**:
-Hits and misses per key and per pair of keys, and what was typed instead, learned from every finished round. The recent keystrokes of a key weigh more than its old ones. Mac only.
+Hits and misses per key and per pair of keys, what was typed instead, and the time spent on them (totals only), learned from every finished round. The recent keystrokes of a key weigh more than its old ones. Mac only.
 
 **Weak key**, **weak pair**:
 A key the user misses more than their keys overall, or a key missed more right after one particular key. Needs enough keystrokes to count.
 _Avoid_: bad key, problem key
 
+**Slow key**, **slow pair**:
+A key the user takes longer on than on their keys overall, or a key that takes longer right after one particular key than anywhere else. Measured from the time since the keystroke before, leaving out pauses over 2 s. Needs enough timed keystrokes to count.
+_Avoid_: hard key, hesitation key
+
 **Tip**:
-One Spanish sentence for a weak key or pair: the likely cause and what to do. The UI calls it "consejo".
+One Spanish sentence for a weak or slow key or pair: the likely cause and what to do. Weak ones come first. The UI calls it "consejo".
 _Avoid_: hint (the footer shows key hints), advice
 
 ## Score

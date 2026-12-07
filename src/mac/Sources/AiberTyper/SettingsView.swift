@@ -44,6 +44,8 @@ final class SettingsTab: ObservableObject {
     @Published var tab: Tab
     /// Bar clicked in Historial, as an index into the last 20 rounds; nil means the latest one.
     @Published var bar: Int?
+    /// Análisis tints the keycaps by time instead of misses.
+    @Published var speed = false
     init(_ tab: Tab = .ajustes) { self.tab = tab }
 }
 
@@ -150,21 +152,7 @@ struct SettingsView: View {
             }
             section("Frases")
             line("Idioma", "Tab lo cambia en el panel.") {
-                HStack(spacing: 0) {
-                    ForEach([Lang.es, Lang.en], id: \.self) { lang in
-                        let on = session.lang == lang
-                        HoverButton(action: { if !on { session.toggleLanguage() } }) { hovered in
-                            Text(lang.label)
-                                .font(.system(size: 12, weight: on ? .bold : .regular, design: .rounded))
-                                .foregroundStyle(on ? G.bg : hovered ? G.fg : G.muted(.increased))
-                                .padding(.horizontal, 12).padding(.vertical, 3)
-                                .background(Capsule().fill(on ? G.pink : .clear))
-                        }
-                        .accessibilityAddTraits(on ? .isSelected : [])
-                    }
-                }
-                .padding(2)
-                .overlay(Capsule().strokeBorder(muted.opacity(0.6), lineWidth: 1))
+                choice([Lang.es.label, Lang.en.label], selected: session.lang == .es ? 0 : 1) { _ in session.toggleLanguage() }
             }
             line("Colección activa", "Se elige en Colecciones o con Shift+Tab en el panel.") {
                 link(session.collection.name + " ›") { current.tab = .colecciones }
@@ -200,6 +188,25 @@ struct SettingsView: View {
             }
             .font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
         }
+    }
+
+    /// A capsule of labels with `selected` filled; `select` gets the index of another one when it is clicked.
+    private func choice(_ labels: [String], selected: Int, select: @escaping (Int) -> Void) -> some View {
+        HStack(spacing: 0) {
+            ForEach(labels.indices, id: \.self) { index in
+                let on = index == selected
+                HoverButton(action: { if !on { select(index) } }) { hovered in
+                    Text(labels[index])
+                        .font(.system(size: 12, weight: on ? .bold : .regular, design: .rounded))
+                        .foregroundStyle(on ? G.bg : hovered ? G.fg : G.muted(.increased))
+                        .padding(.horizontal, 12).padding(.vertical, 3)
+                        .background(Capsule().fill(on ? G.pink : .clear))
+                }
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(2)
+        .overlay(Capsule().strokeBorder(muted.opacity(0.6), lineWidth: 1))
     }
 
     private func checkbox(_ title: String, detail: String? = nil, on: Bool, action: @escaping () -> Void) -> some View {
@@ -433,7 +440,11 @@ struct SettingsView: View {
     private var analisis: some View {
         let tips = session.stats.tips.prefix(4)
         return VStack(alignment: .leading, spacing: 0) {
-            section("Teclas")
+            HStack(alignment: .lastTextBaseline) {
+                section("Teclas")
+                Spacer()
+                choice(["Fallos", "Velocidad"], selected: current.speed ? 1 : 0) { current.speed = $0 == 1 }.padding(.bottom, 8)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(KeyStats.rows.enumerated()), id: \.offset) { row, letters in
                     HStack(spacing: 6) {
@@ -452,7 +463,7 @@ struct SettingsView: View {
             }
             section("Consejos")
             if tips.isEmpty {
-                Text("Todavía no hay suficientes datos. Los consejos aparecen cuando una tecla falla más que el resto.")
+                Text("Todavía no hay suficientes datos. Los consejos aparecen cuando una tecla falla o tarda más que el resto.")
                     .font(.system(size: 13, design: .rounded)).foregroundStyle(muted)
             } else {
                 // Four three-line tips are taller than the room left under the keys.
@@ -468,19 +479,23 @@ struct SettingsView: View {
         }
     }
 
-    /// One key of the heat map: the more it fails, the stronger the fill, full at 20 % of misses.
+    /// One key of the heat map: the more it fails, the stronger the fill, full at 20 % of misses. With Velocidad on,
+    /// the slower than the mean, the stronger, full at 50 % slower and empty when faster.
     private func keycap(_ key: String) -> some View {
-        let percent = session.stats.missRate(key).map { Int(($0 * 100).rounded()) }
+        let speed = current.speed
+        let percent = (speed ? session.stats.slowness(key) : session.stats.missRate(key)).map { Int(($0 * 100).rounded()) }
+        let label = percent.map { !speed ? "\($0)%" : $0 > 0 ? "+\($0)%" : $0 < 0 ? "−\(-$0)%" : "0%" }
+        let said = percent.map { !speed ? "falla el \($0)%" : $0 < 0 ? "un \(-$0)% más rápida" : "un \($0)% más lenta" }
         return VStack(spacing: 1) {
             Text(key.uppercased()).font(G.mono(14).weight(.semibold)).foregroundStyle(percent == nil ? muted : G.fg)
-            if let percent { Text("\(percent)%").font(G.mono(10)) }
+            if let label { Text(label).font(G.mono(10)) }
         }
         .frame(width: 46, height: 42)
         // 0.8 at most: the text on solid neon falls under 4.5:1 contrast.
-        .background(RoundedRectangle(cornerRadius: 6).fill(G.neon.opacity(0.8 * Self.heat(percent))))
+        .background(RoundedRectangle(cornerRadius: 6).fill(G.neon.opacity(0.8 * (speed ? min(max(Double(percent ?? 0) / 50, 0), 1) : Self.heat(percent)))))
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(border, lineWidth: 1))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(percent.map { "\(key.uppercased()): falla el \($0)%" } ?? "\(key.uppercased()): sin datos suficientes")
+        .accessibilityLabel("\(key.uppercased()): " + (said ?? "sin datos suficientes"))
     }
 
     /// One finger's bar: as tall and as red as a keycap with the same miss rate would be.

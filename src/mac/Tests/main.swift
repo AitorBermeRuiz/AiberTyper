@@ -813,6 +813,60 @@ assert(hands.missRate(finger: 3) == 0.25 && hands.missRate(finger: 0) == nil && 
 assert(hands.missRate(left: true) == 0.5 && hands.missRate(left: false) == 0, "hands")
 assert(KeyStats().missRate(left: true) == nil, "no data")
 
+/// Hits on `key`, one per time in `times` (seconds since the keystroke before).
+func timed(_ key: Character, after previous: Character? = nil, _ times: [Double]) -> [Round.Stroke] {
+    times.map { Round.Stroke(expected: key, typed: key, previous: previous, next: nil, time: $0) }
+}
+func times(_ time: Double, _ count: Int) -> [Double] { Array(repeating: time, count: count) }
+
+// A key is slowB once enough timed keystrokes show it takes longer than the user's keys do overall.
+var slowB = KeyStats()
+slowB.learn(timed("a", times(0.1, 180)) + timed("b", times(0.2, 19)) + Array(repeating: Round.Stroke(expected: "b", typed: "b", previous: nil, next: nil), count: 1))
+assert(slowB.slowKeys.isEmpty && slowB.slowness("b") == nil && slowB.tips.isEmpty, "19 timed keystrokes are not enough \(slowB.slowKeys)")
+slowB = KeyStats()
+slowB.learn(timed("a", times(0.1, 180)) + timed("b", times(0.2, 20)))
+assert(slowB.slowKeys == ["b"] && slowB.slowPairs.isEmpty && slowB.weakKeys.isEmpty, "slowB \(slowB.slowKeys)")
+assert(abs(slowB.slowness("b")! - (0.2 / 0.11 - 1)) < 1e-9 && slowB.slowness("a")! < 0, "slowness \(String(describing: slowB.slowness("b")))")
+assert(slowB.tips == ["Dudas en «B»: tardas un 82% más que en el resto. Es un estiramiento del índice izquierdo: alarga el dedo sin mover la mano y vuelve a la F."], "slowB tip \(slowB.tips)")
+// A key above the bar on average but too uneven to be sure is not slow.
+var uneven = KeyStats()
+uneven.learn(timed("a", times(0.25, 200)) + timed("b", (0..<20).map { $0 % 2 == 0 ? 0.05 : 0.55 }))
+assert(uneven.slowKeys.isEmpty && uneven.slowness("b")! > 0, "uneven \(uneven.slowKeys)")
+// Slow keys and pairs weigh a quote like weak ones.
+assert(slowB.weight()(Quote(text: "abab")) == 16, "2 of 4 characters are slow")
+
+// The other slow keys and the slow pairs: the cause comes from where the fingers are.
+func slowTip(_ key: Character, after previous: Character? = nil) -> String {
+    var s = KeyStats()
+    s.learn(timed(previous == nil ? "a" : key, times(0.1, 100)) + timed(key, after: previous, times(0.2, 20)))
+    return s.tips.last ?? ""
+}
+assert(slowTip("p") == "Dudas en «P»: tardas un 71% más que en el resto. Está en la fila superior: mueve solo el meñique derecho y vuelve a la fila central.", slowTip("p"))
+assert(slowTip("s").hasSuffix("en el resto. Va con el anular izquierdo; practícala despacio hasta que salga sola."), slowTip("s"))
+assert(slowTip("h").hasSuffix("en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J."), slowTip("h"))
+assert(slowTip(",") == "Dudas en «,»: tardas un 71% más que en el resto.", slowTip(","))
+assert(slowTip("e", after: "d") == "Dudas en «E» después de «D»: tardas un 71% más que en otras «E». Las dos van con el corazón izquierdo: mueve el dedo directo de una a otra, sin volver a la fila central.", slowTip("e", after: "d"))
+assert(slowTip("e", after: "e").hasSuffix("otras «E». Es una letra doble: pulsa dos veces seguidas sin levantar la mano."), slowTip("e", after: "e"))
+assert(slowTip("e", after: "s").hasSuffix("otras «E». Cambias de fila con la mano izquierda: deja la muñeca quieta y mueve solo los dedos."), slowTip("e", after: "s"))
+assert(slowTip("e", after: "w").hasSuffix("otras «E». Las dos van con la mano izquierda: encadénalas como un solo gesto."), slowTip("e", after: "w"))
+assert(slowTip("e", after: "j").hasSuffix("otras «E». Van con manos distintas: prepara la segunda mano mientras pulsas la primera."), slowTip("e", after: "j"))
+var slowPair = KeyStats()
+slowPair.learn(timed("e", times(0.1, 100)) + timed("e", after: "d", times(0.2, 20)))
+assert(slowPair.slowKeys.isEmpty && slowPair.slowPairs == ["de"] && slowPair.weight()(Quote(text: "de e")) == 8.5, "slow pair \(slowPair.slowKeys) \(slowPair.slowPairs)")
+
+// Weak keys come first, then slow ones.
+var weakAndSlow = KeyStats()
+weakAndSlow.learn(timed("a", times(0.1, 180)) + strokes("p", typed: "o", count: 10) + timed("p", times(0.1, 10)) + timed("b", times(0.2, 20)))
+assert(weakAndSlow.tips.count == 2 && weakAndSlow.tips[0].hasPrefix("Fallas «P»") && weakAndSlow.tips[1].hasPrefix("Dudas en «B»"), "order \(weakAndSlow.tips)")
+
+// stats.json holds totals only: the counts and the timings, faded like the counts, never a keystroke or a time.
+var twice = KeyStats()
+for _ in 0..<2 { twice.learn(timed("x", [0.3])) }
+let saved = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(twice)) as! [String: Any]
+assert(Set(saved.keys) == ["keys", "pairs", "slips", "keyTimes", "pairTimes"], "top level \(saved.keys)")
+let xTime = (saved["keyTimes"] as! [String: [String: Double]])["x"]!
+assert(Set(xTime.keys) == ["count", "sum", "squares"] && abs(xTime["count"]! - 1.98) < 1e-9, "timing \(xTime)")
+
 // Session learns from each finished round and keeps the key stats next to the history.
 let coachURL = tempDir().appendingPathComponent("history.json")
 func coachSession() -> Session { Session(history: History(url: coachURL), folder: tempDir(), defaults: freshDefaults()) }
@@ -829,6 +883,12 @@ let pinnedURL = tempDir().appendingPathComponent("history.json")
 try! Data(pinnedJSON.utf8).write(to: pinnedURL.deletingLastPathComponent().appendingPathComponent("stats.json"))
 let pinned = Session(history: History(url: pinnedURL), folder: tempDir(), defaults: freshDefaults())
 assert(pinned.stats.missRate("p") == 0.5 && pinned.stats.weakKeys == ["p"], "pinned \(pinned.stats)")
+// A file from before the timings (keys, pairs and slips only) loads with every count kept.
+let untimedURL = tempDir().appendingPathComponent("stats.json")
+try! Data(#"{"keys":{"p":{"hits":1,"misses":2}},"pairs":{"ap":{"hits":1,"misses":0}},"slips":{"p":{"o":2}}}"#.utf8).write(to: untimedURL)
+var untimed = KeyStats()
+untimed.learn(strokes("p", typed: "o", count: 2) + strokes("p", typed: "p", after: "a", count: 1))
+assert(KeyStats(url: untimedURL) == untimed, "untimed \(KeyStats(url: untimedURL))")
 
 // newRound weighs the quotes with the stats: the one full of the weak key comes first in 31 of 32 rounds, not in half.
 // Each round holds exactly one quote: two would pass the 300-character cap.
@@ -853,7 +913,8 @@ for round in 0..<2 {
 
 // A stats file that cannot be used (unreadable, or counts the app never writes) starts empty.
 let statsURL = coachURL.deletingLastPathComponent().appendingPathComponent("stats.json")
-for broken in ["nope", pinnedJSON.replacingOccurrences(of: #""misses":15"#, with: #""misses":-15"#)] {
+for broken in ["nope", pinnedJSON.replacingOccurrences(of: #""misses":15"#, with: #""misses":-15"#),
+    pinnedJSON.replacingOccurrences(of: #""pairs":{}"#, with: #""pairs":{},"keyTimes":{"p":{"count":2,"sum":-1,"squares":1}}"#)] {
     try! Data(broken.utf8).write(to: statsURL)
     assert(coachSession().stats == KeyStats(), "broken stats: \(broken)")
 }
