@@ -146,6 +146,7 @@ func (b *bench) command(f []string, done chan struct{}) {
 		p.render()
 		reply("key")
 	case "shot":
+		p.settle()
 		p.render()
 		path, _ := filepath.Abs(arg(f, 1, "shot.png"))
 		if err := savePNG(p.frame.bmp, path); err != nil {

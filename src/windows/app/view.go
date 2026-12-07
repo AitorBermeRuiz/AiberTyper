@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"time"
 	"unsafe"
 
 	"aibertyper/typer"
@@ -146,6 +147,22 @@ type view struct {
 	hits    []hit
 	hover   string
 	pressed string
+	// age is how long the results have been on screen (resultMotion or more once still); bar is the fraction of the
+	// progress bar drawn, which moves to the typed fraction.
+	age time.Duration
+	bar float32
+}
+
+// easeOut runs from 0 to 1 as x does, fast first; x is clamped to [0, 1].
+func easeOut(x float64) float64 {
+	x = min(max(x, 0), 1)
+	return 1 - (1-x)*(1-x)*(1-x)
+}
+
+// easeOutBack is easeOut that overshoots a little before settling, like a spring.
+func easeOutBack(x float64) float64 {
+	x = min(max(x, 0), 1) - 1
+	return 1 + 2.70158*x*x*x + 1.70158*x*x
 }
 
 func (v *view) fillRound(x, y, w, h, r float32, col color) {
@@ -466,10 +483,7 @@ func (v *view) typing() float32 {
 	y = v.liveStats(live, started, pad, y) + gap
 
 	// Progress bar with a neon glow on the filled part.
-	progress := float32(0)
-	if len(s.Round.Target) > 0 {
-		progress = float32(len(s.Round.Typed())) / float32(len(s.Round.Target))
-	}
+	progress := v.bar
 	barW := float32(cardWidth - 2*pad)
 	v.fillRound(pad, y, barW, 4, 2, border())
 	if progress > 0 && !v.dry {
@@ -717,7 +731,11 @@ func (v *view) results(r typer.RoundResult) float32 {
 	v.text("PALABRAS POR MINUTO", label(), pad, ly, gPink)
 	ly += label().height + 6
 	if !v.dry {
-		num := fmt.Sprint(wpm)
+		// One burst of particles behind the number on a record, and the number counting up from 0 (0.6 s).
+		if t := float64(v.age) / float64(resultMotion); s.IsRecord && t < 1 {
+			v.burst(pad+v.c.measure(fmt.Sprint(wpm), big)/2, ly+big.height*0.43, easeOut(t))
+		}
+		num := fmt.Sprint(int(math.Round(r.WPM * easeOut(float64(v.age)/float64(600*time.Millisecond)))))
 		// Tracking -3: drawn digit by digit.
 		top := v.oy + ly - big.height*0.07
 		b := linear(pointF{0, top + big.height*0.2}, pointF{0, top + big.height*0.85}, gFg, gPink)
@@ -732,8 +750,15 @@ func (v *view) results(r typer.RoundResult) float32 {
 	x := float32(pad)
 	if s.IsRecord {
 		tw := v.width("NUEVO RÉCORD", tagF) + 12
-		v.strokeRound(x, ly, tw, tagF.height+4, 3, 1, gYellow.times(0.7))
-		v.text("NUEVO RÉCORD", tagF, x+6, ly+2, gYellow)
+		// The tag pops in as the count lands: from 0.4 s, 0.35 s long.
+		pop := float64(v.age-400*time.Millisecond) / float64(350*time.Millisecond)
+		if alpha := min(max(pop, 0), 1); alpha > 0 && !v.dry {
+			tx, ty := x, ly
+			v.c.scaled(v.ox+tx+tw/2, v.oy+ty+(tagF.height+4)/2, float32(0.3+0.7*easeOutBack(pop)), func() {
+				v.strokeRound(tx, ty, tw, tagF.height+4, 3, 1, gYellow.times(0.7*alpha))
+				v.text("NUEVO RÉCORD", tagF, tx+6, ty+2, gYellow.times(alpha))
+			})
+		}
 		x += tw + 8
 	}
 	if s.HasAverage {
@@ -850,4 +875,17 @@ func (v *view) historyChart(wpms []float64, x, y, w float32) float32 {
 		}
 	}
 	return y + 48
+}
+
+// burst draws the record's particles around (cx, cy) at t, from 0 to 1, fading out as they fly: Burst in TyperView.
+func (v *view) burst(cx, cy float32, t float64) {
+	colors := []color{gPink, gNeon, gYellow}
+	for i := range 36 {
+		// Fixed pseudo-random angle and speed per particle, so every burst looks the same.
+		angle := float64(i)/36*2*math.Pi + math.Sin(float64(i)*12.9898)*0.3
+		d := (60 + 50*math.Abs(math.Sin(float64(i)*78.233))) * t
+		r := float32(2 + i%3)
+		x, y := cx+float32(math.Cos(angle)*d), cy+float32(math.Sin(angle)*d+30*t*t)
+		v.fillRound(x-r, y-r, 2*r, 2*r, r, colors[i%3].times(1-t))
+	}
 }

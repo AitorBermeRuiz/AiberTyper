@@ -118,6 +118,13 @@ func isHighContrast() bool {
 	return hc.Flags&1 != 0
 }
 
+// animationsOn is Windows' "Animation effects" (client-area animations), the counterpart of Reduce Motion.
+func animationsOn() bool {
+	var on int32
+	user32.NewProc("SystemParametersInfoW").Call(0x1042, 0, uintptr(unsafe.Pointer(&on)), 0) // SPI_GETCLIENTAREAANIMATION
+	return on != 0
+}
+
 func (a *app) createOwner() {
 	class := wstr("AiberTyperOwner")
 	instance, _, _ := pGetModuleHandleW.Call(0)

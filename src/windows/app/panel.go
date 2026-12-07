@@ -33,6 +33,13 @@ type panel struct {
 	hover, pressed string
 	tracking       bool
 	timer          bool
+	// Motion (TyperView's animations): the result on screen and when it appeared (zero: shown still), the progress
+	// bar moving from barFrom to barTo since barAt, and whether the frame timer runs.
+	result         *typer.RoundResult
+	resultAt       time.Time
+	barFrom, barTo float32
+	barAt          time.Time
+	frames         bool
 	highSurrogate  uint16
 	dirty          bool
 	// Render timing, reported and reset by the bench's "stats".
@@ -86,6 +93,7 @@ func (p *panel) render() {
 	start := now()
 	s := p.app.session
 	p.scale = p.dpiScale()
+	p.track(start)
 	layout := &view{c: measurer, dry: true, app: p.app, s: s}
 	cardH := layout.draw()
 	w := int((cardWidth + 2*shadowMargin) * p.scale)
@@ -103,7 +111,8 @@ func (p *panel) render() {
 	} else {
 		copy(unsafe.Slice((*byte)(p.bits), w*h*4), p.background)
 	}
-	v := &view{c: p.frame, app: p.app, s: s, ox: shadowMargin, oy: shadowMargin, hover: p.hover, pressed: p.pressed}
+	v := &view{c: p.frame, app: p.app, s: s, ox: shadowMargin, oy: shadowMargin, hover: p.hover, pressed: p.pressed,
+		age: p.resultAge(start), bar: p.barShown(start)}
 	v.draw()
 	p.hits = v.hits
 	gdip("GdipFlush", p.frame.g, 1)
@@ -155,10 +164,59 @@ func (p *panel) center() {
 	p.y = work.Top + (work.Bottom-work.Top-int32(p.h))*2/5
 }
 
+// Durations of the animations, as in TyperView: the progress bar's move and the results (count, tag, burst).
+const (
+	barMove      = 150 * time.Millisecond
+	resultMotion = 1200 * time.Millisecond
+)
+
+// track starts the animations a change calls for: the results appearing, the progress bar moving to a new width.
+// With client-area animations off in Windows, everything shows at once.
+func (p *panel) track(t time.Time) {
+	s := p.app.session
+	motion := animationsOn()
+	if s.Result != p.result {
+		p.result, p.resultAt = s.Result, time.Time{}
+		if s.Result != nil && motion {
+			p.resultAt = t
+		}
+	}
+	progress := float32(0)
+	if s.Result == nil && len(s.Round.Target) > 0 {
+		progress = float32(len(s.Round.Typed())) / float32(len(s.Round.Target))
+	}
+	if progress != p.barTo {
+		p.barFrom, p.barTo, p.barAt = p.barShown(t), progress, t
+		if !motion || s.Result != nil {
+			p.barFrom = progress
+		}
+	}
+}
+
+// resultAge is how long the results have been on screen; a still result is past every animation.
+func (p *panel) resultAge(t time.Time) time.Duration {
+	if p.resultAt.IsZero() {
+		return resultMotion
+	}
+	return t.Sub(p.resultAt)
+}
+
+// barShown is the fraction of the progress bar filled at t.
+func (p *panel) barShown(t time.Time) float32 {
+	return p.barFrom + (p.barTo-p.barFrom)*float32(easeOut(float64(t.Sub(p.barAt))/float64(barMove)))
+}
+
+// settle ends every animation at once (bench screenshots show the final frame).
+func (p *panel) settle() {
+	p.resultAt, p.barFrom = time.Time{}, p.barTo
+}
+
 // updateTimer ticks twice a second only while the stats can change on screen: visible, round started, not finished.
+// A second timer draws frames only while an animation runs.
 func (p *panel) updateTimer() {
 	s := p.app.session
-	_, started := s.Round.Live(now())
+	t := now()
+	_, started := s.Round.Live(t)
 	want := s.Visible && started && s.Result == nil && !s.Picking
 	switch {
 	case want && !p.timer:
@@ -167,6 +225,14 @@ func (p *panel) updateTimer() {
 		pKillTimer.Call(p.hwnd, 1)
 	}
 	p.timer = want
+	frames := s.Visible && (p.resultAge(t) < resultMotion || p.barFrom != p.barTo && t.Sub(p.barAt) < barMove)
+	switch {
+	case frames && !p.frames:
+		pSetTimer.Call(p.hwnd, 2, 15, 0)
+	case !frames && p.frames:
+		pKillTimer.Call(p.hwnd, 2)
+	}
+	p.frames = frames
 }
 
 func (p *panel) hitAt(lparam uintptr, screen bool) (hit, bool) {

@@ -180,6 +180,17 @@ func (c *canvas) fillRect(x, y, w, h float32, col color) {
 	deleteBrush(b)
 }
 
+// scaled runs draw with everything scaled by s around (cx, cy), in DIPs of the canvas.
+func (c *canvas) scaled(cx, cy, s float32, draw func()) {
+	var state uint32
+	gdip("GdipSaveGraphics", c.g, uintptr(unsafe.Pointer(&state)))
+	gdip("GdipTranslateWorldTransform", c.g, f32(cx), f32(cy), 0)
+	gdip("GdipScaleWorldTransform", c.g, f32(s), f32(s), 0)
+	gdip("GdipTranslateWorldTransform", c.g, f32(-cx), f32(-cy), 0)
+	draw()
+	gdip("GdipRestoreGraphics", c.g, uintptr(state))
+}
+
 func (c *canvas) clip(p uintptr) { gdip("GdipSetClipPath", c.g, p, 0) }
 func (c *canvas) unclip()        { gdip("GdipResetClip", c.g) }
 
