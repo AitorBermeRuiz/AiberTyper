@@ -111,10 +111,10 @@ struct KeyStats: Codable, Equatable {
     /// Weighs a quote for `pickQuotes`: 1 with nothing weak or slow in it, 31 when every character is a weak or slow
     /// key or closes such a pair. A typical text holds a few percent of them, so they come up about twice as often.
     func weight() -> (Quote) -> Double {
-        let weakKeySet = Set(weakKeys + slowKeys), weakPairSet = Set(weakPairs + slowPairs)
+        let practiceKeys = Set(weakKeys + slowKeys), practicePairs = Set(weakPairs + slowPairs)
         return { quote in
             let chars = Array(quote.text.lowercased()).map { String($0) }
-            let count = chars.indices.filter { weakKeySet.contains(chars[$0]) || $0 > 0 && weakPairSet.contains(chars[$0 - 1] + chars[$0]) }.count
+            let count = chars.indices.filter { practiceKeys.contains(chars[$0]) || $0 > 0 && practicePairs.contains(chars[$0 - 1] + chars[$0]) }.count
             return 1 + 30 * Double(count) / Double(max(chars.count, 1))
         }
     }
