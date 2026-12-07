@@ -636,6 +636,7 @@ func Earned(rounds []RoundResult, loc *time.Location) []EarnedAchievement {
 	days := map[time.Time]bool{}
 	// The length of each run, stored at both of its ends: joining the runs around a new day costs one calendar step
 	// each way, so a long history stays linear instead of walking the whole run once per day.
+	// shortcut: this keeps its own streak count next to Streak/BestStreak because it needs the day a run reached 7 or 30; if the streak rule changes, change both (and the Swift side).
 	runs := map[time.Time]int{}
 	langs := map[Lang]bool{}
 	longest := 0

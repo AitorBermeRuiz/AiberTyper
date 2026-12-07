@@ -297,6 +297,7 @@ struct History {
         var days: Set<Date> = []
         // The length of each run, stored at both of its ends: joining the runs around a new day costs one step each way,
         // so a long history stays linear instead of walking the whole run once per day.
+        // shortcut: this keeps its own streak count next to streak/bestStreak because it needs the day a run reached 7 or 30; if the streak rule changes, change both (and the Go port).
         var runs: [Date: Int] = [:]
         var langs: Set<Lang> = []
         var longest = 0
