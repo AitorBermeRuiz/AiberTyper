@@ -2,6 +2,7 @@
 // so run it with ./test.sh instead of `swift test`.
 import AppKit
 import Carbon
+import SwiftUI
 
 var suites: [String] = []
 /// A settings store of its own, so no Session sees another one's language, collection or favorites.
@@ -988,6 +989,90 @@ assert(caretSession.smoothCaret && caretDefaults.object(forKey: "smoothCaret") =
 caretSession.smoothCaret = false
 assert(!Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: caretDefaults).smoothCaret,
        "the caret switch is saved")
+
+// KeyInput turns the panel's keystrokes into the round's text. It keeps no text of its own: here the text lives in
+// `field`, as it lives in the round in the app. AppKit calls these methods for the keys it gets.
+var field = ""
+let keyInput = KeyInput(text: { field }, onChange: { field = $0 })
+let atCaret = NSRange(location: NSNotFound, length: 0) // AppKit names no range: the text goes where the caret is
+keyInput.insertText("h", replacementRange: atCaret)
+keyInput.insertText("ola", replacementRange: atCaret)
+assert(field == "hola", "typed characters go at the end: \(field)")
+keyInput.doCommand(by: #selector(NSResponder.deleteBackward(_:)))
+assert(field == "hol", "⌫ deletes the last character: \(field)")
+field = "año👍🏽"
+keyInput.doCommand(by: #selector(NSResponder.deleteBackward(_:)))
+assert(field == "año", "⌫ deletes a whole emoji, not a piece of it: \(field)")
+field = "hola mundo cruel"
+keyInput.doCommand(by: #selector(NSResponder.deleteWordBackward(_:)))
+assert(field == "hola mundo ", "⌥⌫ deletes back to the start of the word: \(field)")
+keyInput.doCommand(by: #selector(NSResponder.moveLeft(_:)))
+keyInput.insertText("!", replacementRange: atCaret)
+assert(field == "hola mundo !", "a move changes nothing: the caret stays at the end: \(field)")
+keyInput.doCommand(by: #selector(NSResponder.deleteToBeginningOfLine(_:)))
+assert(field == "", "⌘⌫ deletes the whole text: \(field)")
+
+// A dead key composes like in a text field: the accent waits outside the round, and the accented letter arrives as
+// one keystroke (measured as today's hidden field did it: ´ then á gives [má], never [m´] in between).
+let composing = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: freshDefaults())
+composing.practice("más ola")
+let accents = KeyInput(text: { composing.round.typed }, onChange: { composing.type($0, now: t0) })
+accents.insertText("m", replacementRange: atCaret)
+accents.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: atCaret)
+assert(composing.round.typed == "m" && accents.hasMarkedText(), "a pending accent is not typed yet: \(composing.round.typed)")
+accents.insertText("á", replacementRange: atCaret)
+assert(composing.round.typed == "má" && !accents.hasMarkedText() && composing.round.errors == 0 && composing.round.strokes.count == 2,
+       "the composed letter is one right keystroke: \(composing.round.typed), \(composing.round.strokes.count) strokes")
+// A key the panel handles itself (Tab, Enter, Esc) ends a pending accent, so the next round starts clean.
+accents.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: atCaret)
+composing.practice("ola")
+accents.discardComposition()
+accents.insertText("o", replacementRange: atCaret)
+assert(composing.round.typed == "o" && !accents.hasMarkedText(), "the new round starts clean: \(composing.round.typed)")
+// An accent that composes with nothing arrives with the letter; a cancelled one never arrives; one AppKit ends is typed as it is.
+field = "es"
+keyInput.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: atCaret)
+keyInput.insertText("´t", replacementRange: atCaret)
+assert(field == "es´t", "accent then consonant: \(field)")
+keyInput.setMarkedText("¨", selectedRange: NSRange(location: 1, length: 0), replacementRange: atCaret)
+keyInput.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: atCaret)
+assert(field == "es´t" && !keyInput.hasMarkedText(), "a cancelled accent is gone: \(field)")
+keyInput.setMarkedText("^", selectedRange: NSRange(location: 1, length: 0), replacementRange: atCaret)
+keyInput.unmarkText()
+assert(field == "es´t^" && !keyInput.hasMarkedText(), "an accent AppKit ends is typed as it is: \(field)")
+// The accent menu of a key held down replaces the letter typed before it.
+field = "cafe"
+keyInput.insertText("é", replacementRange: NSRange(location: 3, length: 1))
+assert(field == "café", "the accent menu replaces the letter held down: \(field)")
+// ⌃⌫ takes the accent off the last letter, or deletes it when it has none.
+keyInput.doCommand(by: #selector(NSResponder.deleteBackwardByDecomposingPreviousCharacter(_:)))
+assert(field == "cafe", "⌃⌫ on an accented letter: \(field)")
+keyInput.doCommand(by: #selector(NSResponder.deleteBackwardByDecomposingPreviousCharacter(_:)))
+assert(field == "caf", "⌃⌫ on a plain letter: \(field)")
+
+// What AppKit asks to place the accent menu and an input method: the text with what is composing after it, and the
+// caret at the end.
+field = "hola"
+assert(keyInput.selectedRange() == NSRange(location: 4, length: 0), "the caret is at the end: \(keyInput.selectedRange())")
+assert(keyInput.markedRange().location == NSNotFound, "nothing composing: \(keyInput.markedRange())")
+keyInput.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: atCaret)
+assert(keyInput.markedRange() == NSRange(location: 4, length: 1) && keyInput.selectedRange() == NSRange(location: 5, length: 0),
+       "the composing text comes after the typed text: \(keyInput.markedRange())")
+var cut = NSRange()
+assert(keyInput.attributedSubstring(forProposedRange: NSRange(location: 2, length: 10), actualRange: &cut)?.string == "la´"
+       && cut == NSRange(location: 2, length: 3), "a range past the end is cut to the text: \(cut)")
+keyInput.discardComposition()
+// VoiceOver reads it as the text field it replaces.
+assert(keyInput.isAccessibilityElement() && keyInput.accessibilityRole() == .textField && keyInput.accessibilityValue() as? String == "hola",
+       "accessibility: \(String(describing: keyInput.accessibilityValue()))")
+
+// The progress bar's gradient passes through the color SwiftUI puts halfway between pink and neon (read from the
+// gradient layer SwiftUI itself builds): the middle in Oklab, which is not the middle in sRGB (0.934, 0.456, 0.535).
+let barPink = Color.Resolved(red: 0xF4 / 255, green: 0x97 / 255, blue: 0xA9 / 255), barNeon = Color.Resolved(red: 0xE8 / 255, green: 0x3A / 255, blue: 0x59 / 255)
+let halfway = barPink.perceptualMix(barNeon, 0.5)
+assert(abs(halfway.red - 0.9399) < 0.0005 && abs(halfway.green - 0.4305) < 0.0005 && abs(halfway.blue - 0.5052) < 0.0005, "Oklab middle: \(halfway)")
+let ends = (barPink.perceptualMix(barNeon, 0), barPink.perceptualMix(barNeon, 1))
+assert(abs(ends.0.green - barPink.green) < 0.0005 && abs(ends.1.green - barNeon.green) < 0.0005, "the mix starts and ends on its two colors")
 
 for suite in suites { UserDefaults.standard.removePersistentDomain(forName: suite) }
 print("self-check OK")
