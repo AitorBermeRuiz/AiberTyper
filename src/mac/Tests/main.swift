@@ -1029,6 +1029,12 @@ composing.practice("ola")
 accents.discardComposition()
 accents.insertText("o", replacementRange: atCaret)
 assert(composing.round.typed == "o" && !accents.hasMarkedText(), "the new round starts clean: \(composing.round.typed)")
+// So does a round started any other way: a click on Otra ronda, the language or a collection, or the shortcut.
+let restarted = KeyInput(text: { composing.round.typed }, round: { composing.roundNumber }, onChange: { composing.type($0, now: t0) })
+restarted.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: atCaret)
+composing.newRound()
+RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+assert(!restarted.hasMarkedText(), "a new round ends a pending accent, however it starts")
 // An accent that composes with nothing arrives with the letter; a cancelled one never arrives; one AppKit ends is typed as it is.
 field = "es"
 keyInput.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: atCaret)
@@ -1044,6 +1050,12 @@ assert(field == "es´t^" && !keyInput.hasMarkedText(), "an accent AppKit ends is
 field = "cafe"
 keyInput.insertText("é", replacementRange: NSRange(location: 3, length: 1))
 assert(field == "café", "the accent menu replaces the letter held down: \(field)")
+// A replacement while an accent is pending takes the accent away too: only what AppKit sends arrives.
+field = "caf"
+keyInput.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: atCaret)
+keyInput.insertText("é", replacementRange: NSRange(location: 2, length: 1))
+assert(field == "caé" && !keyInput.hasMarkedText(), "a replacement drops the pending accent: \(field)")
+field = "café"
 // ⌃⌫ takes the accent off the last letter, or deletes it when it has none.
 keyInput.doCommand(by: #selector(NSResponder.deleteBackwardByDecomposingPreviousCharacter(_:)))
 assert(field == "cafe", "⌃⌫ on an accented letter: \(field)")

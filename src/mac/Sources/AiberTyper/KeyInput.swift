@@ -1,4 +1,5 @@
 import AppKit
+import Observation
 
 /// Turns the panel's key events into the round's text the way a text field would, without a text view behind it:
 /// dead keys, the accent menu of a key held down and input methods compose, and ⌫, ⌥⌫, ⌘⌫ and ⌃⌫ delete.
@@ -11,10 +12,12 @@ final class KeyInput: NSView, NSTextInputClient {
     /// round only once confirmed, as in the text field this view replaces.
     private var composing = ""
 
-    init(text: @escaping () -> String, onChange: @escaping (String) -> Void) {
+    /// `round` reads what changes when a round starts (the round number): each change ends what is composing.
+    init(text: @escaping () -> String, round: @escaping () -> Int = { 0 }, onChange: @escaping (String) -> Void) {
         self.text = text
         self.onChange = onChange
         super.init(frame: NSRect(x: 0, y: 0, width: 1, height: 1))
+        endCompositionOnNewRound(round)
     }
 
     required init?(coder: NSCoder) { fatalError("KeyInput is created in code") }
@@ -31,6 +34,14 @@ final class KeyInput: NSView, NSTextInputClient {
         inputContext?.discardMarkedText()
     }
 
+    /// However a round starts (a key, a click on Otra ronda, the language or a collection, the shortcut), it gets none
+    /// of a pending accent.
+    private func endCompositionOnNewRound(_ round: @escaping () -> Int) {
+        withObservationTracking { _ = round() } onChange: { [weak self] in
+            DispatchQueue.main.async { self?.discardComposition(); self?.endCompositionOnNewRound(round) }
+        }
+    }
+
     private func type(_ typed: String) {
         onChange(typed)
         NSAccessibility.post(element: self, notification: .valueChanged)
@@ -42,12 +53,16 @@ final class KeyInput: NSView, NSTextInputClient {
     private var composingLength: Int { (composing as NSString).length }
 
     func insertText(_ string: Any, replacementRange: NSRange) {
-        let content = self.content
-        // Where AppKit asks (the accent menu replaces the letter before); else over the composing text, at the end.
-        var target = NSRange(location: content.length - composingLength, length: composingLength)
-        if replacementRange.location != NSNotFound, NSMaxRange(replacementRange) <= content.length { target = replacementRange }
+        let typed = text() as NSString
+        // Over the composing text at the end, or where AppKit asks (the accent menu replaces the letter before); the
+        // composing text goes either way.
+        var target = NSRange(location: typed.length, length: 0)
+        if replacementRange.location != NSNotFound, NSMaxRange(replacementRange) <= typed.length + composingLength {
+            let start = min(replacementRange.location, typed.length)
+            target = NSRange(location: start, length: min(NSMaxRange(replacementRange), typed.length) - start)
+        }
         composing = ""
-        type(content.replacingCharacters(in: target, with: Self.plain(string)))
+        type(typed.replacingCharacters(in: target, with: Self.plain(string)))
     }
 
     // shortcut: an input method that reopens typed text (a replacement range here) is not handled, since no round has

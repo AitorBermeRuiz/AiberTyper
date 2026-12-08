@@ -20,7 +20,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// memory and half the launch work.
     var panel: NSPanel?
     /// Gets the panel's keystrokes and types them into the round (see `KeyInput`).
-    private(set) lazy var input = KeyInput(text: { [session] in session.round.typed }, onChange: { [session] in session.type($0) })
+    private(set) lazy var input = KeyInput(text: { [session] in session.round.typed }, round: { [session] in session.roundNumber },
+                                            onChange: { [session] in session.type($0) })
     var statusItem: NSStatusItem!
     var previousApp: NSRunningApplication?
     var practice: NSMenuItem!
@@ -48,7 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 // The key is typed whatever was clicked last: the input gets it.
                 if panel.firstResponder !== self.input { panel.makeFirstResponder(self.input) }
                 return event
-            case .ignore: return nil
+            case .ignore: break
             case .hide: self.hide()
             case .openPicker: self.session.openPicker()
             case .toggleLanguage: self.session.toggleLanguage()
