@@ -18,6 +18,7 @@ Press <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>T</kbd> (<kbd>Alt+Shift+T</kbd> on Wind
 
 <p>
 <a href="#install"><strong>Install</strong></a> &bull;
+<a href="#light-by-design"><strong>Light</strong></a> &bull;
 <a href="#how-it-works"><strong>How it works</strong></a> &bull;
 <a href="#shortcuts"><strong>Shortcuts</strong></a> &bull;
 <a href="#your-own-collections"><strong>Your own collections</strong></a> &bull;
@@ -30,7 +31,7 @@ Press <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>T</kbd> (<kbd>Alt+Shift+T</kbd> on Wind
 
 ---
 
-Typing websites want a tab, an account and your attention. **Aiber Typer** is a floating panel one shortcut away: a 30 to 60 second round between two tasks, scored the honest way, and gone with <kbd>Esc</kbd>. No Dock or taskbar icon, no account, no network.
+Typing websites want a tab, an account and your attention. **Aiber Typer** is a floating panel one shortcut away: a 30 to 60 second round between two tasks, scored the honest way, and gone with <kbd>Esc</kbd>. No Dock or taskbar icon, no account, no network, and [about 12 MB of memory](#light-by-design) on macOS while it waits.
 
 <div align="center">
 <img width="720" alt="A full round in Aiber Typer: the quote is typed in real time, a few typos are corrected, and the results screen shows WPM, a new record and the history chart" src="docs/assets/demo-en.gif" />
@@ -40,6 +41,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 ## Features
 
 - **One shortcut, anywhere.** <kbd>⌥⇧T</kbd> opens the panel over any app and <kbd>Esc</kbd> sends you back where you were. Change the shortcut in **Ajustes…** (<kbd>⌘,</kbd>) on macOS or from the tray menu on Windows.
+- **Light.** A native app of a few MB with no dependencies; idle it uses no CPU to speak of, and typing costs about 6 ms per key. [Benchmarks below](#light-by-design).
 - **Rounds sized to you.** Each round picks whole quotes to fill 30 to 60 seconds at your recent speed, so it never drags.
 - **Honest score.** WPM counts only correct characters. Accuracy counts every keystroke, even the mistakes you fixed.
 - **Types like a real text field.** Accents and dead keys (´ + a → á, ñ) compose as usual, so Spanish is first class.
@@ -52,7 +54,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 <table>
 <tr>
 <td width="50%"><img alt="Typing view: the current lines in focus, a typo highlighted in crimson, the caret, the quote's source, live WPM and accuracy, and the progress bar" src="docs/assets/typing-en.png" /></td>
-<td width="50%"><img alt="Results view: the round's WPM with a NEW RECORD badge, accuracy, time, correct characters, errors, a history bar chart, and next to the buttons a 13-day streak and 1 of 3 rounds today" src="docs/assets/results.png" /></td>
+<td width="50%"><img alt="Results view: the round's WPM with a NEW RECORD badge, accuracy, time, correct characters, errors, a history bar chart, the round's speed curve with its consistency (Regularidad: 88%), and next to the buttons a 13-day streak and 1 of 3 rounds today" src="docs/assets/results.png" /></td>
 </tr>
 <tr>
 <td align="center"><sub><strong>Type.</strong> Mistakes stay red until you fix them.</sub></td>
@@ -68,6 +70,33 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 </tr>
 </table>
 
+## Light by design
+
+Aiber Typer waits in your menu bar all day, so it is built to cost almost nothing while it waits and little while you type.
+
+- **Native, no dependencies.** Swift and AppKit on macOS, Go and Win32 on Windows: no Electron, no web view, no runtime to install, no network requests.
+- **Small.** The macOS app is 6 MB (a 1.9 MB download, Apple silicon and Intel in one); the Windows app is a single 2.6 MB `.exe` (a 1.1 MB download).
+- **Nothing built until you need it.** The panel is created the first time you open it, so an app started at login is just its menu bar icon: about 12 MB.
+- **No timers at rest.** The live stats tick twice a second only while the panel is on screen and a round has started; the streak dot updates when the day changes, not on a timer.
+- **Cheap keystrokes.** A keystroke goes to a small input view of the app's own instead of a hidden text field, and the caret, the progress bar and the ghost are slid by Core Animation: about 6 ms of CPU per key on an M2.
+
+**macOS**, measured with [`src/mac/bench.sh`](src/mac/bench/main.swift) on an M2 with a 120 Hz screen (mean of 4 runs), before and after the v0.6.0 rework of the typing path:
+
+| | Before | v0.6.0 |
+|---|---:|---:|
+| Memory, idle before the first open | 27.5 MB | **11.7 MB** |
+| Memory, idle after a round | 30.6 MB | **27.0 MB** |
+| Memory peak | 34.4 MB | **30.8 MB** |
+| CPU typing a round at 80 WPM (% of one core) | 15.4 % | **6.0 %** |
+| Wakeups per second while typing | 67.2 | **14.8** |
+| Energy while typing | 62.5 mW | **11.1 mW** |
+| CPU time to launch | 161 ms | **77 ms** |
+| CPU time of the first open (the panel is built then, once) | 41 ms | 86 ms |
+
+**Windows**, measured by the CI `windows` job on a GitHub `windows-latest` runner with `src/windows/bench` (one run, v0.6.0): 0.16 % CPU idle and hidden, 1.5 % typing a round at 80 WPM (1.5 ms per frame on average), 32 MB of private memory, 40 MB after the import dialog has loaded the system file picker.
+
+These numbers are guarded, not just measured once: the [CI](.github/workflows/ci.yml) `bench` (macOS) and `windows` jobs fail any change that goes over **1 % CPU and 5 wakeups/s idle, 20 % CPU typing, or 50 MB of memory**.
+
 ## Install
 
 ### macOS
@@ -80,7 +109,7 @@ curl -fsSL https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/inst
 
 It downloads the latest release to Applications and opens it. Run it again to update.
 
-Then press <kbd>⌥⇧T</kbd>. The app lives in the menu bar (the Aiber logo icon), not in the Dock. To have it start by itself, tick **Abrir al iniciar sesión** under **Inicio** in **Ajustes…** (<kbd>⌘,</kbd>); untick it there to stop it.
+The first time, the panel opens by itself with a welcome line that names your shortcut. After that, press <kbd>⌥⇧T</kbd>. The app lives in the menu bar (the Aiber logo icon), not in the Dock. To have it start by itself, tick **Abrir al iniciar sesión** under **Inicio** in **Ajustes…** (<kbd>⌘,</kbd>); untick it there to stop it.
 
 <details>
 <summary><b>With Homebrew</b></summary>
@@ -139,7 +168,7 @@ Then press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the t
 | **Accuracy** | The share of keystrokes that were right, counting mistakes you later fixed. |
 | **Recent WPM** | The average of your last 10 rounds, in any language. It sets the length of the next round. |
 | **Ghost** | A faint mark on the progress bar, from your first keystroke: where you would be typing at your recent WPM. It stops at the end of the bar, and there is none until you have a round. VoiceOver adds whether you are ahead of it or behind. Turn it off with "Mostrar tu marca en la barra de progreso" in **Ajustes → Ajustes** (macOS) or **Mostrar tu marca** in the tray menu (Windows, where it moves every half second). |
-| **Record** | A round that beats every earlier one in the same language. You get a <code>NUEVO RÉCORD</code> badge. |
+| **Record** | A round that beats every earlier one in the same language. You get a <code>NUEVO RÉCORD</code> badge (macOS: the WPM counts up and the badge pops in, without animation if Reduce Motion is on). |
 | **Achievement** | Something your history earns: the first round, 100, 500 and 1000 rounds, a round with no errors, a round at 50, 60, 80 or 100 WPM, a round in each language, and 7 or 30 days in a row. Nothing is stored: a copied history brings its achievements. The results show the ones a round earned as <code>LOGRO: Primera ronda, 50 ppm</code>, with the names separated by commas. |
 | **Streak** | Days in a row with at least one round, counted back from today (from yesterday while today has no round yet, so it does not read 0 every morning). The results show <code>Racha: 12 días</code> from 2 days on; **Ajustes → Historial** (macOS) also shows your best streak. While today has no round, the menu bar or tray icon carries a small dot. |
 | **Daily goal** | 3 rounds a day, fixed. The results show <code>Hoy: 2 de 3</code>, and <code>Objetivo de hoy cumplido</code> from the third on. One round a day is enough to keep the streak. |
@@ -258,7 +287,7 @@ src/windows/test.sh    # its tests, including the vectors exported from the Swif
 
 The Swift code is the reference for both apps. `src/mac/export-shared.sh` exports the built-in collections and test vectors from it into `src/windows/shared`, and CI fails when they are stale or when the Go port disagrees with them.
 
-`src/mac/readme-assets.sh` renders the banner, screenshots and demo GIFs in [`docs/assets`](docs/assets) from the app's real views. Contributor notes are in [`AGENTS.md`](AGENTS.md), the vocabulary in [`GLOSSARY.md`](GLOSSARY.md) and planned work in [`ROADMAP.md`](ROADMAP.md).
+`src/mac/readme-assets.sh` renders the banner, screenshots and demo GIFs in [`docs/assets`](docs/assets) from the app's real views. Contributor notes are in [`AGENTS.md`](AGENTS.md), the vocabulary in [`GLOSSARY.md`](GLOSSARY.md), the benchmark in [`src/mac/bench.sh`](src/mac/bench.sh) (about a minute; it fails over budget) and planned work in [`ROADMAP.md`](ROADMAP.md).
 
 <details>
 <summary><b>Releasing</b></summary>

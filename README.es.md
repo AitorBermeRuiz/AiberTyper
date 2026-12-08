@@ -18,6 +18,7 @@ Pulsa <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>T</kbd> (<kbd>Alt+Shift+T</kbd> en Wind
 
 <p>
 <a href="#instalación"><strong>Instalación</strong></a> &bull;
+<a href="#ligera-por-diseño"><strong>Ligera</strong></a> &bull;
 <a href="#cómo-funciona"><strong>Cómo funciona</strong></a> &bull;
 <a href="#atajos"><strong>Atajos</strong></a> &bull;
 <a href="#tus-propias-colecciones"><strong>Tus colecciones</strong></a> &bull;
@@ -30,7 +31,7 @@ Pulsa <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>T</kbd> (<kbd>Alt+Shift+T</kbd> en Wind
 
 ---
 
-Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber Typer** es un panel flotante a un atajo de distancia: una ronda de 30 a 60 segundos entre dos tareas, puntuada con honestidad, y fuera con <kbd>Esc</kbd>. Sin icono en el Dock ni en la barra de tareas, sin cuenta, sin red.
+Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber Typer** es un panel flotante a un atajo de distancia: una ronda de 30 a 60 segundos entre dos tareas, puntuada con honestidad, y fuera con <kbd>Esc</kbd>. Sin icono en el Dock ni en la barra de tareas, sin cuenta, sin red y con [unos 12 MB de memoria](#ligera-por-diseño) en macOS mientras espera.
 
 <div align="center">
 <img width="720" alt="Una ronda completa en Aiber Typer: la cita se escribe en tiempo real, se corrigen algunas erratas y la pantalla de resultados muestra las ppm, un nuevo récord y el historial" src="docs/assets/demo-es.gif" />
@@ -40,6 +41,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 ## Características
 
 - **Un atajo, en cualquier app.** <kbd>⌥⇧T</kbd> abre el panel encima de lo que estés usando y <kbd>Esc</kbd> te devuelve donde estabas. Puedes cambiar el atajo en **Ajustes…** (<kbd>⌘,</kbd>) en macOS o desde el menú de la bandeja en Windows.
+- **Ligera.** Una app nativa de pocos MB y sin dependencias; en reposo apenas usa CPU, y escribir cuesta unos 6 ms por tecla. [Benchmarks más abajo](#ligera-por-diseño).
 - **Rondas a tu medida.** Cada ronda elige citas enteras para llenar de 30 a 60 segundos a tu velocidad reciente, así que nunca se hace larga.
 - **Puntuación honesta.** Las ppm cuentan solo los caracteres correctos. La precisión cuenta cada pulsación, incluidos los errores que corregiste.
 - **Escribe como un campo de texto normal.** Los acentos y las teclas muertas (´ + a → á, ñ) se componen como siempre: el español es de primera.
@@ -52,7 +54,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 <table>
 <tr>
 <td width="50%"><img alt="Vista de escritura: las líneas actuales enfocadas, una errata resaltada en carmesí, el cursor, la fuente de la cita, las ppm y la precisión en vivo y la barra de progreso" src="docs/assets/typing-es.png" /></td>
-<td width="50%"><img alt="Vista de resultados: las ppm de la ronda con la etiqueta NUEVO RÉCORD, precisión, tiempo, caracteres correctos, errores, un gráfico de barras del historial y, junto a los botones, una racha de 13 días y 1 de 3 rondas hoy" src="docs/assets/results.png" /></td>
+<td width="50%"><img alt="Vista de resultados: las ppm de la ronda con la etiqueta NUEVO RÉCORD, precisión, tiempo, caracteres correctos, errores, un gráfico de barras del historial, la curva de velocidad de la ronda con su regularidad (Regularidad: 88%) y, junto a los botones, una racha de 13 días y 1 de 3 rondas hoy" src="docs/assets/results.png" /></td>
 </tr>
 <tr>
 <td align="center"><sub><strong>Escribe.</strong> Los errores siguen en rojo hasta que los corriges.</sub></td>
@@ -68,6 +70,33 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 </tr>
 </table>
 
+## Ligera por diseño
+
+Aiber Typer espera en tu barra de menús todo el día, así que está hecha para no gastar casi nada mientras espera y poco mientras escribes.
+
+- **Nativa, sin dependencias.** Swift y AppKit en macOS, Go y Win32 en Windows: sin Electron, sin vista web, sin nada más que instalar y sin peticiones de red.
+- **Pequeña.** La app de macOS ocupa 6 MB (1,9 MB de descarga, Apple silicon e Intel en una); la de Windows es un único `.exe` de 2,6 MB (1,1 MB de descarga).
+- **No construye nada hasta que lo necesitas.** El panel se crea la primera vez que lo abres, así que la app que arranca al iniciar sesión es solo su icono en la barra de menús: unos 12 MB.
+- **Sin temporizadores en reposo.** Las estadísticas en vivo se actualizan dos veces por segundo solo mientras el panel está en pantalla y la ronda ha empezado; el punto de la racha se actualiza cuando cambia el día, no con un temporizador.
+- **Pulsaciones baratas.** Cada pulsación va a una pequeña vista de entrada propia en lugar de a un campo de texto oculto, y el cursor, la barra de progreso y tu marca los desliza Core Animation: unos 6 ms de CPU por tecla en un M2.
+
+**macOS**, medido con [`src/mac/bench.sh`](src/mac/bench/main.swift) en un M2 con pantalla de 120 Hz (media de 4 ejecuciones), antes y después de rehacer en la v0.6.0 el camino de cada pulsación:
+
+| | Antes | v0.6.0 |
+|---|---:|---:|
+| Memoria en reposo, antes de abrir el panel | 27,5 MB | **11,7 MB** |
+| Memoria en reposo, después de una ronda | 30,6 MB | **27,0 MB** |
+| Pico de memoria | 34,4 MB | **30,8 MB** |
+| CPU escribiendo una ronda a 80 ppm (% de un núcleo) | 15,4 % | **6,0 %** |
+| Activaciones por segundo mientras escribes | 67,2 | **14,8** |
+| Energía mientras escribes | 62,5 mW | **11,1 mW** |
+| Tiempo de CPU al arrancar | 161 ms | **77 ms** |
+| Tiempo de CPU de la primera apertura (ahí se construye el panel, una vez) | 41 ms | 86 ms |
+
+**Windows**, medido por el job `windows` de CI en un runner `windows-latest` de GitHub con `src/windows/bench` (una ejecución, v0.6.0): 0,16 % de CPU en reposo y oculta, 1,5 % escribiendo una ronda a 80 ppm (1,5 ms por fotograma de media), 32 MB de memoria privada y 40 MB después de que el diálogo de importar cargue el selector de archivos del sistema.
+
+Estas cifras están vigiladas, no medidas una sola vez: los jobs `bench` (macOS) y `windows` de la [CI](.github/workflows/ci.yml) hacen fallar cualquier cambio que pase de **1 % de CPU y 5 activaciones/s en reposo, 20 % de CPU escribiendo o 50 MB de memoria**.
+
 ## Instalación
 
 ### macOS
@@ -80,7 +109,7 @@ curl -fsSL https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/inst
 
 Descarga la última versión en Aplicaciones y la abre. Vuelve a ejecutarlo para actualizar.
 
-Después, pulsa <kbd>⌥⇧T</kbd>. La app vive en la barra de menús (el icono con el logo de Aiber), no en el Dock. Para que se abra sola al empezar la sesión, marca **Abrir al iniciar sesión** bajo **Inicio** en **Ajustes…** (<kbd>⌘,</kbd>); desmárcala ahí para que deje de hacerlo.
+La primera vez, el panel se abre solo con una línea de bienvenida que nombra tu atajo. Después, pulsa <kbd>⌥⇧T</kbd>. La app vive en la barra de menús (el icono con el logo de Aiber), no en el Dock. Para que se abra sola al empezar la sesión, marca **Abrir al iniciar sesión** bajo **Inicio** en **Ajustes…** (<kbd>⌘,</kbd>); desmárcala ahí para que deje de hacerlo.
 
 <details>
 <summary><b>Con Homebrew</b></summary>
@@ -139,7 +168,7 @@ Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación
 | **Precisión** | La proporción de pulsaciones acertadas, contando los errores que corregiste después. |
 | **ppm recientes** | La media de tus últimas 10 rondas, en cualquier idioma. Decide la duración de la siguiente ronda. |
 | **Tu marca** | Una marca tenue en la barra de progreso, desde tu primera pulsación: dónde irías escribiendo a tus ppm recientes. Se detiene al final de la barra, y no aparece hasta que tengas una ronda. VoiceOver dice si vas por delante o por detrás de ella. Se desactiva con "Mostrar tu marca en la barra de progreso" en **Ajustes → Ajustes** (macOS) o con **Mostrar tu marca** en el menú de la bandeja (Windows, donde avanza cada medio segundo). |
-| **Récord** | Una ronda que supera a todas las anteriores en el mismo idioma. Te llevas la etiqueta <code>NUEVO RÉCORD</code>. |
+| **Récord** | Una ronda que supera a todas las anteriores en el mismo idioma. Te llevas la etiqueta <code>NUEVO RÉCORD</code> (macOS: las ppm suben contando y la etiqueta aparece con un rebote, sin animación si tienes activado Reducir movimiento). |
 | **Logro** | Algo que gana tu historial: la primera ronda, 100, 500 y 1000 rondas, una ronda sin errores, una ronda a 50, 60, 80 o 100 ppm, una ronda en cada idioma y 7 o 30 días seguidos. No se guarda nada: un historial copiado trae sus logros. Los resultados muestran los que ha ganado una ronda como <code>LOGRO: Primera ronda, 50 ppm</code>, con los nombres separados por comas. |
 | **Racha** | Los días seguidos con al menos una ronda, contados hacia atrás desde hoy (desde ayer mientras hoy no tengas ninguna, para que no marque 0 cada mañana). Los resultados muestran <code>Racha: 12 días</code> a partir de 2 días; **Ajustes → Historial** (macOS) también muestra tu mejor racha. Mientras hoy no tengas ninguna ronda, el icono de la barra de menús o de la bandeja lleva un pequeño punto. |
 | **Objetivo diario** | 3 rondas al día, fijo. Los resultados muestran <code>Hoy: 2 de 3</code>, y <code>Objetivo de hoy cumplido</code> a partir de la tercera. Basta una ronda al día para mantener la racha. |
@@ -258,7 +287,7 @@ src/windows/test.sh    # sus tests, incluidos los vectores exportados del códig
 
 El código Swift es la referencia de las dos apps. `src/mac/export-shared.sh` exporta de él las colecciones incluidas y los vectores de test a `src/windows/shared`, y el CI falla cuando están desactualizados o cuando el port en Go no coincide con ellos.
 
-`src/mac/readme-assets.sh` renderiza el banner, las capturas y los GIF de [`docs/assets`](docs/assets) con las vistas reales de la app. Las notas para contribuir están en [`AGENTS.md`](AGENTS.md), el vocabulario en [`GLOSSARY.md`](GLOSSARY.md) y el trabajo previsto en [`ROADMAP.md`](ROADMAP.md) (en inglés).
+`src/mac/readme-assets.sh` renderiza el banner, las capturas y los GIF de [`docs/assets`](docs/assets) con las vistas reales de la app. Las notas para contribuir están en [`AGENTS.md`](AGENTS.md), el vocabulario en [`GLOSSARY.md`](GLOSSARY.md), el benchmark en [`src/mac/bench.sh`](src/mac/bench.sh) (cerca de un minuto; falla si se pasa del presupuesto) y el trabajo previsto en [`ROADMAP.md`](ROADMAP.md) (en inglés).
 
 <details>
 <summary><b>Publicar una versión</b></summary>
