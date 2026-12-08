@@ -16,14 +16,66 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return Session(history: History(url: benchDir.appendingPathComponent("history.json")), folder: benchDir.appendingPathComponent("Colecciones"),
                        defaults: defaults)
     }()
-    var panel: NSPanel!
+    /// The typing panel, built at the first `show()`: until then the app is its menu bar icon alone, with half the
+    /// memory and half the launch work.
+    var panel: NSPanel?
+    /// Gets the panel's keystrokes and types them into the round (see `KeyInput`).
+    private(set) lazy var input = KeyInput(text: { [session] in session.round.typed }, onChange: { [session] in session.type($0) })
     var statusItem: NSStatusItem!
     var previousApp: NSRunningApplication?
     var practice: NSMenuItem!
     var settings: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        panel = NSPanel(contentRect: .zero, styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        refreshDot()
+        watchResult()
+        NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in self?.refreshDot() }
+        let menu = NSMenu()
+        practice = NSMenuItem(title: "Practicar", action: #selector(show), keyEquivalent: "")
+        practice.target = self
+        menu.addItem(practice)
+        menu.addItem(withTitle: "Ajustes…", action: #selector(showSettings), keyEquivalent: ",").target = self
+        apply(HotKey.saved)
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Salir", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        statusItem.menu = menu
+
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, let panel = self.panel, event.window === panel else { return event }
+            switch PanelKey(event: event, picking: self.session.picking) {
+            case .pass:
+                // The key is typed whatever was clicked last: the input gets it.
+                if panel.firstResponder !== self.input { panel.makeFirstResponder(self.input) }
+                return event
+            case .ignore: return nil
+            case .hide: self.hide()
+            case .openPicker: self.session.openPicker()
+            case .toggleLanguage: self.session.toggleLanguage()
+            case .newRound: self.session.newRound()
+            case .settings: self.hide(); self.showSettings()
+            case .closePicker: self.session.closePicker()
+            case .choose: self.session.choosePicked()
+            case .delete: self.session.deleteInPicker()
+            case .favorite: self.session.toggleFavoritePicked()
+            case .importCollections: self.importCollections()
+            case .move(let step): self.session.movePicker(step)
+            case .filter(let chars): self.session.typeInPicker(chars)
+            }
+            // A key the panel handles itself ends a pending accent: the round it starts gets none of it.
+            self.input.discardComposition()
+            return nil
+        }
+        if bench { readBenchCommands() }
+        // First launch opens the panel with the welcome line. A start at login never opens the panel, and a user
+        // whose login item is already enabled has found Ajustes and needs no welcome.
+        // shortcut: a login item added by hand in System Settings reads as `.notRegistered`, so an empty history
+        // there shows the welcome once; detect the launch kind if users report it.
+        if session.welcome, SMAppService.mainApp.status != .enabled { show() }
+    }
+
+    private func makePanel() -> NSPanel {
+        let panel = NSPanel(contentRect: .zero, styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
         for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
@@ -45,48 +97,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // Under the transparent titlebar, safe-area changes on every resize loop the layout and AppKit aborts.
         host.safeAreaRegions = []
         panel.contentViewController = host
-
-
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        refreshDot()
-        watchResult()
-        NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in self?.refreshDot() }
-        let menu = NSMenu()
-        practice = NSMenuItem(title: "Practicar", action: #selector(show), keyEquivalent: "")
-        practice.target = self
-        menu.addItem(practice)
-        menu.addItem(withTitle: "Ajustes…", action: #selector(showSettings), keyEquivalent: ",").target = self
-        apply(HotKey.saved)
-        menu.addItem(.separator())
-        menu.addItem(withTitle: "Salir", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        statusItem.menu = menu
-
-        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self, event.window === self.panel else { return event }
-            switch PanelKey(event: event, picking: self.session.picking) {
-            case .pass: return event
-            case .ignore: break
-            case .hide: self.hide()
-            case .openPicker: self.session.openPicker()
-            case .toggleLanguage: self.session.toggleLanguage()
-            case .newRound: self.session.newRound()
-            case .settings: self.hide(); self.showSettings()
-            case .closePicker: self.session.closePicker()
-            case .choose: self.session.choosePicked()
-            case .delete: self.session.deleteInPicker()
-            case .favorite: self.session.toggleFavoritePicked()
-            case .importCollections: self.importCollections()
-            case .move(let step): self.session.movePicker(step)
-            case .filter(let chars): self.session.typeInPicker(chars)
-            }
-            return nil
-        }
-        if bench { readBenchCommands() }
-        // First launch opens the panel with the welcome line. A start at login never opens the panel, and a user
-        // whose login item is already enabled has found Ajustes and needs no welcome.
-        // shortcut: a login item added by hand in System Settings reads as `.notRegistered`, so an empty history
-        // there shows the welcome once; detect the launch kind if users report it.
-        if session.welcome, SMAppService.mainApp.status != .enabled { show() }
+        // Sized now, not at the next layout: show() centers it right away.
+        panel.setContentSize(host.view.fittingSize)
+        // In the card's top-left corner, where the accent menu of a key held down shows.
+        host.view.addSubview(input)
+        return panel
     }
 
     /// One command per line: `show`, `hide`, `type <wpm>`. Each answers one line when done; end of input quits.
@@ -111,27 +126,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case "show": show(); print("shown")
         case "hide": hide(); print("hidden")
         case "type":
-            // Real key events through the app's queue: the key monitor, the hidden field and session.type, as when typing.
+            // Real key events through the app's queue: the key monitor, the key input and session.type, as when typing.
+            // One strict timer: with the default leeway macOS delays a timer by up to a tenth of its wait while the
+            // app is otherwise idle, and the round would be typed slower than asked.
             let gap = 60 / ((Double(command.last!) ?? 80) * 5)
-            let chars = Array(session.round.target)
-            for (i, c) in chars.enumerated() {
-                DispatchQueue.main.asyncAfter(deadline: .now() + gap * Double(i)) { [self] in
-                    NSApp.postEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                                                     windowNumber: panel.windowNumber, context: nil, characters: String(c),
-                                                     charactersIgnoringModifiers: String(c), isARepeat: false, keyCode: 0)!, atStart: false)
+            var pending = Array(session.round.target)[...]
+            let count = pending.count
+            let timer = DispatchSource.makeTimerSource(flags: .strict, queue: .main)
+            timer.schedule(deadline: .now(), repeating: gap, leeway: .milliseconds(1))
+            timer.setEventHandler { [self] in
+                guard let c = pending.popFirst() else {
+                    timer.cancel()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [self] in
+                        let r = session.result
+                        print("typed chars=\(count) wpm=\(Int(r?.wpm ?? 0)) accuracy=\(Int((r?.accuracy ?? 0) * 100)) finished=\(r != nil)")
+                    }
+                    return
                 }
+                NSApp.postEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                 windowNumber: panel?.windowNumber ?? 0, context: nil, characters: String(c),
+                                                 charactersIgnoringModifiers: String(c), isARepeat: false, keyCode: 0)!, atStart: false)
+                // An event posted from a block waits for the run loop's next wake: wake it, as a key from the keyboard does.
+                CFRunLoopWakeUp(CFRunLoopGetMain())
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + gap * Double(chars.count) + 0.5) { [self] in
-                let r = session.result
-                print("typed chars=\(chars.count) wpm=\(Int(r?.wpm ?? 0)) accuracy=\(Int((r?.accuracy ?? 0) * 100)) finished=\(r != nil)")
-            }
+            timer.resume()
         default: print("unknown")
         }
     }
 
     /// Covers every way the panel leaves the screen, including hidesOnDeactivate, which skips hide().
     func windowDidChangeOcclusionState(_ notification: Notification) {
-        let visible = panel.occlusionState.contains(.visible)
+        let visible = panel?.occlusionState.contains(.visible) ?? false
         // The welcome ends on any visible → not-visible change: the panel closed, hidden on deactivate, on another Space
         // or behind a locked screen; the panel floats above normal windows, so in each of them the user has seen it.
         // The transition guard (it was visible) keeps a launch-time notification from ending it before the panel shows.
@@ -175,14 +200,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         open.allowedContentTypes = [.json]
         open.allowsMultipleSelection = true
         // The floating panel would cover the open panel; bring it back if nothing gets imported.
-        let wasVisible = panel.isVisible
+        let wasVisible = panel?.isVisible ?? false
         // From the settings window, an import stays there instead of opening the panel.
         let fromSettings = settings?.isKeyWindow == true
-        panel.orderOut(nil)
+        panel?.orderOut(nil)
         // Accessory apps are not frontmost; without this the panel opens behind other windows.
         NSApp.activate(ignoringOtherApps: true)
         guard showImportHelp(), open.runModal() == .OK else {
-            if wasVisible { panel.makeKeyAndOrderFront(nil) }
+            if wasVisible { panel?.makeKeyAndOrderFront(nil) }
             return
         }
         var imported: String?
@@ -198,7 +223,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         session.reloadCollections()
         guard let imported, let collection = session.collections.first(where: { $0.id == imported }) else {
-            if wasVisible { panel.makeKeyAndOrderFront(nil) }
+            if wasVisible { panel?.makeKeyAndOrderFront(nil) }
             return
         }
         session.choose(collection)
@@ -276,7 +301,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func apply(_ hotKey: HotKey) -> Bool {
         let ok = registerHotKey(hotKey) { [weak self] in
             guard let self else { return }
-            panel.isKeyWindow ? hide() : show()
+            panel?.isKeyWindow == true ? hide() : show()
         }
         practice.title = ok ? "Practicar  \(hotKey.label)" : "Practicar (\(hotKey.label) ocupado)"
         session.setShortcut(hotKey.label, active: ok)
@@ -335,8 +360,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         session.closePicker()
         session.newRound()
         NSApp.activate(ignoringOtherApps: true)
+        let panel = self.panel ?? makePanel()
+        self.panel = panel
         panel.makeKeyAndOrderFront(nil)
         panel.center()
+        panel.makeFirstResponder(input)
     }
 
     /// The menu bar icon carries a reminder dot while today has no round yet.
@@ -384,7 +412,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func hide() {
-        panel.orderOut(nil) // windowDidChangeOcclusionState ends the welcome
+        panel?.orderOut(nil) // windowDidChangeOcclusionState ends the welcome
         previousApp?.activate()
     }
 

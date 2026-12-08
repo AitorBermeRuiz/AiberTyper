@@ -139,16 +139,6 @@ struct PlayOnAppear<Content: View>: View {
     var body: some View { content(played.on || settled).onAppear { played.on = true } }
 }
 
-private struct SettledKey: EnvironmentKey { static let defaultValue = false }
-
-extension EnvironmentValues {
-    /// Draws every one-shot animation at its end (see `PlayOnAppear`).
-    var settled: Bool {
-        get { self[SettledKey.self] }
-        set { self[SettledKey.self] = newValue }
-    }
-}
-
 /// A whole number that counts through the values between two states when animated.
 struct CountUp: View, Animatable {
     var value: Double
@@ -193,18 +183,11 @@ struct TyperView: View {
     var onImport: () -> Void
     var onClose: () -> Void
     var onSettings: () -> Void
-    @FocusState private var focused: Bool
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var muted: Color { G.muted(contrast) }
     private var border: Color { G.border(contrast) }
-
-    /// A click does what its key does, then hands keystrokes back to the hidden field.
-    private func act(_ action: () -> Void) {
-        action()
-        focused = true
-    }
 
     var body: some View {
         Group {
@@ -220,17 +203,6 @@ struct TyperView: View {
         .background(G.background.accessibilityHidden(true))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(border, lineWidth: 1))
-        .background(alignment: .topLeading) {
-            // Hidden field: it receives the keystrokes so accents and ñ compose like in any text field.
-            TextField("", text: Binding(get: { session.round.typed }, set: { session.type($0) }))
-                .textFieldStyle(.plain)
-                .autocorrectionDisabled()
-                .focused($focused)
-                .frame(width: 1, height: 1)
-                .opacity(0.01)
-        }
-        .onAppear { focused = true }
-        .onChange(of: session.roundNumber) { focused = true }
     }
 
     private var typing: some View {
@@ -244,7 +216,7 @@ struct TyperView: View {
                 pills([Lang.es.label, Lang.en.label], selected: session.lang.label, spoken: "Idioma") {
                     session.toggleLanguage()
                 }
-                HoverButton(action: { act(onSettings) }) { hovered in
+                HoverButton(action: onSettings) { hovered in
                     Image(systemName: "gearshape").font(.system(size: 14, weight: .medium))
                         .foregroundStyle(hovered ? G.pink : muted)
                         .contentShape(Rectangle())
@@ -259,22 +231,10 @@ struct TyperView: View {
                     .foregroundStyle(muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            textLines
-            if let source = session.round.source {
-                Text("— \(source)").font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
-            }
-            // Redraw twice a second so WPM and the ghost keep moving while you pause; idle when hidden or not started.
-            if session.visible, session.round.live() != nil {
-                TimelineView(.periodic(from: .now, by: 0.5)) { context in
-                    VStack(alignment: .leading, spacing: 20) {
-                        liveStats(session.round.live(now: context.date))
-                        progressBar(now: context.date)
-                    }
-                }
-            } else {
-                liveStats(session.round.live())
-                progressBar(now: nil)
-            }
+            // Views of their own: a keystroke redraws them, not the whole card.
+            RoundText(session: session)
+            RoundSource(session: session)
+            RoundStats(session: session)
             HStack(spacing: 16) {
                 keyHint("Tab", "idioma")
                 keyHint("Shift+Tab", "colección")
@@ -294,7 +254,7 @@ struct TyperView: View {
     }
 
     private func actionButton(_ title: String, key: String, primary: Bool, action: @escaping () -> Void) -> some View {
-        HoverButton(action: { act(action) }) { hovered in
+        HoverButton(action: action) { hovered in
             HStack(spacing: 8) {
                 Text(title).font(.system(size: 12, weight: .semibold, design: .rounded))
                 keycap(key, color: primary ? G.bg : hovered ? G.pink : muted)
@@ -339,7 +299,7 @@ struct TyperView: View {
                 }
                 ForEach(Array(session.matches.enumerated()), id: \.element.id) { i, collection in
                     let selected = i == session.selection
-                    HoverButton(action: { act { session.chooseMatch(at: i) } }) { hovered in
+                    HoverButton(action: { session.chooseMatch(at: i) }) { hovered in
                         HStack {
                             if session.favorites.contains(collection.id) { Text("★").accessibilityLabel("favorita") }
                             Text(collection.name).font(.system(size: 15, weight: selected ? .bold : .regular, design: .rounded))
@@ -355,7 +315,7 @@ struct TyperView: View {
                 }
             }
             ForEach(session.problems, id: \.self) { Text($0).font(.system(size: 12, design: .rounded)).foregroundStyle(G.neon) }
-            HoverButton(action: { act(onImport) }) { hovered in
+            HoverButton(action: onImport) { hovered in
                 Text("＋ Importar colección…")
                     .font(.system(size: 13, weight: .medium, design: .rounded))
                     .foregroundStyle(hovered ? G.neon : G.pink)
@@ -379,7 +339,7 @@ struct TyperView: View {
                 let isSelected = label == selected
                 // Each option is its own target, so hovering one never restyles the others.
                 // Clicking the already selected option of a group does nothing.
-                HoverButton(action: { if !isSelected || labels.count == 1 { act(action) } }) { hovered in
+                HoverButton(action: { if !isSelected || labels.count == 1 { action() } }) { hovered in
                     Text(label)
                         .font(.system(size: 12, weight: isSelected ? .bold : .medium, design: .rounded))
                         .foregroundStyle(isSelected ? G.bg : hovered ? G.fg : muted)
@@ -390,111 +350,8 @@ struct TyperView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(spoken): \(selected)")
-        .accessibilityAction { act(action) }
+        .accessibilityAction { action() }
         .accessibilityAddTraits(.isButton)
-    }
-
-    /// Three sharp lines around the cursor, the line before and after blurred, the rest hidden.
-    private var textLines: some View {
-        let target = Array(session.round.target), typed = Array(session.round.typed)
-        let lines = wrapLines(session.round.target, width: G.charsPerLine)
-        let window = lineWindow(lines, cursor: typed.count)
-        return VStack(alignment: .leading, spacing: 8) {
-            if let before = window.before { dimmed(rendered(target, typed, lines[before])) }
-            ForEach(window.focus, id: \.self) { i in
-                text(rendered(target, typed, lines[i]))
-                    .background(alignment: .leading) {
-                        // One caret per line: moving to another line (or scrolling the window) shows a new one, so it jumps.
-                        if session.smoothCaret, lines[i].contains(typed.count) { caret(column: typed.count - lines[i].lowerBound) }
-                    }
-            }
-            if let after = window.after { dimmed(rendered(target, typed, lines[after])) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func text(_ line: AttributedString) -> some View {
-        Text(line)
-            .font(G.mono(G.textSize))
-            .lineLimit(1)
-            .fixedSize()
-    }
-
-    /// The caret behind the current character, placed with the monospaced advance; it slides along its line (S11).
-    /// An 80 ms slide retargeted on each keystroke is never behind the typing (S12).
-    private func caret(column: Int) -> some View {
-        RoundedRectangle(cornerRadius: 3).fill(G.pink)
-            .frame(width: G.advance)
-            .offset(x: CGFloat(column) * G.advance)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: column)
-            .accessibilityHidden(true)
-    }
-
-    private func dimmed(_ line: AttributedString) -> some View {
-        text(line)
-            .blur(radius: 1.5)
-            .opacity(contrast == .increased ? 0.7 : 0.45)
-            .accessibilityHidden(true)
-    }
-
-    /// One styled string per run of characters drawn alike: building one per character cost most of a keystroke.
-    private func rendered(_ target: [Character], _ typed: [Character], _ range: Range<Int>) -> AttributedString {
-        var out = AttributedString()
-        for run in markRuns(target, typed: typed, in: range) {
-            var a = AttributedString(String(target[run.range]))
-            switch run.mark {
-            case .correct: a.foregroundColor = G.fg
-            case .wrong:
-                a.foregroundColor = G.neon
-                a.backgroundColor = G.neon.opacity(0.2)
-            case .cursor:
-                a.foregroundColor = G.bg
-                if !session.smoothCaret { a.backgroundColor = G.pink }
-            case .pending: a.foregroundColor = muted.opacity(contrast == .increased ? 0.8 : 0.5)
-            }
-            out += a
-        }
-        return out
-    }
-
-    private func liveStats(_ stats: (wpm: Double, accuracy: Double)?) -> some View {
-        HStack(alignment: .bottom, spacing: 28) {
-            cell(stats.map { "\(Int($0.wpm.rounded()))" } ?? "—", "ppm", size: 28,
-                 spoken: stats.map { "\(Int($0.wpm.rounded())) palabras por minuto" } ?? "Palabras por minuto: sin datos")
-            cell(stats.map { "\(Int(($0.accuracy * 100).rounded()))%" } ?? "—", "precisión", size: 28,
-                 spoken: stats.map { "\(Int(($0.accuracy * 100).rounded())) por ciento de precisión" } ?? "Precisión: sin datos")
-        }
-    }
-
-    /// The typed fraction and, from the first keystroke on (`now` is the tick), the ghost at the recent pace.
-    private func progressBar(now: Date?) -> some View {
-        let progress = session.round.target.isEmpty ? 0 : Double(session.round.typed.count) / Double(session.round.target.count)
-        let ghost = now.flatMap { session.ghost(now: $0) }
-        // Placed where it will be at the next tick and moved there linearly, so it is exact at every instant.
-        let shown = now.flatMap { session.ghost(now: reduceMotion ? $0 : $0.addingTimeInterval(0.5)) }
-        let side = ghost.map { progress >= $0 ? ", por delante de tu marca" : ", por detrás de tu marca" } ?? ""
-        return GeometryReader { g in
-            ZStack(alignment: .leading) {
-                Capsule().fill(border)
-                Capsule().fill(LinearGradient(colors: [G.pink, G.neon], startPoint: .leading, endPoint: .trailing))
-                    .frame(width: g.size.width * progress)
-                    .shadow(color: G.neon.opacity(0.8), radius: 6)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: progress)
-            }
-            .overlay(alignment: .leading) {
-                if let shown {
-                    RoundedRectangle(cornerRadius: 1).fill(G.fg.opacity(0.5))
-                        .frame(width: 2, height: 12)
-                        .offset(x: (g.size.width - 2) * shown)
-                        .animation(reduceMotion ? nil : .linear(duration: 0.5), value: shown)
-                        .accessibilityHidden(true)
-                }
-            }
-        }
-        .frame(height: 4)
-        .accessibilityElement()
-        .accessibilityLabel("Progreso")
-        .accessibilityValue("\(Int((progress * 100).rounded())) por ciento" + side)
     }
 
     private func results(_ r: RoundResult) -> some View {
@@ -540,12 +397,12 @@ struct TyperView: View {
                 Rectangle().fill(border).frame(width: 1).padding(.vertical, 6).accessibilityHidden(true)
                 Grid(alignment: .leading, horizontalSpacing: 40, verticalSpacing: 22) {
                     GridRow {
-                        cell("\(accuracy)%", "precisión", spoken: "\(accuracy) por ciento de precisión")
-                        cell("\(seconds)s", "tiempo", spoken: "\(seconds) segundos")
+                        StatCell("\(accuracy)%", "precisión", spoken: "\(accuracy) por ciento de precisión")
+                        StatCell("\(seconds)s", "tiempo", spoken: "\(seconds) segundos")
                     }
                     GridRow {
-                        cell("\(session.round.correct)", "correctas", spoken: "\(session.round.correct) correctas")
-                        cell("\(session.round.errors)", "errores", G.neon, spoken: "\(session.round.errors) errores")
+                        StatCell("\(session.round.correct)", "correctas", spoken: "\(session.round.correct) correctas")
+                        StatCell("\(session.round.errors)", "errores", G.neon, spoken: "\(session.round.errors) errores")
                     }
                 }
                 .padding(.leading, 36)
@@ -690,13 +547,171 @@ struct TyperView: View {
         .accessibilityValue("entre \(Int(lo.rounded())) y \(Int(hi.rounded())) palabras por minuto, con un bajón a los \(dipSeconds) segundos"
                             + (consistency.map { ". Regularidad: \($0) por ciento" } ?? ""))
     }
+}
 
-    private func cell(_ value: String, _ caption: String, _ color: Color = G.pink, size: CGFloat = 30, spoken: String) -> some View {
+/// A value over its caption: the live stats and the results grid.
+private struct StatCell: View {
+    let value: String, caption: String, color: Color, size: CGFloat, spoken: String
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    init(_ value: String, _ caption: String, _ color: Color = G.pink, size: CGFloat = 30, spoken: String) {
+        (self.value, self.caption, self.color, self.size, self.spoken) = (value, caption, color, size, spoken)
+    }
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(G.mono(size).bold()).foregroundStyle(color)
-            Text(caption).font(.system(size: 12, design: .rounded)).foregroundStyle(muted)
+            Text(caption).font(.system(size: 12, design: .rounded)).foregroundStyle(G.muted(contrast))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
+    }
+}
+
+/// The round's text around the cursor: three sharp lines, the line before and after blurred, the rest hidden.
+private struct RoundText: View {
+    let session: Session
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let target = Array(session.round.target), typed = Array(session.round.typed)
+        let lines = wrapLines(session.round.target, width: G.charsPerLine)
+        let window = lineWindow(lines, cursor: typed.count)
+        let smooth = session.smoothCaret
+        let line = { (i: Int, dimmed: Bool) in
+            TextLine(runs: markRuns(target, typed: typed, in: lines[i]).map { TextLine.Run(text: String(target[$0.range]), mark: $0.mark) },
+                     caret: smooth && !dimmed && lines[i].contains(typed.count) ? typed.count - lines[i].lowerBound : nil,
+                     blockCursor: !smooth, dimmed: dimmed, contrast: contrast, reduceMotion: reduceMotion)
+                .equatable()
+        }
+        VStack(alignment: .leading, spacing: 8) {
+            if let before = window.before { line(before, true) }
+            ForEach(window.focus, id: \.self) { line($0, false) }
+            if let after = window.after { line(after, true) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// One line of the round. Equatable, with everything it draws from in its properties, so a keystroke redraws the line
+/// it changes and skips the others.
+private struct TextLine: View, Equatable {
+    struct Run: Equatable { var text: String; var mark: Mark }
+    /// The line as runs of characters drawn alike: one styled string per run, since one per character cost most of a keystroke.
+    let runs: [Run]
+    /// Column of the sliding caret while it is on this line.
+    let caret: Int?
+    /// The cursor character carries its own pink block: the sliding caret is off.
+    let blockCursor: Bool
+    let dimmed: Bool
+    let contrast: ColorSchemeContrast
+    let reduceMotion: Bool
+
+    var body: some View {
+        let line = Text(styled).font(G.mono(G.textSize)).lineLimit(1).fixedSize()
+        if dimmed {
+            line.blur(radius: 1.5).opacity(contrast == .increased ? 0.7 : 0.45).accessibilityHidden(true)
+        } else {
+            line.background {
+                // The caret behind the current character, placed with the monospaced advance; it slides along its line (S11),
+                // and an 80 ms slide retargeted on each keystroke is never behind the typing (S12). One caret per line:
+                // moving to another line (or scrolling the window) shows a new one, so it jumps.
+                if let caret {
+                    Bar(x: CGFloat(caret) * G.advance, width: G.advance, radius: 3, colors: [G.pink], slide: reduceMotion ? nil : .easeOut(0.08))
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+    }
+
+    private var styled: AttributedString {
+        var out = AttributedString()
+        for run in runs {
+            var a = AttributedString(run.text)
+            switch run.mark {
+            case .correct: a.foregroundColor = G.fg
+            case .wrong:
+                a.foregroundColor = G.neon
+                a.backgroundColor = G.neon.opacity(0.2)
+            case .cursor:
+                a.foregroundColor = G.bg
+                if blockCursor { a.backgroundColor = G.pink }
+            case .pending: a.foregroundColor = G.muted(contrast).opacity(contrast == .increased ? 0.8 : 0.5)
+            }
+            out += a
+        }
+        return out
+    }
+}
+
+/// The source of the quote under the cursor.
+private struct RoundSource: View {
+    let session: Session
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        if let source = session.round.source {
+            Text("— \(source)").font(.system(size: 12, design: .rounded)).foregroundStyle(G.muted(contrast))
+        }
+    }
+}
+
+/// Live WPM and accuracy over the progress bar.
+private struct RoundStats: View {
+    let session: Session
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        // Redraw twice a second so WPM and the ghost keep moving while you pause; idle when hidden or not started.
+        if session.visible, session.round.live() != nil {
+            TimelineView(.periodic(from: .now, by: 0.5)) { context in
+                VStack(alignment: .leading, spacing: 20) {
+                    liveStats(session.round.live(now: context.date))
+                    progressBar(now: context.date)
+                }
+            }
+        } else {
+            liveStats(session.round.live())
+            progressBar(now: nil)
+        }
+    }
+
+    private func liveStats(_ stats: (wpm: Double, accuracy: Double)?) -> some View {
+        HStack(alignment: .bottom, spacing: 28) {
+            StatCell(stats.map { "\(Int($0.wpm.rounded()))" } ?? "—", "ppm", size: 28,
+                     spoken: stats.map { "\(Int($0.wpm.rounded())) palabras por minuto" } ?? "Palabras por minuto: sin datos")
+            StatCell(stats.map { "\(Int(($0.accuracy * 100).rounded()))%" } ?? "—", "precisión", size: 28,
+                     spoken: stats.map { "\(Int(($0.accuracy * 100).rounded())) por ciento de precisión" } ?? "Precisión: sin datos")
+        }
+    }
+
+    /// The typed fraction and, from the first keystroke on (`now` is the tick), the ghost at the recent pace.
+    private func progressBar(now: Date?) -> some View {
+        let progress = session.round.target.isEmpty ? 0 : Double(session.round.typed.count) / Double(session.round.target.count)
+        let ghost = now.flatMap { session.ghost(now: $0) }
+        // Placed where it will be at the next tick and moved there linearly, so it is exact at every instant.
+        let shown = now.flatMap { session.ghost(now: reduceMotion ? $0 : $0.addingTimeInterval(0.5)) }
+        let side = ghost.map { progress >= $0 ? ", por delante de tu marca" : ", por detrás de tu marca" } ?? ""
+        return GeometryReader { g in
+            ZStack {
+                Capsule().fill(G.border(contrast))
+                // Radius 2 is half the bar: a capsule.
+                Bar(x: 0, width: g.size.width * progress, radius: 2, colors: [G.pink, G.neon], glow: G.neon.opacity(0.8),
+                    slide: reduceMotion ? nil : .easeOut(0.08))
+            }
+            .overlay {
+                if let shown {
+                    Bar(x: (g.size.width - 2) * shown, width: 2, radius: 1, colors: [G.fg.opacity(0.5)], slide: reduceMotion ? nil : .linear(0.5))
+                        .frame(height: 12)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .frame(height: 4)
+        .accessibilityElement()
+        .accessibilityLabel("Progreso")
+        .accessibilityValue("\(Int((progress * 100).rounded())) por ciento" + side)
     }
 }

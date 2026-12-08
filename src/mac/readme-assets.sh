@@ -5,6 +5,6 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 bin=$(mktemp -d)/readme-assets
-swiftc Sources/AiberTyper/{Typing,Round,KeyStats,Session,HotKey,Keys,TyperView,SettingsView}.swift Sources/AiberTyper/Texts*.swift \
+swiftc Sources/AiberTyper/{Typing,Round,KeyStats,Session,HotKey,Keys,Bar,TyperView,SettingsView}.swift Sources/AiberTyper/Texts*.swift \
     readme-assets/*.swift -o "$bin"
 "$bin" ../../docs/assets "$@"
