@@ -17,15 +17,17 @@ AiberTyper is a macOS menu bar app for typing practice. The user presses a globa
 |------|------|
 | `src/mac/` | The Mac app: `Package.swift`, `Sources/`, `Tests/`, and its scripts `build.sh`, `test.sh`, `bench.sh`, `export-shared.sh`, `readme-assets.sh`. Scripts run from any directory; builds land in the root `build/`. |
 | `src/windows/` | The Windows app, a Go module (`go.mod`), with `build.sh` and `test.sh`. |
-| `src/mac/Sources/AiberTyper/main.swift` | `AppDelegate`: status item and menu, the floating `NSPanel`, the local key monitor (performs `PanelKey`), the import dialogs, the shortcut dialog. |
+| `src/mac/Sources/AiberTyper/main.swift` | `AppDelegate`: status item and menu, the floating `NSPanel` (built at the first show), the local key monitor (performs `PanelKey`), the import dialogs, the shortcut dialog. |
 | `src/mac/Sources/AiberTyper/Session.swift` | `@Observable` state: the current `Round`, its saved result and record, collection picker, favorites, history. |
 | `src/mac/Sources/AiberTyper/Round.swift` | `Round`: one attempt at a text. Typing rules (dead keys, corrected errors), live score, current source, and the `strokes` that `KeyStats` learns from. No history or settings. |
 | `src/mac/Sources/AiberTyper/KeyStats.swift` | `KeyStats`: hits and misses per key and pair, weak keys and pairs, the Spanish tips, and the quote weight for adaptive practice. Mac only, no Go port. |
 | `src/mac/Sources/AiberTyper/TyperView.swift` | SwiftUI views: typing, picker, results. Palette `G` lives here. |
+| `src/mac/Sources/AiberTyper/Bar.swift` | `Bar`: the caret, the progress fill and the ghost, drawn and slid by Core Animation layers (`BarView`); SwiftUI shapes in the README renders. |
 | `src/mac/Sources/AiberTyper/SettingsView.swift` | Settings window (menu bar **Ajustes…**, ⌘,): Ajustes, Colecciones, Historial and Análisis tabs. Mac only for now. |
 | `src/mac/Sources/AiberTyper/Typing.swift` | Pure logic: `Lang`, `Quote`, `Collection` (JSON parse and load), `History`, `wrapLines`, `lineWindow`, `pickQuotes`, `charsFor`. |
 | `src/mac/Sources/AiberTyper/HotKey.swift` | `HotKey` model, Carbon hot key registration. |
 | `src/mac/Sources/AiberTyper/Keys.swift` | `PanelKey(event:picking:)`: what each key does in the typing view and in the picker. |
+| `src/mac/Sources/AiberTyper/KeyInput.swift` | `KeyInput`: the view that gets the panel's keystrokes and composes them into the round's text, as a text field would. |
 | `src/mac/Sources/AiberTyper/Texts.swift`, `Texts+*.swift` | Built-in sentences: General, Stoicism, Programming, The Art of War, Cinema and Cult Books (es/en, each themed quote with its source). |
 | `src/mac/Tests/main.swift` | Self-check with `assert`s. No XCTest. |
 | `src/mac/export-shared.sh`, `src/mac/export/main.swift` | Export from the Swift code into `src/windows/shared/`: built-in collections, Unicode tables, test vectors. |
@@ -45,7 +47,7 @@ AiberTyper is a macOS menu bar app for typing practice. The user presses a globa
 
 ## Commands
 
-- `src/mac/test.sh`: compiles `Typing`, `Round`, `KeyStats`, `Session`, `HotKey`, `Keys`, `Texts*` and `src/mac/Tests/main.swift` with `swiftc` and runs the self-check. Must print `self-check OK`.
+- `src/mac/test.sh`: compiles `Typing`, `Round`, `KeyStats`, `Session`, `HotKey`, `Keys`, `KeyInput`, `Bar`, `Texts*` and `src/mac/Tests/main.swift` with `swiftc` and runs the self-check. Must print `self-check OK`.
 - `src/mac/build.sh`: `swift build -c release` and assembles `build/AiberTyper.app` (ad-hoc signed). Optional env: `VERSION`, `UNIVERSAL=1` (arm64 + x86_64), `SIGN_IDENTITY` (Developer ID, hardened runtime).
 - `install/cask.sh <version> <sha256> [notarized 0|1, default 0]`: prints the Homebrew cask; `install/test-cask.sh` checks it (run in CI). Unnotarized casks strip the quarantine flag in `postflight_steps`.
 - `install/install.sh`: one-line installer (`curl -fsSL https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/install/install.sh | bash`); downloads the latest release zip into `/Applications` and opens it. curl sets no quarantine flag, so unnotarized builds open too.
@@ -55,7 +57,8 @@ AiberTyper is a macOS menu bar app for typing practice. The user presses a globa
 - `src/mac/bench.sh`: builds the app and benchmarks it end to end (about a minute, no permissions needed); fails when it is over budget. Run it **only** when a change could affect performance: the typing view, rendering, timers or `TimelineView`, the key monitor or text input, history or collection loading, anything kept in memory. Do not run it after every change (docs, texts, tests, scripts). Quote the table before and after the change. CI runs it in the `bench` job.
   - `src/mac/bench/main.swift` launches the app binary with `--bench` (temporary history and `aiber-bench` defaults, deleted on exit; the harness fails if the user's `history.json` changes or the temporary folder survives), drives it through stdin (`show`, `type <wpm>`, `hide`; `runBench` in `main.swift`) and prints CPU (`proc_pid_rusage`), RAM (phys footprint), wakeups, energy and GPU time (IOKit) per phase.
   - Budgets (top of the output code): idle CPU ≤ 1 %, idle wakeups ≤ 5/s, typing CPU ≤ 20 %, RAM peak ≤ 50 MB. Raise one only with the user's approval.
-  - The app draws through WindowServer, so its own GPU time is usually 0; the WindowServer column covers the whole screen. Do not touch the panel during a run: a round under 100 % accuracy fails it. `xctrace` crashes on this Mac (macOS 26.6.2); profile with `sample <pid> 20 1`.
+  - The numbers follow the screen: a frame of animation costs CPU, and a 120 Hz screen draws twice as many as a 60 Hz one. Compare two builds on the same screen, one run of each in turn.
+  - The app draws through WindowServer, so its own GPU time is usually 0; the WindowServer column covers the whole screen. Do not touch the panel during a run, and keep the screen unlocked and the panel frontmost: a round under 100 % accuracy or left unfinished fails it. `xctrace` crashes on this Mac (macOS 26.6.2); profile with `sample <pid> 20 1`.
 - `src/windows/build.sh`: cross-compiles `build/windows/AiberTyper.exe` from this Mac (Go only). `src/windows/test.sh` runs the Go tests here; from `src/windows`, `GOOS=windows go vet ./typer ./bench` and `GOOS=windows go build ./app` check the Windows-only code.
 - `src/mac/export-shared.sh`: regenerates `src/windows/shared/`. Run it after any change to `Texts*.swift`, `Typing.swift` or `Round.swift`, and commit the result.
 - `swift test` does not work here. Command Line Tools lack the swift-testing macro plugin. Do not add XCTest or `@Test` without checking that first.
@@ -75,9 +78,12 @@ Say in the report that the app was restarted and with which build. The user has 
 
 ## Architecture notes
 
-- **Keys**: `AppDelegate` installs a local `keyDown` monitor that only handles events from the panel and performs what `PanelKey(event:picking:)` (`Keys.swift`) returns. That mapping holds every key rule: Escape, Tab, ⇧Tab and Return; arrows, Home/End and PageUp/PageDown swallowed so they never reach the hidden field; and, while the picker is open, every key goes to the picker. Change key behavior there and test it with `keyEvent()` in `src/mac/Tests/main.swift`.
-- **Text input**: a hidden `TextField` (1×1, opacity 0.01) receives the keystrokes so accents and ñ compose like a normal field. The text is `session.round.typed`; every change goes through `session.type`, which saves the finished round.
-- **Focus rule**: every click handler goes through `act()` in `TyperView`, which hands focus back to the hidden field. A button that skips `act()` breaks typing until the panel reopens.
+- **Keys**: `AppDelegate` installs a local `keyDown` monitor that only handles events from the panel and performs what `PanelKey(event:picking:)` (`Keys.swift`) returns. That mapping holds every key rule: Escape, Tab, ⇧Tab and Return; arrows, Home/End and PageUp/PageDown swallowed so they never reach the key input; and, while the picker is open, every key goes to the picker. A key the panel handles itself also ends a pending accent (`KeyInput.discardComposition`), so the round it starts gets none of it. Change key behavior there and test it with `keyEvent()` in `src/mac/Tests/main.swift`.
+- **Text input**: `KeyInput` (a 1×1 `NSView` in the card's top-left corner, an `NSTextInputClient`) receives the keystrokes, so accents, ñ, the accent menu of a key held down and input methods compose as in a text field. It holds no typed text: it reads `session.round.typed` and sends every change through `session.type`, which saves the finished round; text still composing (a pending accent) reaches the round only once confirmed. It replaced a hidden SwiftUI `TextField` that took half the CPU of each keystroke (TextKit, text checking, and a new layout of the card for every change of its text): do not bring a text field back.
+- **Focus**: click handlers need no focus code. `show()` makes `KeyInput` first responder and the key monitor does it again before it passes a key on, so typing works whatever was clicked last.
+- **Keystroke cost** (about 6 ms of CPU on an M2, 19 before these rules): a keystroke evaluates `RoundText`, `RoundSource` and `RoundStats`, views of their own in `TyperView.swift`, and of the text lines only the `TextLine` that changed (`Equatable`: everything a line draws from is one of its properties). `TyperView.typing` must not read `session.round`, or every key evaluates the whole card again.
+- **Slides**: the caret, the progress fill and the ghost are `Bar`s, Core Animation layers that the window server moves (additive animations, so slides that overlap add up as SwiftUI's do). Do not animate the typing view with SwiftUI's `.animation`: every frame of one lays the card out and commits it again, about 0.5 ms each, twice as often on a 120 Hz screen, and the ghost moves for the whole round. `BarView` builds the layers SwiftUI builds for the same shapes (continuous corners, each edge on the nearest pixel, gradient stops blended in Oklab, the glow from the outline). `ImageRenderer` cannot draw AppKit views, so in the README renders (`settled`) the same `Bar` is a SwiftUI shape.
+- **Panel**: `AppDelegate.panel` is nil until the first `show()` builds it (`makePanel`). Launched at login and not opened yet, the app is its menu bar icon alone: 12 MB instead of 23 and half the launch CPU; the first open takes about 60 ms more.
 - **Picker**: state lives in `Session` (`picking`, `filter`, `selection`, `matches`). `matches` is the filtered list with favorites first. Filtering uses `localizedStandardContains` (case and accent insensitive).
 - **Live stats**: `TimelineView` ticks twice a second only while the panel is visible and a round has started. Keep that cost; do not add timers.
 - **Manual wrap**: text is wrapped by hand, using the monospaced advance of SF Mono (`G.mono`; UI text uses SF Pro Rounded). `G.charsPerLine` is computed once. A proportional font would need real text layout measurement.
@@ -130,7 +136,8 @@ The Swift code is the reference; `src/windows/` follows it. For every change, ke
 
 - New logic: write the assert in `src/mac/Tests/main.swift` first, see it fail, then implement. Test through public functions, never internal storage.
 - UI behavior (clicks, focus, key handling, layout) is not covered by the self-check. Verify it in the rebuilt app and say clearly what was and was not checked.
-- Known untested areas: mouse interaction of the picker and buttons, hover highlight and pointing-hand cursor reset (when a button disappears or the panel loses key), and very long collection lists (the picker has no scroll).
+- Known untested areas: mouse interaction of the picker and buttons, hover highlight and pointing-hand cursor reset (when a button disappears or the panel loses key), very long collection lists (the picker has no scroll), and real dead keys, the accent menu and input methods (the self-check calls `KeyInput` as AppKit does; nothing presses a key).
+- To compare how two builds look, capture the panel from inside the app with `CGWindowListCreateImage` (through `dlsym`; an app's own windows need no screen recording permission) in the same state of both and compare the pixels.
 
 ## Git
 

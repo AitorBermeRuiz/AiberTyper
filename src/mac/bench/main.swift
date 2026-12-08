@@ -127,8 +127,9 @@ precondition(!FileManager.default.fileExists(atPath: benchDir), "the app left it
 
 func mb(_ bytes: UInt64) -> String { String(format: "%.1f", Double(bytes) / 1_048_576) }
 
-// Budgets: the run fails when the app gets heavier than this. A baseline on an M2 is about 0.05% CPU and 2 wakeups/s idle,
-// 9% CPU typing and 30 MB. Idle covers the steady phases only: the first one still holds the launch settling down.
+// Budgets: the run fails when the app gets heavier than this. A baseline on an M2 is about 0.05% CPU and 1 to 2 wakeups/s idle,
+// 6% CPU typing and 31 MB at the peak (12 MB until the panel first opens). Idle covers the steady phases only: the first
+// one still holds the launch settling down.
 let idlePhases: Set = ["panel open, not typing", "results on screen", "idle, hidden after a round"]
 let idleCPU = 1.0, idleWakeups = 5.0, typingCPU = 20.0, ramMB = 50.0
 var over: [String] = []
