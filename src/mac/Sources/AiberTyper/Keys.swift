@@ -3,14 +3,14 @@ import Carbon
 
 /// What a key pressed in the panel does. AppDelegate performs it; the footer hints in TyperView list these keys.
 enum PanelKey: Equatable {
-    /// Typing view: the hidden field gets the key.
+    /// Typing view: the key input gets the key.
     case pass
-    /// Swallowed: reaches neither the field nor the picker.
+    /// Swallowed: reaches neither the key input nor the picker.
     case ignore
     case hide, openPicker, toggleLanguage, newRound
     /// ⌘, in both views, as in any Mac app.
     case settings
-    // Picker: every key lands here, never in the hidden field.
+    // Picker: every key lands here, never in the key input.
     case closePicker, choose, delete, favorite, importCollections
     case move(Int)
     case filter(String)
@@ -27,7 +27,7 @@ enum PanelKey: Equatable {
             case kVK_Tab where event.modifierFlags.contains(.shift): self = .openPicker
             case kVK_Tab: self = .toggleLanguage
             case kVK_Return, kVK_ANSI_KeypadEnter: self = .newRound
-            // Moving the caret inside the hidden field would desync it from the cursor drawn on screen.
+            // The caret stays at the end of the typed text, where the cursor is drawn: keys that would move it do nothing.
             case kVK_LeftArrow, kVK_RightArrow, kVK_UpArrow, kVK_DownArrow, kVK_Home, kVK_End, kVK_PageUp, kVK_PageDown, kVK_ForwardDelete: self = .ignore
             default: self = .pass
             }
