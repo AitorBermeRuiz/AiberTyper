@@ -88,14 +88,20 @@ try app.run()
 var last = sample(app.processIdentifier, start: start)
 
 /// Samples every 0.5 s until `seconds` pass, or until the app answers when `seconds` is nil. Returns the answer.
+/// With `settle`, it goes on after the answer until a 0.5 s sample uses under 1% CPU (the idle budget), for at most
+/// 5 s: what the app still does after answering belongs to this phase, not to the idle one after it.
 @discardableResult
-func phase(_ name: String, send command: String? = nil, seconds: Double? = nil) -> String? {
+func phase(_ name: String, send command: String? = nil, seconds: Double? = nil, settle: Bool = false) -> String? {
     if let command { input.fileHandleForWriting.write(Data((command + "\n").utf8)) }
-    var samples = [last], reply: String?
+    var samples = [last], reply: String?, answered = 0
     let begin = Date()
     while true {
-        if seconds == nil, let line = replies.pop() { reply = line; break }
+        if seconds == nil, reply == nil, let line = replies.pop() { reply = line; answered = samples.count }
         if let seconds, Date().timeIntervalSince(begin) >= seconds { break }
+        if reply != nil {
+            guard settle, samples.count - answered < 10 else { break }
+            if samples.count > answered, let a = samples.dropLast().last, let b = samples.last, (b.cpu - a.cpu) / (b.t - a.t) < 0.01 { break }
+        }
         precondition(Date().timeIntervalSince(begin) < 300, "\(name): the app did not answer in 5 minutes")
         Thread.sleep(forTimeInterval: 0.5)
         samples.append(sample(app.processIdentifier, start: start))
@@ -110,7 +116,8 @@ let ready = phase("launch (until ready)") ?? ""
 precondition(ready.hasPrefix("ready "), "the app did not start in bench mode: \(ready)")
 let benchDir = String(ready.dropFirst("ready ".count))
 phase("idle, panel hidden", seconds: 10)
-phase("open panel", send: "show")
+// The panel is built at the first show: it settles in this phase.
+phase("open panel", send: "show", settle: true)
 phase("panel open, not typing", seconds: 5)
 let typed = phase("typing a round at 80 wpm", send: "type 80") ?? ""
 // The keystrokes go through the panel's hidden field: an unfinished round means they never reached it, and accuracy
