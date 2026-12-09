@@ -27,6 +27,8 @@ Pulsa <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>T</kbd> (<kbd>Alt+Shift+T</kbd> en Wind
 
 <p><a href="README.md">English</a> &bull; <strong>Español</strong></p>
 
+<a href="https://github.com/Gentleman-Programming/gentle-ai"><img width="220" src="https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/docs/assets/brand/built-with-gentle-ai.png" alt="Built with Gentle-AI" /></a>
+
 </div>
 
 ---
