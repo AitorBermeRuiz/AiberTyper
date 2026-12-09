@@ -50,7 +50,7 @@ AiberTyper is a macOS menu bar app for typing practice. The user presses a globa
 - `src/mac/test.sh`: compiles `Typing`, `Round`, `KeyStats`, `Session`, `HotKey`, `Keys`, `KeyInput`, `Bar`, `Texts*` and `src/mac/Tests/main.swift` with `swiftc` and runs the self-check. Must print `self-check OK`.
 - `src/mac/build.sh`: `swift build -c release` and assembles `build/AiberTyper.app` (ad-hoc signed). Optional env: `VERSION`, `UNIVERSAL=1` (arm64 + x86_64), `SIGN_IDENTITY` (Developer ID, hardened runtime).
 - `install/cask.sh <version> <sha256> [notarized 0|1, default 0]`: prints the Homebrew cask; `install/test-cask.sh` checks it (run in CI). Unnotarized casks strip the quarantine flag in `postflight_steps`.
-- `install/install.sh`: one-line installer (`curl -fsSL https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/install/install.sh | bash`); downloads the latest release zip into `/Applications` and opens it. curl sets no quarantine flag, so unnotarized builds open too.
+- `install/install.sh`: one-line installer (`curl -fsSL https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.sh | bash`); downloads the latest release zip into `/Applications` and opens it. curl sets no quarantine flag, so unnotarized builds open too.
 - CI: `.github/workflows/ci.yml` (PRs and `main`: self-check, universal build, `install/test-cask.sh`). `.github/workflows/release.yml` (tags `v*`: build, optional sign and notarize, optional SignPath signing of the Windows exe, GitHub release, tap update). Secrets are listed in `README.md`.
 - `design/mockups.sh`: renders the mockups.
 - `src/mac/readme-assets.sh`: renders `docs/assets` from the real `TyperView` and `SettingsView` with a temporary history, key stats and settings (about two minutes; each demo round is typed in real time). `src/mac/readme-assets.sh banners` renders the banners only; `src/mac/readme-assets.sh coach` renders only the typing coach screenshots, in seconds (`tip.png` and `analysis.png`: key stats seeded through `KeyStats.learn`, and one round typed on a clock the harness passes in). Re-run it when the UI changes.
@@ -141,7 +141,7 @@ The Swift code is the reference; `src/windows/` follows it. For every change, ke
 
 ## Git
 
-- Remote: public `github.com/AitorBermeRuiz/AitorTyper`, default branch `main`. Work goes through branches and pull requests.
+- Remote: public `github.com/AitorBermeRuiz/AiberTyper`, default branch `main`. Work goes through branches and pull requests.
 - `main` ruleset: PR required, linear history, required check `check` (the `ci.yml` job). Merge with squash or rebase; update a PR branch by rebasing, never with GitHub's "Update branch" merge.
 - Homebrew tap: `github.com/AitorBermeRuiz/homebrew-tap`, `Casks/aibertyper.rb` is written by the release workflow from `install/cask.sh`. To fix a published cask, change `install/cask.sh` and release a patch tag; the workflow rewrites the cask.
 - License: MIT (`LICENSE`). Vendored skills in `.agents/skills/` keep their upstream MIT `LICENSE` files.

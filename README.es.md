@@ -8,8 +8,8 @@
 Pulsa <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>T</kbd> (<kbd>Alt+Shift+T</kbd> en Windows) desde cualquier sitio, escribe una cita y mira tus palabras por minuto y tu precisión. Luego, vuelve al trabajo.</p>
 
 <p>
-<a href="https://github.com/AitorBermeRuiz/AitorTyper/releases"><img src="https://img.shields.io/github/v/release/AitorBermeRuiz/AitorTyper?style=for-the-badge&labelColor=1B1113&color=F497A9" alt="Versión"></a>
-<a href="https://github.com/AitorBermeRuiz/AitorTyper/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AitorBermeRuiz/AitorTyper/ci.yml?branch=main&style=for-the-badge&labelColor=1B1113&color=F497A9&label=CI" alt="CI"></a>
+<a href="https://github.com/AitorBermeRuiz/AiberTyper/releases"><img src="https://img.shields.io/github/v/release/AitorBermeRuiz/AiberTyper?style=for-the-badge&labelColor=1B1113&color=F497A9" alt="Versión"></a>
+<a href="https://github.com/AitorBermeRuiz/AiberTyper/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AitorBermeRuiz/AiberTyper/ci.yml?branch=main&style=for-the-badge&labelColor=1B1113&color=F497A9&label=CI" alt="CI"></a>
 <img src="https://img.shields.io/badge/macOS-14%2B-E83A59?style=for-the-badge&labelColor=1B1113" alt="macOS 14 o posterior">
 <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-E83A59?style=for-the-badge&labelColor=1B1113" alt="Windows 10 u 11">
 <img src="https://img.shields.io/badge/Swift-sin%20dependencias-E83A59?style=for-the-badge&labelColor=1B1113" alt="Swift, sin dependencias">
@@ -106,7 +106,7 @@ Estas cifras están vigiladas, no medidas una sola vez: los jobs `bench` (macOS)
 En el Terminal (macOS 14 Sonoma o posterior):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/install/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.sh | bash
 ```
 
 Descarga la última versión en Aplicaciones y la abre. Vuelve a ejecutarlo para actualizar.
@@ -128,7 +128,7 @@ Desde Homebrew 6, los casks de taps de terceros solo se cargan después de confi
 <details>
 <summary><b>A mano</b></summary>
 
-Descarga `AiberTyper-<versión>.zip` desde [Releases](https://github.com/AitorBermeRuiz/AitorTyper/releases), descomprímelo y mueve `AiberTyper.app` a Aplicaciones. Las compilaciones aún no están notarizadas por Apple, así que una app descargada con el navegador necesita esto una vez antes de abrirse (el script y Homebrew lo hacen por ti):
+Descarga `AiberTyper-<versión>.zip` desde [Releases](https://github.com/AitorBermeRuiz/AiberTyper/releases), descomprímelo y mueve `AiberTyper.app` a Aplicaciones. Las compilaciones aún no están notarizadas por Apple, así que una app descargada con el navegador necesita esto una vez antes de abrirse (el script y Homebrew lo hacen por ti):
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/AiberTyper.app
@@ -141,7 +141,7 @@ xattr -dr com.apple.quarantine /Applications/AiberTyper.app
 En PowerShell (Windows 10 u 11), sin permisos de administrador:
 
 ```powershell
-irm https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/install/install.ps1 | iex
+irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.ps1 | iex
 ```
 
 Instala la última versión solo para tu usuario, en `%LOCALAPPDATA%\Programs\AiberTyper`, añade **Aiber Typer** al menú Inicio y la abre. Vuelve a ejecutarlo para actualizar.
@@ -151,9 +151,9 @@ Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación
 <details>
 <summary><b>Desinstalar, abrir al iniciar sesión, a mano</b></summary>
 
-- Desinstalar (tu historial y tus colecciones se quedan): `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/install/install.ps1))) -Uninstall`
+- Desinstalar (tu historial y tus colecciones se quedan): `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.ps1))) -Uninstall`
 - Para abrirla al iniciar sesión, pon un acceso directo a `%LOCALAPPDATA%\Programs\AiberTyper\AiberTyper.exe` en `shell:startup`.
-- A mano: descarga `AiberTyper-<versión>-windows-x64.zip` desde [Releases](https://github.com/AitorBermeRuiz/AitorTyper/releases), descomprímelo donde quieras y ejecuta `AiberTyper.exe`. Aún no está firmada, así que SmartScreen puede avisar de un archivo descargado con el navegador: **Más información** → **Ejecutar de todas formas**. El Control inteligente de aplicaciones (Windows 11) bloquea las apps sin firmar y no deja ejecutarlas de todas formas.
+- A mano: descarga `AiberTyper-<versión>-windows-x64.zip` desde [Releases](https://github.com/AitorBermeRuiz/AiberTyper/releases), descomprímelo donde quieras y ejecuta `AiberTyper.exe`. Aún no está firmada, así que SmartScreen puede avisar de un archivo descargado con el navegador: **Más información** → **Ejecutar de todas formas**. El Control inteligente de aplicaciones (Windows 11) bloquea las apps sin firmar y no deja ejecutarlas de todas formas.
 - Es una app de 64 bits (x64) de unos 3 MB, sin nada más que instalar. Windows 11 en ARM la ejecuta con su emulación x64.
 
 </details>
