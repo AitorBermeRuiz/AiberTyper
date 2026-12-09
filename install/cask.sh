@@ -10,10 +10,10 @@ cask "aibertyper" do
   version "$version"
   sha256 "$sha"
 
-  url "https://github.com/AitorBermeRuiz/AitorTyper/releases/download/v#{version}/AiberTyper-#{version}.zip"
+  url "https://github.com/AitorBermeRuiz/AiberTyper/releases/download/v#{version}/AiberTyper-#{version}.zip"
   name "AiberTyper"
   desc "Typing practice from the menu bar"
-  homepage "https://github.com/AitorBermeRuiz/AitorTyper"
+  homepage "https://github.com/AitorBermeRuiz/AiberTyper"
 
   depends_on macos: :sonoma
 

@@ -1,7 +1,7 @@
 # Installs the latest AiberTyper for Windows for the current user and opens it. No administrator rights needed:
-#   irm https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/install/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.ps1 | iex
 # Uninstall (keeps your history and collections in %APPDATA%\AiberTyper):
-#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/AitorBermeRuiz/AitorTyper/main/install/install.ps1))) -Uninstall
+#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.ps1))) -Uninstall
 # PowerShell downloads carry no "downloaded from the internet" mark, so SmartScreen does not stop the unsigned exe.
 # -Zip installs from a local AiberTyper-*-windows-x64.zip instead of the latest release (CI uses it).
 param([switch]$Uninstall, [string]$Zip)
@@ -11,7 +11,7 @@ param([switch]$Uninstall, [string]$Zip)
     $ProgressPreference = 'SilentlyContinue' # Windows PowerShell 5.1 downloads slowly with the progress bar
     # Older Windows PowerShell 5.1 builds offer TLS 1.0 first, which GitHub refuses.
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    $repo = 'AitorBermeRuiz/AitorTyper'
+    $repo = 'AitorBermeRuiz/AiberTyper'
     $dir = Join-Path $env:LOCALAPPDATA 'Programs\AiberTyper'
     $exe = Join-Path $dir 'AiberTyper.exe'
     $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Aiber Typer.lnk'
