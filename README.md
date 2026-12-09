@@ -33,6 +33,12 @@ Press <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>T</kbd> (<kbd>Alt+Shift+T</kbd> on Wind
 
 ---
 
+<!-- The video is a GitHub attachment: a README plays videos uploaded through the web, not files in the repository. -->
+<div align="center">
+<video src="https://github.com/user-attachments/assets/4eb3bd5d-bddc-4017-ae46-80547b1d3c48" controls width="720"></video>
+<br/><sub>The whole app in 57 seconds, with sound. The text on screen is in Spanish.</sub>
+</div>
+
 Typing websites want a tab, an account and your attention. **Aiber Typer** is a floating panel one shortcut away: a 30 to 60 second round between two tasks, scored the honest way, and gone with <kbd>Esc</kbd>. No Dock or taskbar icon, no account, no network, and [about 12 MB of memory](#light-by-design) on macOS while it waits.
 
 <div align="center">

@@ -39,7 +39,7 @@ AiberTyper is a macOS menu bar app for typing practice. The user presses a globa
 | `examples/` | Example collections for users: `Programming.json`, and `AIProgramming.es.json` (Spanish only, 64 texts) with its readings in `AIProgramming.es.sources.md`. The self-check and the Go tests parse both. |
 | `design/brand/` | Official Aiber brand: `README.md` (palette, Logo 1B geometry), `logo.svg`, `menubar-template.svg`, `icon-1024.png` (source of the Mac and Windows icons), `brand-sheet.png`. Keep it separate from `design/mockups/`. |
 | `design/mockups/main.swift` | Design mockups rendered to `design/mockups/out/` (not in git) by `design/mockups.sh`. Reference only, not shipped. |
-| `README.md`, `README.es.md` | User-facing docs in English and Spanish: shortcuts, collection format. |
+| `README.md`, `README.es.md` | User-facing docs in English and Spanish: shortcuts, collection format. The promo video under the header is a GitHub attachment (a README plays no video from the repository); its source, `design/promo/`, is not in git. |
 | `docs/assets/` | README banner, screenshots and demo GIFs, rendered by `src/mac/readme-assets.sh` (`src/mac/readme-assets/`: the script and the banners). `banner-alt-*.png` is a spare header the owner may switch to; `tip.png` and `analysis.png` show the typing coach. |
 | `ROADMAP.md` | Known limits and work planned for later. |
 | `GLOSSARY.md` | Domain terms (round, round result, collection). Use these names in code and docs. |
