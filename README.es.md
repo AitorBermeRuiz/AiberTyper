@@ -33,6 +33,12 @@ Pulsa <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>T</kbd> (<kbd>Alt+Shift+T</kbd> en Wind
 
 ---
 
+<!-- The video is a GitHub attachment: a README plays videos uploaded through the web, not files in the repository. -->
+<div align="center">
+<video src="https://github.com/user-attachments/assets/4eb3bd5d-bddc-4017-ae46-80547b1d3c48" controls width="720"></video>
+<br/><sub>La app entera en 57 segundos, con sonido.</sub>
+</div>
+
 Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber Typer** es un panel flotante a un atajo de distancia: una ronda de 30 a 60 segundos entre dos tareas, puntuada con honestidad, y fuera con <kbd>Esc</kbd>. Sin icono en el Dock ni en la barra de tareas, sin cuenta, sin red y con [unos 12 MB de memoria](#ligera-por-diseño) en macOS mientras espera.
 
 <div align="center">
