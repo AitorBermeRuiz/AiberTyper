@@ -62,7 +62,7 @@ final class RankingState: ObservableObject {
     @Published var board: Leaderboard.Board?
     @Published var loading = false
     @Published var failed = false
-    /// The last finished round when the settings window last became key. The window outlives a close, so a round typed
+    /// The last saved round when the settings window last became key (not `session.result`, which a new round clears). The window outlives a close, so a round typed
     /// meanwhile reloads the board only then; becoming key with no new round reloads nothing.
     @Published var round: Date?
 
@@ -127,7 +127,7 @@ struct SettingsView: View {
         .background(WindowReader { login.window = $0 }.frame(width: 0, height: 0).allowsHitTesting(false))
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) {
             login.refresh(for: $0)
-            if let window = login.window, $0.object as? NSWindow === window { ranking.round = session.result?.date }
+            if let window = login.window, $0.object as? NSWindow === window { ranking.round = session.rounds.last?.date }
         }
     }
 
