@@ -39,7 +39,7 @@ Press <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>T</kbd> (<kbd>Alt+Shift+T</kbd> on Wind
 <br/><sub>The whole app in 57 seconds, with sound. The text on screen is in Spanish.</sub>
 </div>
 
-Typing websites want a tab, an account and your attention. **Aiber Typer** is a floating panel one shortcut away: a 30 to 60 second round between two tasks, scored the honest way, and gone with <kbd>Esc</kbd>. No Dock or taskbar icon, no account, no network unless you join the online ranking, and [about 12 MB of memory](#light-by-design) on macOS while it waits.
+Typing websites want a tab, an account and your attention. **Aiber Typer** is a floating panel one shortcut away: a 30 to 60 second round between two tasks, scored the honest way, and gone with <kbd>Esc</kbd>. No Dock or taskbar icon, no account, no network except the online ranking on macOS (empty your name to leave it), and [about 12 MB of memory](#light-by-design) on macOS while it waits.
 
 <div align="center">
 <img width="720" alt="A full round in Aiber Typer: the quote is typed in real time, a few typos are corrected, and the results screen shows WPM, a new record and the history chart" src="docs/assets/demo-en.gif" />
@@ -58,7 +58,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 - **A daily habit.** The results show your streak of days in a row and today's rounds against a goal of 3, and a dot on the menu bar or tray icon reminds you while today has no round yet.
 - **Learns your weak keys (macOS).** The app counts which keys and key pairs you miss or hesitate on, tells you why in a short tip, tells you when one stops being weak, shows your misses by finger and hand, and picks quotes that practise them.
 - **Bring your own texts.** Import any JSON collection and star your favorites.
-- **Online ranking (macOS, optional).** Type a name in **Ajustes → Ranking** and your best round in each language and built-in collection joins a public ranking. No account: the app sends your name and a random id of this Mac. Leave the name empty and nothing leaves your computer.
+- **Online ranking (macOS).** From your first round, your best round in each language and built-in collection joins a public ranking under a random name such as `RandomUser-3F9A1C2B`. Change it in **Ajustes → Ranking**; the new name shows up with your next round that counts. No account: the app sends the name and a random id of this Mac. Empty the name and nothing leaves your computer.
 
 <table>
 <tr>
@@ -83,7 +83,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 
 Aiber Typer waits in your menu bar all day, so it is built to cost almost nothing while it waits and little while you type.
 
-- **Native, no dependencies.** Swift and AppKit on macOS, Go and Win32 on Windows: no Electron, no web view, no runtime to install, no network requests unless you join the online ranking.
+- **Native, no dependencies.** Swift and AppKit on macOS, Go and Win32 on Windows: no Electron, no web view, no runtime to install, no network requests except the online ranking on macOS.
 - **Small.** The macOS app is 6 MB (a 1.9 MB download, Apple silicon and Intel in one); the Windows app is a single 2.6 MB `.exe` (a 1.1 MB download).
 - **Nothing built until you need it.** The panel is created the first time you open it, so an app started at login is just its menu bar icon: about 12 MB.
 - **No timers at rest.** The live stats tick twice a second only while the panel is on screen and a round has started; the streak dot updates when the day changes, not on a timer.
@@ -181,7 +181,7 @@ Then press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the t
 | **Achievement** | Something your history earns: the first round, 100, 500 and 1000 rounds, a round with no errors, a round at 50, 60, 80 or 100 WPM, a round in each language, and 7 or 30 days in a row. Nothing is stored: a copied history brings its achievements. The results show the ones a round earned as <code>LOGRO: Primera ronda, 50 ppm</code>, with the names separated by commas. |
 | **Streak** | Days in a row with at least one round, counted back from today (from yesterday while today has no round yet, so it does not read 0 every morning). The results show <code>Racha: 12 días</code> from 2 days on; **Ajustes → Historial** (macOS) also shows your best streak. While today has no round, the menu bar or tray icon carries a small dot. |
 | **Daily goal** | 3 rounds a day, fixed. The results show <code>Hoy: 2 de 3</code>, and <code>Objetivo de hoy cumplido</code> from the third on. One round a day is enough to keep the streak. |
-| **Ranking** | macOS, optional: the best round of each person in each language and built-in collection (12 rankings), top 20. Only rounds with at least 95 % accuracy count; your own collections never do. It starts empty: rounds from before you typed a name are not sent. |
+| **Ranking** | macOS: the best round of each person in each language and built-in collection (12 rankings), top 20. Only rounds with at least 95 % accuracy count; your own collections never do. You take part from your first round, under a random `RandomUser-` name until you change it; empty the name to leave. |
 | **Weak key** | macOS: a key you miss more often than your keys overall, once it has at least 20 keystrokes. A weak pair is a key you miss more right after one particular key. The recent keystrokes of a key count more than its old ones, so it stops being weak as you improve; a key you stop typing keeps its tip until you practise it again. A **slow key** is the same for time: a key you take longer on than on your keys overall, once it has 20 timed keystrokes (the time since the keystroke before; pauses over 2 s are left out). A slow pair is a key you take longer on right after one particular key. |
 | **Tip** | macOS: one sentence per weak key or pair, from what you typed instead: the key next to it, the same finger on another row, the other hand, a stretch of the index finger, a skipped letter, a missing or extra Shift or accent. Then one per slow key or pair, from where the fingers are (`Dudas en «B»: tardas un 41% más que en el resto.`): a stretch of the index finger, a key off the home row, the same finger twice, a change of row, a double letter. The worst one shows under the results, except on a round that takes a weak key or pair off the list by lowering its own miss rate: that round shows **Progreso** instead (`«P» ya no es una tecla débil.`). **Ajustes → Análisis** has the keyboard map, the miss rate of each finger and each hand, and the rest. |
 | **Adaptive practice** | macOS: quotes with more of your weak or slow keys and pairs are more likely to be picked for the next round. |
@@ -263,7 +263,7 @@ See [`examples/Programming.json`](examples/Programming.json) for a ready-to-impo
 
 ## Your data
 
-Everything stays on your computer unless you join the online ranking (macOS). Then, after each round that counts, the app sends your name, a random id of this Mac, the language, the collection, the WPM and the accuracy to the ranking server (a Cloudflare Worker, [`server/`](server/)), which keeps only your best round of each ranking. Empty the name to stop sending; to remove your rows from the server, open an issue.
+On Windows, everything stays on your computer. On macOS, after each round that counts, the app sends your name, a random id of this Mac, the language, the collection, the WPM and the accuracy to the ranking server (a Cloudflare Worker, [`server/`](server/)), which keeps only your best round of each ranking. Empty the name in **Ajustes → Ranking** to stop sending; to remove your rows from the server, open an issue.
 
 | What | Where |
 |---|---|
@@ -323,7 +323,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 - Only `AiberTyper.exe` is signed, built from this repository by the [release workflow](.github/workflows/release.yml). Every signing request is approved by hand.
 - Committers and reviewers: [Aitor Bermejo Ruiz](https://github.com/AitorBermeRuiz)
 - Approvers: [Aitor Bermejo Ruiz](https://github.com/AitorBermeRuiz)
-- Privacy: this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The installer downloads the app from GitHub; the app itself makes no network requests unless the user joins the online ranking by typing a name in **Ajustes → Ranking** (macOS).
+- Privacy: the Windows program, the one signed through SignPath, will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The installer downloads the app from GitHub; the Windows app itself makes no network requests. The macOS app sends each round that counts to the online ranking under a random name unless the user empties the name in **Ajustes → Ranking**.
 
 ## License
 

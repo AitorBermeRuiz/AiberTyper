@@ -9,7 +9,9 @@ var suites: [String] = []
 func freshDefaults() -> UserDefaults {
     let name = "aibertyper.selfcheck.\(UUID().uuidString)"
     suites.append(name)
-    return UserDefaults(suiteName: name)!
+    let defaults = UserDefaults(suiteName: name)!
+    defaults.set("", forKey: "rankingName") // test rounds never reach the real ranking
+    return defaults
 }
 
 func tempDir() -> URL {
@@ -1106,8 +1108,10 @@ assert(rankScore("  Aitor ", "art-of-war", accuracy: 0.97)
 let rankBody = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(rankScore("Aitor")!)) as! [String: Any]
 assert(Set(rankBody.keys) == ["device", "name", "lang", "collection", "wpm", "accuracy"], "POST body keys \(rankBody.keys)")
 
-// Session sends through the injected closure, only with a name, and keeps one device id.
+// Session sends through the injected closure, only with a name, and keeps one device id. A missing name is a random one,
+// so rounds count from the first; an emptied name stays empty.
 let rankDefaults = freshDefaults()
+rankDefaults.removeObject(forKey: "rankingName")
 var sent: [Leaderboard.Score] = []
 func rankRound(_ defaults: UserDefaults) {
     let s = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: defaults,
@@ -1118,10 +1122,20 @@ func rankRound(_ defaults: UserDefaults) {
     s.type(text, now: t0.addingTimeInterval(30))
     assert(s.result != nil, "the round finished")
 }
-rankRound(rankDefaults)
-assert(sent.isEmpty && rankDefaults.object(forKey: "rankingDevice") == nil, "no name: nothing sent, no device id")
+let outDefaults = freshDefaults()
+outDefaults.set("", forKey: "rankingName")
+rankRound(outDefaults)
+assert(sent.isEmpty && outDefaults.object(forKey: "rankingDevice") == nil, "no name: nothing sent, no device id")
+assert(Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: outDefaults)
+    .rankingName == "", "an emptied name stays empty")
 let named = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: rankDefaults)
-assert(named.rankingName == "", "no name by default")
+let random = named.rankingName
+assert(random.range(of: "^RandomUser-[0-9A-F]{8}$", options: .regularExpression) != nil, "a random name by default: \(random)")
+assert(Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: rankDefaults)
+    .rankingName == random, "the random name persists")
+rankRound(rankDefaults)
+assert(sent.count == 1 && sent[0].name == random, "the first round is sent under the random name \(sent)")
+sent = []
 named.rankingName = " Aitor "
 assert(rankDefaults.string(forKey: "rankingName") == " Aitor ", "the name is saved")
 assert(Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: rankDefaults)
