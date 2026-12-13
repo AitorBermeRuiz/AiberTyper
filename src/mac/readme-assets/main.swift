@@ -88,6 +88,7 @@ func makeSession(_ lang: Lang, stats: KeyStats = KeyStats()) throws -> Session {
     defaults.set(lang.rawValue, forKey: "lang")
     defaults.set("stoic", forKey: "pack")
     defaults.set(["stoic", "programming"], forKey: "favorites")
+    defaults.set("", forKey: "rankingName") // the demo rounds stay out of the real ranking
     return Session(history: history, folder: dir.appendingPathComponent("Colecciones"), defaults: defaults)
 }
 

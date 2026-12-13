@@ -17,7 +17,7 @@ import Observation
     var showsGhost: Bool { didSet { defaults.set(showsGhost, forKey: "ghost") } }
     /// The sliding caret switch in Ajustes, saved as `smoothCaret`; on unless turned off.
     var smoothCaret: Bool { didSet { defaults.set(smoothCaret, forKey: "smoothCaret") } }
-    /// The name in the online ranking, saved as `rankingName`; empty means not taking part.
+    /// The name in the online ranking, saved as `rankingName`: a random `RandomUser-` name until changed; empty means not taking part.
     var rankingName: String { didSet { defaults.set(rankingName, forKey: "rankingName") } }
     /// This Mac's ranking id, nil until the first score is sent.
     var rankingDevice: String? { defaults.string(forKey: "rankingDevice") }
@@ -61,7 +61,10 @@ import Observation
         lang = Lang(rawValue: defaults.string(forKey: "lang") ?? "") ?? .es
         showsGhost = defaults.object(forKey: "ghost") as? Bool ?? true
         smoothCaret = defaults.object(forKey: "smoothCaret") as? Bool ?? true
-        rankingName = defaults.string(forKey: "rankingName") ?? ""
+        // Saved at once, so the random name stays the same and an emptied one is never replaced.
+        let name = defaults.string(forKey: "rankingName") ?? "RandomUser-" + UUID().uuidString.prefix(8)
+        defaults.set(name, forKey: "rankingName")
+        rankingName = name
         collection = .general
         reloadCollections() // switches to the saved collection when it loads
         if roundNumber == 0 { newRound() }

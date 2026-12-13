@@ -82,5 +82,5 @@ Something the history earns by a rule: the first round result, 100, 500 and 1000
 _Avoid_: badge (the labels of the results screen are tags), trophy, medal
 
 **Ranking**:
-The online list of the best round result of each person in one language and one built-in collection, kept by the ranking server. Taking part is optional: a name in Ajustes turns it on. A person is a name plus a random device id, with no account. Only round results with at least 95 % accuracy are sent. The UI calls it "ranking".
+The online list of the best round result of each person in one language and one built-in collection, kept by the ranking server. Everyone takes part from their first round, under a random `RandomUser-` name until they change it; an empty name in Ajustes turns it off. A person is a name plus a random device id, with no account. Only round results with at least 95 % accuracy are sent. The UI calls it "ranking".
 _Avoid_: leaderboard (in UI and docs; the code type is `Leaderboard`), scoreboard, classification

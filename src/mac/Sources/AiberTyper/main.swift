@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         UserDefaults.standard.removePersistentDomain(forName: "aiber-bench")
         let defaults = UserDefaults(suiteName: "aiber-bench")!
         defaults.set(true, forKey: "welcomed") // a benchmark run gets no welcome
+        defaults.set("", forKey: "rankingName") // and sends no score to the real ranking
         return Session(history: History(url: benchDir.appendingPathComponent("history.json")), folder: benchDir.appendingPathComponent("Colecciones"),
                        defaults: defaults)
     }()
