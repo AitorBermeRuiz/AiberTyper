@@ -62,6 +62,9 @@ final class RankingState: ObservableObject {
     @Published var board: Leaderboard.Board?
     @Published var loading = false
     @Published var failed = false
+    /// The last finished round when the settings window last became key. The window outlives a close, so a round typed
+    /// meanwhile reloads the board only then; becoming key with no new round reloads nothing.
+    @Published var round: Date?
 
     @MainActor func load(lang: Lang, collection: String, device: String?) async {
         board = nil
@@ -122,7 +125,10 @@ struct SettingsView: View {
         // The window outlives a close (`isReleasedWhenClosed = false`), so a reopen or coming back
         // from System Settings only shows up as this window becoming key again, not as a new appear.
         .background(WindowReader { login.window = $0 }.frame(width: 0, height: 0).allowsHitTesting(false))
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { login.refresh(for: $0) }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) {
+            login.refresh(for: $0)
+            if let window = login.window, $0.object as? NSWindow === window { ranking.round = session.result?.date }
+        }
     }
 
     // MARK: Header
@@ -693,7 +699,7 @@ struct SettingsView: View {
                 rankingNote("Cargando…")
             }
         }
-        .task(id: "\(lang.rawValue)/\(collection)/\(named)") {
+        .task(id: "\(lang.rawValue)/\(collection)/\(named)/\(ranking.round?.timeIntervalSince1970 ?? 0)") {
             if named { await ranking.load(lang: lang, collection: collection, device: session.rankingDevice) }
         }
     }
