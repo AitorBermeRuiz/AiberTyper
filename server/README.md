@@ -70,8 +70,8 @@ npx wrangler deploy                          # prints the https://aibertyper-ran
 
 ```sh
 cd server
-npx wrangler d1 execute aibertyper-ranking --remote --command "SELECT name, lang, collection, wpm FROM scores WHERE name = '...'"
-npx wrangler d1 execute aibertyper-ranking --remote --command "DELETE FROM scores WHERE name = '...'"
+npx wrangler d1 execute aibertyper-ranking --remote --command "SELECT device, name, lang, collection, wpm FROM scores ORDER BY wpm DESC LIMIT 50"
+npx wrangler d1 execute aibertyper-ranking --remote --command "DELETE FROM scores WHERE device = '<device from the list>'"
 ```
 
-Deleting by name removes every entry of every device using that name; add `AND lang = 'es' AND collection = 'general'` to remove one entry only.
+Never paste a name into a command: names are untrusted and may hold quotes or `$(...)`. Delete by `device`, which the server only accepts as a UUID (hex digits and dashes). That removes every entry of that device; add `AND lang = 'es' AND collection = 'general'` to remove one entry only.
