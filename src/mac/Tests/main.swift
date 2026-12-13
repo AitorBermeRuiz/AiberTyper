@@ -1093,6 +1093,10 @@ func rankScore(_ name: String, _ collection: String = "general", accuracy: Doubl
                       result: RoundResult(date: t0, lang: .en, wpm: 72.4, accuracy: accuracy, seconds: 30))
 }
 assert(rankScore("") == nil && rankScore("  \n ") == nil, "no name, no score")
+// The server's name rule, in Unicode scalars: 1–24, no control (Cc) or format (Cf) characters.
+assert(rankScore(String(repeating: "a", count: 23) + "🇪🇸") == nil, "25 scalars")
+assert(rankScore(String(repeating: "a", count: 24))?.name == String(repeating: "a", count: 24), "24 scalars count")
+assert(rankScore("Ai\ttor") == nil && rankScore("\u{200B}") == nil && rankScore("Ai\u{202E}tor") == nil, "Cc and Cf refused")
 assert(rankScore("Aitor", "file:Mine.json") == nil && rankScore("Aitor", "test") == nil, "user collections never count")
 assert(rankScore("Aitor", accuracy: 0.949) == nil, "under 95 %")
 assert(rankScore("Aitor", accuracy: 0.95) != nil, "95 % counts")

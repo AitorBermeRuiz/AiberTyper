@@ -67,13 +67,10 @@ final class RankingState: ObservableObject {
         board = nil
         failed = false
         loading = true
-        do {
-            let board = try await Leaderboard.fetch(lang: lang, collection: collection, device: device)
-            self.board = board
-        } catch {
-            if Task.isCancelled { return } // a newer choice is loading
-            failed = true
-        }
+        let board = try? await Leaderboard.fetch(lang: lang, collection: collection, device: device)
+        if Task.isCancelled { return } // a newer choice is loading, or the name was emptied
+        self.board = board
+        failed = board == nil
         loading = false
     }
 }
@@ -644,6 +641,8 @@ struct SettingsView: View {
         let lang = ranking.lang ?? session.lang
         let collection = ranking.collection
             ?? (Collection.builtIn.contains { $0.id == session.collection.id } ? session.collection.id : Collection.general.id)
+        // No name, no request: nothing leaves the Mac while the user is not taking part.
+        let named = !session.rankingName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return VStack(alignment: .leading, spacing: 0) {
             section("Participar")
             line("Nombre", "Vacío: no participas. Solo cuentan las rondas de colecciones integradas con un 95 % de precisión o más.") {
@@ -654,7 +653,9 @@ struct SettingsView: View {
                     .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(muted.opacity(0.6), lineWidth: 1))
                     .frame(width: 180)
                     .onChange(of: session.rankingName) {
-                        if session.rankingName.count > 24 { session.rankingName = String(session.rankingName.prefix(24)) }
+                        // Unicode scalars, as the server counts them.
+                        let scalars = session.rankingName.unicodeScalars
+                        if scalars.count > 24 { session.rankingName = String(scalars.prefix(24)) }
                     }
             }
             HStack(alignment: .lastTextBaseline, spacing: 14) {
@@ -670,7 +671,9 @@ struct SettingsView: View {
                 choice([Lang.es.label, Lang.en.label], selected: lang == .es ? 0 : 1) { ranking.lang = $0 == 0 ? .es : .en }
             }
             .padding(.bottom, 8)
-            if let board = ranking.board {
+            if !named {
+                rankingNote("Escribe un nombre para participar y ver el ranking.")
+            } else if let board = ranking.board {
                 if board.top.isEmpty {
                     rankingNote("Todavía nadie en este ranking.")
                 } else {
@@ -690,8 +693,8 @@ struct SettingsView: View {
                 rankingNote("Cargando…")
             }
         }
-        .task(id: "\(lang.rawValue)/\(collection)") {
-            await ranking.load(lang: lang, collection: collection, device: session.rankingDevice)
+        .task(id: "\(lang.rawValue)/\(collection)/\(named)") {
+            if named { await ranking.load(lang: lang, collection: collection, device: session.rankingDevice) }
         }
     }
 

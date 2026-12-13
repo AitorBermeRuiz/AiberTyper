@@ -37,6 +37,10 @@ test("name has no control characters", () => {
   for (const name of ["Ai\ntor", "Ai\u0000tor", "Ai\ttor", "Ai\u007ftor", "Ai\u0085tor"]) assert.deepEqual(check({ name }), { error: "name" });
 });
 
+test("name has no format characters", () => {
+  for (const name of ["\u200b", "Ai\u202etor"]) assert.deepEqual(check({ name }), { error: "name" });
+});
+
 test("lang is es or en", () => {
   assert.equal(check({ lang: "en" }).ok, true);
   for (const lang of ["fr", "ES", "", undefined]) assert.deepEqual(check({ lang }), { error: "lang" });
