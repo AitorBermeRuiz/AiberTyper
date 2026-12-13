@@ -31,10 +31,13 @@ enum Leaderboard {
         let me: Row?
     }
 
-    /// The score a saved round sends, or nil when it does not count: no name, a user collection or under 95 % accuracy.
+    /// The score a saved round sends, or nil when it does not count: a name the server refuses (trimmed, 1–24 Unicode
+    /// scalars, no control or format characters), a user collection or under 95 % accuracy.
     static func score(name: String, collection: String, device: String, result: RoundResult) -> Score? {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, Collection.builtIn.contains(where: { $0.id == collection }), result.accuracy >= 0.95 else { return nil }
+        guard (1...24).contains(name.unicodeScalars.count),
+              !name.unicodeScalars.contains(where: { [.control, .format].contains($0.properties.generalCategory) }),
+              Collection.builtIn.contains(where: { $0.id == collection }), result.accuracy >= 0.95 else { return nil }
         return Score(device: device, name: name, lang: result.lang.rawValue, collection: collection, wpm: result.wpm, accuracy: result.accuracy)
     }
 

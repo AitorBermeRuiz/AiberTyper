@@ -14,7 +14,7 @@ export function validateScore(body) {
   if (typeof name !== "string") return { error: "name" };
   const trimmed = name.trim();
   const length = [...trimmed].length;
-  if (length < 1 || length > 24 || /\p{Cc}/u.test(trimmed)) return { error: "name" };
+  if (length < 1 || length > 24 || /[\p{Cc}\p{Cf}]/u.test(trimmed)) return { error: "name" };
   if (!LANGS.includes(lang)) return { error: "lang" };
   if (!COLLECTIONS.includes(collection)) return { error: "collection" };
   if (!isNumber(wpm) || wpm <= 0 || wpm > 250) return { error: "wpm" };
@@ -43,7 +43,7 @@ async function postScore(request, env) {
        ON CONFLICT (device, lang, collection) DO UPDATE SET wpm = excluded.wpm, accuracy = excluded.accuracy, date = excluded.date
        WHERE excluded.wpm > scores.wpm`
     ).bind(s.device, s.name, s.lang, s.collection, s.wpm, s.accuracy, new Date().toISOString()),
-    env.DB.prepare("UPDATE scores SET name = ? WHERE device = ?").bind(s.name, s.device),
+    env.DB.prepare("UPDATE scores SET name = ? WHERE device = ? AND name <> ?").bind(s.name, s.device, s.name),
   ]);
   return json({ ok: true });
 }
