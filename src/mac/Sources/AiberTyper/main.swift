@@ -54,7 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             case .openPicker: self.session.openPicker()
             case .toggleLanguage: self.session.toggleLanguage()
             case .newRound: self.session.newRound()
-            case .settings: self.hide(); self.showSettings()
+            case .settings: self.showSettings()
             case .closePicker: self.session.closePicker()
             case .choose: self.session.choosePicked()
             case .delete: self.session.deleteInPicker()
@@ -93,7 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.delegate = self
         let host = NSHostingController(rootView: TyperView(session: session, onImport: { [weak self] in self?.importCollections() }, onClose: { [weak self] in self?.hide() },
-                                                           onSettings: { [weak self] in self?.hide(); self?.showSettings() }))
+                                                           onSettings: { [weak self] in self?.showSettings() }))
         host.sizingOptions = [.preferredContentSize]
         // Under the transparent titlebar, safe-area changes on every resize loop the layout and AppKit aborts.
         host.safeAreaRegions = []
@@ -167,6 +167,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     /// Settings window with the Ajustes, Colecciones and Historial tabs; created on first use.
     @objc func showSettings() {
+        // Not hide(): it hands focus back to the previous app, whose activation lands after ours and buries this window.
+        panel?.orderOut(nil)
         session.reloadCollections() // imported files and edits made in the folder show up
         if settings == nil {
             let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
