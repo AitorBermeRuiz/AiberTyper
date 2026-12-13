@@ -17,6 +17,11 @@ import Observation
     var showsGhost: Bool { didSet { defaults.set(showsGhost, forKey: "ghost") } }
     /// The sliding caret switch in Ajustes, saved as `smoothCaret`; on unless turned off.
     var smoothCaret: Bool { didSet { defaults.set(smoothCaret, forKey: "smoothCaret") } }
+    /// The name in the online ranking, saved as `rankingName`; empty means not taking part.
+    var rankingName: String { didSet { defaults.set(rankingName, forKey: "rankingName") } }
+    /// This Mac's ranking id, nil until the first score is sent.
+    var rankingDevice: String? { defaults.string(forKey: "rankingDevice") }
+    private let send: (Leaderboard.Score) -> Void
     private(set) var result: RoundResult?
     private(set) var averageBefore: Double?
     /// The finished round beats every saved round of its language (never true on the first one of a language).
@@ -44,8 +49,10 @@ import Observation
     /// Where `lang`, `pack` and `favorites` are saved.
     private let defaults: UserDefaults
 
-    init(history: History = History(), folder: URL = Collection.folder, defaults: UserDefaults = .standard) {
+    init(history: History = History(), folder: URL = Collection.folder, defaults: UserDefaults = .standard,
+         send: @escaping (Leaderboard.Score) -> Void = Leaderboard.post) {
         self.history = history
+        self.send = send
         statsURL = history.url.deletingLastPathComponent().appendingPathComponent("stats.json")
         stats = KeyStats(url: statsURL)
         self.folder = folder
@@ -54,6 +61,7 @@ import Observation
         lang = Lang(rawValue: defaults.string(forKey: "lang") ?? "") ?? .es
         showsGhost = defaults.object(forKey: "ghost") as? Bool ?? true
         smoothCaret = defaults.object(forKey: "smoothCaret") as? Bool ?? true
+        rankingName = defaults.string(forKey: "rankingName") ?? ""
         collection = .general
         reloadCollections() // switches to the saved collection when it loads
         if roundNumber == 0 { newRound() }
@@ -210,6 +218,11 @@ import Observation
             // may have saved rounds, and the achievements they earned, since. Its last round is this one.
             let earned = Set(History.earned(Array(history.rounds.dropLast()), calendar: .current).map { $0.achievement.name })
             newAchievements = History.earned(history.rounds, calendar: .current).map { $0.achievement }.filter { !earned.contains($0.name) }
+            if let score = Leaderboard.score(name: rankingName, collection: collection.id, device: rankingDevice ?? UUID().uuidString,
+                                             result: result) {
+                defaults.set(score.device, forKey: "rankingDevice") // created with the first score sent
+                send(score)
+            }
         } else {
             newAchievements = []
         }
