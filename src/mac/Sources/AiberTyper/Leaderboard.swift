@@ -2,8 +2,7 @@ import Foundation
 
 /// The online ranking: the best round per device, language and built-in collection, kept by the server in `server/`.
 enum Leaderboard {
-    // shortcut: placeholder until the deploy (T4) replaces it with the real workers.dev subdomain.
-    static let base = URL(string: "https://aibertyper-ranking.workers.dev")!
+    static let base = URL(string: "https://aibertyper-ranking.aitorbermeruiz.workers.dev")!
 
     /// The body of `POST /scores`.
     struct Score: Codable, Equatable {
