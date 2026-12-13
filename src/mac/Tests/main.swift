@@ -1086,5 +1086,59 @@ assert(abs(halfway.red - 0.9399) < 0.0005 && abs(halfway.green - 0.4305) < 0.000
 let ends = (barPink.perceptualMix(barNeon, 0), barPink.perceptualMix(barNeon, 1))
 assert(abs(ends.0.green - barPink.green) < 0.0005 && abs(ends.1.green - barNeon.green) < 0.0005, "the mix starts and ends on its two colors")
 
+// Ranking: a finished round is sent only with a name, from a built-in collection and with 95 % accuracy or more.
+let rankDevice = UUID().uuidString
+func rankScore(_ name: String, _ collection: String = "general", accuracy: Double = 1) -> Leaderboard.Score? {
+    Leaderboard.score(name: name, collection: collection, device: rankDevice,
+                      result: RoundResult(date: t0, lang: .en, wpm: 72.4, accuracy: accuracy, seconds: 30))
+}
+assert(rankScore("") == nil && rankScore("  \n ") == nil, "no name, no score")
+assert(rankScore("Aitor", "file:Mine.json") == nil && rankScore("Aitor", "test") == nil, "user collections never count")
+assert(rankScore("Aitor", accuracy: 0.949) == nil, "under 95 %")
+assert(rankScore("Aitor", accuracy: 0.95) != nil, "95 % counts")
+assert(rankScore("  Aitor ", "art-of-war", accuracy: 0.97)
+       == Leaderboard.Score(device: rankDevice, name: "Aitor", lang: "en", collection: "art-of-war", wpm: 72.4, accuracy: 0.97),
+       "built-in round sent with the trimmed name: \(String(describing: rankScore("  Aitor ", "art-of-war", accuracy: 0.97)))")
+let rankBody = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(rankScore("Aitor")!)) as! [String: Any]
+assert(Set(rankBody.keys) == ["device", "name", "lang", "collection", "wpm", "accuracy"], "POST body keys \(rankBody.keys)")
+
+// Session sends through the injected closure, only with a name, and keeps one device id.
+let rankDefaults = freshDefaults()
+var sent: [Leaderboard.Score] = []
+func rankRound(_ defaults: UserDefaults) {
+    let s = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: defaults,
+                    send: { sent.append($0) })
+    s.choose(.general)
+    let text = s.round.target
+    s.type(String(text.prefix(1)), now: t0)
+    s.type(text, now: t0.addingTimeInterval(30))
+    assert(s.result != nil, "the round finished")
+}
+rankRound(rankDefaults)
+assert(sent.isEmpty && rankDefaults.object(forKey: "rankingDevice") == nil, "no name: nothing sent, no device id")
+let named = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: rankDefaults)
+assert(named.rankingName == "", "no name by default")
+named.rankingName = " Aitor "
+assert(rankDefaults.string(forKey: "rankingName") == " Aitor ", "the name is saved")
+assert(Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: rankDefaults)
+    .rankingName == " Aitor ", "the name persists")
+rankRound(rankDefaults)
+let device = rankDefaults.string(forKey: "rankingDevice")
+assert(sent.count == 1 && device.flatMap(UUID.init(uuidString:)) != nil, "one score, device id created \(sent)")
+assert(sent[0].device == device && sent[0].name == "Aitor" && sent[0].lang == named.lang.rawValue && sent[0].collection == "general"
+    && sent[0].accuracy == 1 && sent[0].wpm > 0, "score fields \(sent[0])")
+rankRound(rankDefaults)
+assert(sent.count == 2 && sent[1].device == device && rankDefaults.string(forKey: "rankingDevice") == device, "device id reused")
+
+// The GET body of the server decodes into the top rows and the device's own row.
+let board = try! JSONDecoder().decode(Leaderboard.Board.self, from: Data("""
+{"top": [{"rank": 1, "name": "Aitor", "wpm": 72.4, "accuracy": 0.97, "date": "2026-12-13T10:00:00.000Z", "mine": true}],
+ "me": {"rank": 21, "name": "Yo", "wpm": 30, "accuracy": 0.96, "date": "2026-12-13T10:00:00.000Z", "mine": true}}
+""".utf8))
+assert(board.top.count == 1 && board.top[0].rank == 1 && board.top[0].name == "Aitor" && board.top[0].wpm == 72.4
+    && board.top[0].mine && board.me?.rank == 21, "board \(board)")
+let noMe = try! JSONDecoder().decode(Leaderboard.Board.self, from: Data(#"{"top": [], "me": null}"#.utf8))
+assert(noMe.top.isEmpty && noMe.me == nil, "empty board")
+
 for suite in suites { UserDefaults.standard.removePersistentDomain(forName: suite) }
 print("self-check OK")

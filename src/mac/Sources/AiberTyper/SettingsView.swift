@@ -41,7 +41,9 @@ final class LoginItem: ObservableObject {
 
 /// The tab shown in the settings window. `@StateObject` works without the SwiftUI macro plugin missing from this toolchain.
 final class SettingsTab: ObservableObject {
-    enum Tab: String, CaseIterable { case ajustes = "Ajustes", colecciones = "Colecciones", historial = "Historial", analisis = "Análisis" }
+    enum Tab: String, CaseIterable {
+        case ajustes = "Ajustes", colecciones = "Colecciones", historial = "Historial", analisis = "Análisis", ranking = "Ranking"
+    }
     @Published var tab: Tab
     /// Bar clicked in Historial, as an index into the last 20 rounds; nil means the latest one.
     @Published var bar: Int?
@@ -53,13 +55,36 @@ final class SettingsTab: ObservableObject {
     init(_ tab: Tab = .ajustes) { self.tab = tab }
 }
 
+/// The Ranking tab: the board shown and how its last load went. A nil language or collection follows the session's.
+final class RankingState: ObservableObject {
+    @Published var lang: Lang?
+    @Published var collection: String?
+    @Published var board: Leaderboard.Board?
+    @Published var loading = false
+    @Published var failed = false
+
+    @MainActor func load(lang: Lang, collection: String, device: String?) async {
+        board = nil
+        failed = false
+        loading = true
+        do {
+            let board = try await Leaderboard.fetch(lang: lang, collection: collection, device: device)
+            self.board = board
+        } catch {
+            if Task.isCancelled { return } // a newer choice is loading
+            failed = true
+        }
+        loading = false
+    }
+}
+
 fileprivate struct TipTurn: Equatable {
     let from: Int
     let count: Int
     let backward: Bool
 }
 
-/// Settings window: Ajustes, Colecciones, Historial and Análisis tabs.
+/// Settings window: Ajustes, Colecciones, Historial, Análisis and Ranking tabs.
 struct SettingsView: View {
     let session: Session
     let hotKey: String
@@ -70,6 +95,7 @@ struct SettingsView: View {
     @StateObject var current = SettingsTab()
     @AppStorage("hideImportHelp") private var hideImportHelp = false
     @StateObject private var login = LoginItem()
+    @StateObject private var ranking = RankingState()
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.settled) private var settled
@@ -87,6 +113,7 @@ struct SettingsView: View {
                 case .colecciones: colecciones
                 case .historial: historial
                 case .analisis: analisis
+                case .ranking: rankingTab
                 }
             }
             .padding(.horizontal, 28).padding(.bottom, 24)
@@ -116,6 +143,7 @@ struct SettingsView: View {
                 tabButton(.colecciones, icon: "books.vertical")
                 tabButton(.historial, icon: "chart.line.uptrend.xyaxis")
                 tabButton(.analisis, icon: "lightbulb")
+                tabButton(.ranking, icon: "trophy")
             }
         }
         .padding(.bottom, 8)
@@ -608,6 +636,81 @@ struct SettingsView: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 11)
         .frame(minHeight: 64)
+    }
+
+    // MARK: Ranking
+
+    private var rankingTab: some View {
+        let lang = ranking.lang ?? session.lang
+        let collection = ranking.collection
+            ?? (Collection.builtIn.contains { $0.id == session.collection.id } ? session.collection.id : Collection.general.id)
+        return VStack(alignment: .leading, spacing: 0) {
+            section("Participar")
+            line("Nombre", "Vacío: no participas. Solo cuentan las rondas de colecciones integradas con un 95 % de precisión o más.") {
+                TextField("Tu nombre", text: Binding(get: { session.rankingName }, set: { session.rankingName = $0 }))
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 13, design: .rounded))
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(muted.opacity(0.6), lineWidth: 1))
+                    .frame(width: 180)
+                    .onChange(of: session.rankingName) {
+                        if session.rankingName.count > 24 { session.rankingName = String(session.rankingName.prefix(24)) }
+                    }
+            }
+            HStack(alignment: .lastTextBaseline, spacing: 14) {
+                section("Mejores rondas")
+                Spacer()
+                Menu {
+                    ForEach(Collection.builtIn, id: \.id) { c in Button(c.name) { ranking.collection = c.id } }
+                } label: {
+                    Text((Collection.builtIn.first { $0.id == collection }?.name ?? "") + " ▾")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(G.pink)
+                }
+                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+                choice([Lang.es.label, Lang.en.label], selected: lang == .es ? 0 : 1) { ranking.lang = $0 == 0 ? .es : .en }
+            }
+            .padding(.bottom, 8)
+            if let board = ranking.board {
+                if board.top.isEmpty {
+                    rankingNote("Todavía nadie en este ranking.")
+                } else {
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            ForEach(board.top, id: \.rank) { rankingRow($0) }
+                            if let me = board.me {
+                                Rectangle().fill(muted).frame(height: 1).padding(.vertical, 6).accessibilityHidden(true)
+                                rankingRow(me)
+                            }
+                        }
+                    }
+                }
+            } else if ranking.failed {
+                rankingNote("No se pudo cargar el ranking.", color: G.neon)
+            } else if ranking.loading {
+                rankingNote("Cargando…")
+            }
+        }
+        .task(id: "\(lang.rawValue)/\(collection)") {
+            await ranking.load(lang: lang, collection: collection, device: session.rankingDevice)
+        }
+    }
+
+    private func rankingNote(_ text: String, color: Color? = nil) -> some View {
+        Text(text).font(.system(size: 13, design: .rounded)).foregroundStyle(color ?? muted).padding(.top, 8)
+    }
+
+    /// One ranking line; this Mac's own row in pink.
+    private func rankingRow(_ row: Leaderboard.Row) -> some View {
+        HStack {
+            Text("\(row.rank)").font(G.mono(13)).foregroundStyle(row.mine ? G.pink : muted).frame(width: 36, alignment: .leading)
+            Text(row.name).font(.system(size: 13, weight: row.mine ? .bold : .regular, design: .rounded))
+            Spacer()
+            Text("\(Int(row.wpm.rounded())) ppm").font(G.mono(13).weight(.semibold)).frame(width: 80, alignment: .trailing)
+        }
+        .foregroundStyle(row.mine ? G.pink : G.fg)
+        .padding(.vertical, 7)
+        .overlay(alignment: .bottom) { Rectangle().fill(border).frame(height: 1).accessibilityHidden(true) }
+        .accessibilityElement(children: .combine)
     }
 
     /// One key of the heat map: the more it fails, the stronger the fill, full at 20 % of misses. With Velocidad on,
