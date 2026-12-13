@@ -58,6 +58,8 @@ Local data lives in `server/.wrangler/` (ignored by git).
 
 ## Deploy
 
+Deployed at `https://aibertyper-ranking.aitorbermeruiz.workers.dev` (the URL in `src/mac/Sources/AiberTyper/Leaderboard.swift`); `wrangler.toml` holds the real D1 id. A redeploy is `npx wrangler deploy`. From scratch on another account:
+
 ```sh
 cd server
 npx wrangler login
@@ -65,6 +67,8 @@ npx wrangler d1 create aibertyper-ranking   # paste the printed database_id into
 npx wrangler d1 execute aibertyper-ranking --remote --file=schema.sql
 npx wrangler deploy                          # prints the https://aibertyper-ranking.<account>.workers.dev URL
 ```
+
+A new account has no workers.dev subdomain, and `wrangler deploy` cannot pick one: register it first in the dashboard (Compute → Workers & Pages → Account details → Subdomain). Its TLS certificate takes a few minutes; until then requests fail with a handshake error.
 
 ## Deleting an entry by hand
 

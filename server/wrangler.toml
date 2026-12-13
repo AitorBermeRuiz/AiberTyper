@@ -5,8 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "aibertyper-ranking"
-# Placeholder: `npx wrangler d1 create aibertyper-ranking` prints the real id; paste it here before deploying.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "87e6b381-cc9b-4ea6-8fe3-74ac35f0b2e6"
 
 # 30 requests per 60 s, keyed in src/index.js by the CF-Connecting-IP header.
 [[ratelimits]]
