@@ -153,13 +153,12 @@ irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/ins
 
 It installs the latest release for your user only, in `%LOCALAPPDATA%\Programs\AiberTyper`, adds **Aiber Typer** to the Start menu and opens it. Run it again to update.
 
-Then press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the tray), not in the taskbar; Windows may tuck its icon under the <kbd>^</kbd> arrow.
+The first time, the panel opens by itself with a welcome line that names your shortcut. After that, press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the tray), not in the taskbar; Windows may tuck its icon under the <kbd>^</kbd> arrow. To have it start by itself, tick **Abrir al iniciar sesión** under **Inicio** in **Ajustes…**, in its tray menu; untick it there to stop it. If you had put a shortcut to it in `shell:startup`, as earlier versions of this page said, delete that shortcut, or the app is started twice.
 
 <details>
-<summary><b>Uninstall, start at sign-in, by hand</b></summary>
+<summary><b>Uninstall, by hand</b></summary>
 
 - Uninstall (your history and collections stay): `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.ps1))) -Uninstall`
-- To open it when you sign in, put a shortcut to `%LOCALAPPDATA%\Programs\AiberTyper\AiberTyper.exe` in `shell:startup`.
 - By hand: download `AiberTyper-<version>-windows-x64.zip` from [Releases](https://github.com/AitorBermeRuiz/AiberTyper/releases), unzip it anywhere and run `AiberTyper.exe`. It is not signed yet, so SmartScreen may warn about a file from a browser: **More info** → **Run anyway**. Smart App Control (Windows 11) blocks unsigned apps with no way to run them anyway.
 - It is a 64-bit (x64) app of about 4 MB with nothing else to install. Windows 11 on ARM runs it through its x64 emulation.
 
@@ -257,7 +256,7 @@ Files live in `~/Library/Application Support/AiberTyper/Colecciones`. In **Ajust
 
 <img width="100%" alt="The settings window on Windows, its four tabs side by side: Ajustes with the shortcut, the language and the options; Colecciones with the collections and their stars; Historial with the streak, the activity calendar and the achievements; Análisis with the key heat map, the fingers and a tip" src="docs/assets/windows-settings.png" />
 
-**Ajustes → Ajustes** also holds the language, the "Mostrar tu marca en la barra de progreso" checkbox (the ghost, under **Panel**), the "Cursor que se desliza" checkbox (under **Panel**: the caret slides from one letter to the next instead of jumping, never with Reduce Motion or, on Windows, with animation effects off), the "Abrir al iniciar sesión" checkbox (macOS; under **Inicio**, read from System Settings every time the tab opens) and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your current and best streak and an activity calendar of the last weeks (one cell per day, darker the more rounds; hover or click a day to see how many), then under **Logros** every achievement, the earned ones with the date of the round that earned them and the rest dimmed with their rule, then under **Velocidad** your average, the record of each language you have practised, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key (or, with **Velocidad** next to **Teclas**, how much slower or faster than your mean each one is), each finger (eight bars, thumbs left out) and each hand, and your tips; **Ajustes → Ranking** (macOS) holds the name you take part with (empty: you do not take part) and shows the top 20 of the language and collection you pick, your row in pink.
+**Ajustes → Ajustes** also holds the language, the "Mostrar tu marca en la barra de progreso" checkbox (the ghost, under **Panel**), the "Cursor que se desliza" checkbox (under **Panel**: the caret slides from one letter to the next instead of jumping, never with Reduce Motion or, on Windows, with animation effects off), the "Abrir al iniciar sesión" checkbox (under **Inicio**, read from the system, so a change made in System Settings or in the Windows Task Manager shows) and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your current and best streak and an activity calendar of the last weeks (one cell per day, darker the more rounds; hover or click a day to see how many), then under **Logros** every achievement, the earned ones with the date of the round that earned them and the rest dimmed with their rule, then under **Velocidad** your average, the record of each language you have practised, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key (or, with **Velocidad** next to **Teclas**, how much slower or faster than your mean each one is), each finger (eight bars, thumbs left out) and each hand, and your tips; **Ajustes → Ranking** (macOS) holds the name you take part with (empty: you do not take part) and shows the top 20 of the language and collection you pick, your row in pink.
 
 Under **Consejos**, use the arrows to read up to four tips, one card at a time. The arrows cycle through the deck in both directions. The cards switch without animation if Reduce Motion is on. Tips name fingers by the QWERTY letter positions, which Spanish and US keyboards share.
 
@@ -288,7 +287,7 @@ src/mac/build.sh   # builds build/AiberTyper.app (UNIVERSAL=1 for arm64 + x86_64
 open build/AiberTyper.app
 ```
 
-The login item points at whatever app you tick the box from, so the development build in `build/` registers itself if you tick **Abrir al iniciar sesión** while running it. Untick it before deleting that build.
+The login item points at whatever app you tick the box from, so the development build in `build/` registers itself if you tick **Abrir al iniciar sesión** while running it (on Windows too). Untick it before deleting that build.
 
 The Windows app lives in [`src/windows/`](src/windows): Go, no dependencies, Win32 and GDI+ (no web view). It builds from macOS, Linux or Windows:
 

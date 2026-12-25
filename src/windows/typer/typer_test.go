@@ -750,3 +750,47 @@ func TestSettingsPerKey(t *testing.T) {
 		t.Errorf("corrupt settings %+v", s)
 	}
 }
+
+// First-launch welcome: empty history and no welcomed flag. The first keystroke or closing the panel ends it for good.
+func TestWelcome(t *testing.T) {
+	open := func(dir string) *Session {
+		return NewSession(NewHistory(filepath.Join(dir, "history.json")), filepath.Join(dir, "Colecciones"), LoadSettings(filepath.Join(dir, "settings.json")))
+	}
+	typed := t.TempDir()
+	s := open(typed)
+	s.Type("", t0)
+	if !s.Welcome || LoadSettings(filepath.Join(typed, "settings.json")).Welcomed {
+		t.Error("a fresh install shows the welcome, and a deletion does not end it")
+	}
+	s.Type("a", t0)
+	if s.Welcome || open(typed).Welcome {
+		t.Error("the first keystroke ends the welcome for good")
+	}
+	closed := t.TempDir()
+	open(closed).EndWelcome()
+	if open(closed).Welcome {
+		t.Error("closing the panel ends the welcome for good")
+	}
+	// Rounds on disk, readable or not, mean this is not a first launch; ending no welcome saves nothing.
+	round := `[{"date":"2026-01-01T10:00:00Z","lang":"es","wpm":40,"accuracy":1,"seconds":30}]`
+	for _, history := range []string{round, "not json", ""} {
+		dir := t.TempDir()
+		os.WriteFile(filepath.Join(dir, "history.json"), []byte(history), 0o644)
+		s := open(dir)
+		if s.Welcome {
+			t.Errorf("history %q gets a welcome", history)
+		}
+		s.EndWelcome()
+		if _, err := os.Stat(filepath.Join(dir, "settings.json")); err == nil {
+			t.Errorf("history %q: ending no welcome wrote the settings", history)
+		}
+	}
+	// The welcome names the shortcut the app holds, and how to change it while another app owns it.
+	const lives = "Aiber Typer vive en la bandeja, junto al reloj o tras la flecha ^. "
+	if got := WelcomeText("Alt+Shift+T", true); got != lives+"Pulsa Alt+Shift+T desde cualquier app para abrir este panel." {
+		t.Error(got)
+	}
+	if got := WelcomeText("Alt+Shift+T", false); got != lives+"Alt+Shift+T está ocupado por otra app: elige otro en Ajustes…, en el menú de su icono." {
+		t.Error(got)
+	}
+}

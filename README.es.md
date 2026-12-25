@@ -153,13 +153,12 @@ irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/ins
 
 Instala la última versión solo para tu usuario, en `%LOCALAPPDATA%\Programs\AiberTyper`, añade **Aiber Typer** al menú Inicio y la abre. Vuelve a ejecutarlo para actualizar.
 
-Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación (la bandeja), no en la barra de tareas; Windows puede esconder su icono bajo la flecha <kbd>^</kbd>.
+La primera vez, el panel se abre solo con una línea de bienvenida que nombra tu atajo. Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación (la bandeja), no en la barra de tareas; Windows puede esconder su icono bajo la flecha <kbd>^</kbd>. Para que se abra sola al empezar la sesión, marca **Abrir al iniciar sesión** bajo **Inicio** en **Ajustes…**, en el menú de su icono; desmárcala ahí para que deje de hacerlo. Si habías puesto un acceso directo en `shell:startup`, como decían versiones anteriores de esta página, bórralo, o la app se arrancará dos veces.
 
 <details>
-<summary><b>Desinstalar, abrir al iniciar sesión, a mano</b></summary>
+<summary><b>Desinstalar, a mano</b></summary>
 
 - Desinstalar (tu historial y tus colecciones se quedan): `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.ps1))) -Uninstall`
-- Para abrirla al iniciar sesión, pon un acceso directo a `%LOCALAPPDATA%\Programs\AiberTyper\AiberTyper.exe` en `shell:startup`.
 - A mano: descarga `AiberTyper-<versión>-windows-x64.zip` desde [Releases](https://github.com/AitorBermeRuiz/AiberTyper/releases), descomprímelo donde quieras y ejecuta `AiberTyper.exe`. Aún no está firmada, así que SmartScreen puede avisar de un archivo descargado con el navegador: **Más información** → **Ejecutar de todas formas**. El Control inteligente de aplicaciones (Windows 11) bloquea las apps sin firmar y no deja ejecutarlas de todas formas.
 - Es una app de 64 bits (x64) de unos 4 MB, sin nada más que instalar. Windows 11 en ARM la ejecuta con su emulación x64.
 
@@ -257,7 +256,7 @@ Los archivos viven en `~/Library/Application Support/AiberTyper/Colecciones`. En
 
 <img width="100%" alt="La ventana de ajustes en Windows, con sus cuatro pestañas una al lado de otra: Ajustes con el atajo, el idioma y las opciones; Colecciones con las colecciones y sus estrellas; Historial con la racha, el calendario de actividad y los logros; Análisis con el mapa de calor de las teclas, los dedos y un consejo" src="docs/assets/windows-settings.png" />
 
-**Ajustes → Ajustes** también tiene el idioma, la casilla "Mostrar tu marca en la barra de progreso" (bajo **Panel**), la casilla "Cursor que se desliza" (bajo **Panel**: el cursor se desliza de una letra a la siguiente en lugar de saltar, nunca con Reducir movimiento o, en Windows, con los efectos de animación desactivados), la casilla "Abrir al iniciar sesión" (macOS; bajo **Inicio**, leída de Ajustes del Sistema cada vez que se abre la pestaña) y la casilla "Mostrar el formato al importar"; **Ajustes → Historial** muestra tu racha actual y tu mejor racha y un calendario de actividad de las últimas semanas (una celda por día, más intensa cuantas más rondas; pasa el puntero o haz clic en un día para ver cuántas), luego, bajo **Logros**, todos los logros, los ganados con la fecha de la ronda que los ganó y el resto atenuados con su regla, y después, bajo **Velocidad**, tu media, el récord de cada idioma que hayas practicado, la precisión media, las últimas 20 rondas (haz clic en una barra para ver la velocidad, la precisión y el tiempo de esa ronda) y las más recientes; **Ajustes → Análisis** muestra cuánto fallas cada tecla de letra (o, con **Velocidad** junto a **Teclas**, cuánto más lenta o más rápida que tu media es cada una), cada dedo (ocho barras, sin los pulgares) y cada mano, y tus consejos; **Ajustes → Ranking** (macOS) tiene el nombre con el que participas (vacío: no participas) y muestra los 20 primeros del idioma y la colección que elijas, con tu fila en rosa.
+**Ajustes → Ajustes** también tiene el idioma, la casilla "Mostrar tu marca en la barra de progreso" (bajo **Panel**), la casilla "Cursor que se desliza" (bajo **Panel**: el cursor se desliza de una letra a la siguiente en lugar de saltar, nunca con Reducir movimiento o, en Windows, con los efectos de animación desactivados), la casilla "Abrir al iniciar sesión" (bajo **Inicio**, leída del sistema, así que refleja lo que cambies en Ajustes del Sistema o en el Administrador de tareas de Windows) y la casilla "Mostrar el formato al importar"; **Ajustes → Historial** muestra tu racha actual y tu mejor racha y un calendario de actividad de las últimas semanas (una celda por día, más intensa cuantas más rondas; pasa el puntero o haz clic en un día para ver cuántas), luego, bajo **Logros**, todos los logros, los ganados con la fecha de la ronda que los ganó y el resto atenuados con su regla, y después, bajo **Velocidad**, tu media, el récord de cada idioma que hayas practicado, la precisión media, las últimas 20 rondas (haz clic en una barra para ver la velocidad, la precisión y el tiempo de esa ronda) y las más recientes; **Ajustes → Análisis** muestra cuánto fallas cada tecla de letra (o, con **Velocidad** junto a **Teclas**, cuánto más lenta o más rápida que tu media es cada una), cada dedo (ocho barras, sin los pulgares) y cada mano, y tus consejos; **Ajustes → Ranking** (macOS) tiene el nombre con el que participas (vacío: no participas) y muestra los 20 primeros del idioma y la colección que elijas, con tu fila en rosa.
 
 En **Consejos**, usa las flechas para leer hasta cuatro consejos, uno por tarjeta. Puedes recorrer el mazo en bucle en ambos sentidos. Si tienes activado Reducir movimiento, las tarjetas cambian sin animación. Los consejos nombran los dedos según las posiciones de las letras en QWERTY, que comparten los teclados español y estadounidense.
 
@@ -288,7 +287,7 @@ src/mac/build.sh   # genera build/AiberTyper.app (UNIVERSAL=1 para arm64 + x86_6
 open build/AiberTyper.app
 ```
 
-El inicio de sesión apunta a la app desde la que marcas la casilla, así que la compilación de desarrollo en `build/` se registra a sí misma si marcas **Abrir al iniciar sesión** mientras la ejecutas. Desmárcala antes de borrar esa compilación.
+El inicio de sesión apunta a la app desde la que marcas la casilla, así que la compilación de desarrollo en `build/` se registra a sí misma si marcas **Abrir al iniciar sesión** mientras la ejecutas (también en Windows). Desmárcala antes de borrar esa compilación.
 
 La app de Windows está en [`src/windows/`](src/windows): Go, sin dependencias, Win32 y GDI+ (sin vista web). Se compila desde macOS, Linux o Windows:
 

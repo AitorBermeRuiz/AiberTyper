@@ -480,6 +480,10 @@ func (v *view) typing() float32 {
 	v.pill("en", typer.EN.Label(), s.Lang == typer.EN, x+wES+10, cy, ifNot(s.Lang == typer.EN, toggle))
 	y += headH + gap
 
+	if s.Welcome {
+		y += v.paragraph(typer.WelcomeText(v.app.hotKey.Label(), v.app.hotKeyOK), ui(12, regular), pad, y, cardWidth-2*pad, muted()) + gap
+	}
+
 	y = v.textLines(pad, y) + gap
 
 	if source, ok := s.Round.Source(); ok {

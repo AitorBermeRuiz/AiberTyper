@@ -186,6 +186,9 @@ func (w *settingsWindow) drawGeneral(v *view, x, y, width float32) float32 {
 		a.settings.Save()
 	})
 
+	y += v.section("Inicio", x, y)
+	y += v.checkbox("login", "Abrir al iniciar sesión", "", loginItemOn(), x, y, a.toggleLoginItem)
+
 	y += 14
 	foot := ui(12, regular)
 	v.text("Aiber Typer", foot, x, y, muted())
