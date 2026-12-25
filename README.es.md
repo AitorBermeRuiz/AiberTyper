@@ -102,7 +102,7 @@ Aiber Typer espera en tu barra de menús todo el día, así que está hecha para
 | Tiempo de CPU al arrancar | 161 ms | **77 ms** |
 | Tiempo de CPU de la primera apertura (ahí se construye el panel, una vez) | 41 ms | 86 ms |
 
-**Windows**, medido por el job `windows` de CI en un runner `windows-latest` de GitHub con `src/windows/bench` (dos ejecuciones, con las animaciones activadas): menos de un 0,01 % de CPU en reposo y oculta, entre un 5 y un 10 % escribiendo una ronda a 80 ppm (entre 1,0 y 1,6 ms por fotograma de media), alrededor de un 1 % en una pausa, cuando solo se mueve tu marca, 32 MB de memoria privada y 40 MB después de que el diálogo de importar cargue el selector de archivos del sistema.
+**Windows**, medido por el job `windows` de CI en un runner `windows-latest` de GitHub con `src/windows/bench` (dos ejecuciones, con las animaciones activadas): 0 % de CPU en reposo y oculta, entre un 5 y un 10 % escribiendo una ronda a 80 ppm (entre 1,0 y 1,6 ms por fotograma de media), alrededor de un 1 % en una pausa, cuando solo se mueve tu marca, 32 MB de memoria privada y 40 MB después de que el diálogo de importar cargue el selector de archivos del sistema.
 
 Estas cifras están vigiladas, no medidas una sola vez: los jobs `bench` (macOS) y `windows` de la [CI](.github/workflows/ci.yml) hacen fallar cualquier cambio que pase de **1 % de CPU y 5 activaciones/s en reposo, 20 % de CPU escribiendo o 50 MB de memoria**.
 
