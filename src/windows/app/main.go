@@ -76,6 +76,9 @@ func main() {
 		dir = a.bench.dir
 	}
 	a.settings = typer.LoadSettings(filepath.Join(dir, "settings.json"))
+	if benchMode && arg(os.Args, 2, "") != "first-launch" {
+		a.settings.Welcomed = true // a benchmark run gets no welcome
+	}
 	a.session = typer.NewSession(typer.NewHistory(filepath.Join(dir, "history.json")), filepath.Join(dir, "Colecciones"), a.settings)
 	a.createOwner()
 	a.panel = &panel{app: a}
@@ -83,9 +86,14 @@ func main() {
 	a.setTray(true)
 	a.armMidnight()
 	a.apply(a.settings.SavedHotKey())
+	// The first launch opens the panel with the welcome line; later ones say where the app is. A start at sign-in does
+	// neither: the welcome waits for the first time the panel opens.
+	if a.session.Welcome && !atLogin {
+		a.show()
+	}
 	if a.bench != nil {
 		a.bench.start(a)
-	} else if !atLogin {
+	} else if !a.session.Welcome && !atLogin {
 		a.notify("Aiber Typer está en la bandeja", fmt.Sprintf("Pulsa %s para practicar.", a.hotKey.Label()))
 	}
 
@@ -224,6 +232,9 @@ func focus(hwnd uintptr) {
 
 // hide takes the panel off screen; restore gives the keyboard back to the window that had it (Esc, Cerrar).
 func (a *app) hide(restore bool) {
+	if a.session.Visible {
+		a.session.EndWelcome() // every way the panel leaves the screen comes through here
+	}
 	a.session.Visible = false
 	pShowWindow.Call(a.panel.hwnd, swHide)
 	a.panel.hover = ""
@@ -329,6 +340,7 @@ func (a *app) showMenu() {
 	case cmd == cmdLogin:
 		a.toggleLoginItem()
 	case cmd == cmdQuit:
+		s.EndWelcome() // quitting must not bring it back on the next launch
 		pPostQuitMessage.Call(0)
 	case cmd >= cmdCollection && int(cmd-cmdCollection) < len(sorted):
 		s.Choose(sorted[cmd-cmdCollection])

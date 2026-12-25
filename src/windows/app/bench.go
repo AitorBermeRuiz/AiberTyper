@@ -17,7 +17,8 @@ import (
 )
 
 // --bench: windows/bench drives this instance through stdin, with a temporary history and settings, never the
-// user's (runBench in main.swift). Commands, one per line, each answered with one line:
+// user's (runBench in main.swift). `--bench first-launch` keeps the welcome and opens the panel by itself, as a fresh
+// install does; plain --bench has no welcome. Commands, one per line, each answered with one line:
 //
 //	show, hide              like the shortcut and Esc
 //	type <wpm> [chars]      types the round's next characters (all by default) as WM_CHAR messages
@@ -161,8 +162,8 @@ func (b *bench) command(f []string, done chan struct{}) {
 		reply("scale %v", n)
 	case "state":
 		fg, _, _ := pGetForegroundWindow.Call()
-		reply("visible=%v picking=%v result=%v foreground=%v hotkey=%v chars=%d lang=%s collection=%s pos=%d,%d scale=%v", p.visible(),
-			a.session.Picking, a.session.Result != nil, fg == p.hwnd, a.hotKeyOK, len(a.session.Round.Target), a.session.Lang,
+		reply("visible=%v welcome=%v picking=%v result=%v foreground=%v hotkey=%v chars=%d lang=%s collection=%s pos=%d,%d scale=%v", p.visible(),
+			a.session.Welcome, a.session.Picking, a.session.Result != nil, fg == p.hwnd, a.hotKeyOK, len(a.session.Round.Target), a.session.Lang,
 			a.session.Collection.ID, p.x, p.y, p.scale)
 	case "where":
 		for _, h := range p.hits {
