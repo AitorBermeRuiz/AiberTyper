@@ -2,6 +2,7 @@ package typer
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"math"
@@ -102,13 +103,17 @@ func NewKeyStats() KeyStats {
 	return KeyStats{map[string]Tally{}, map[string]Tally{}, map[string]map[string]float64{}, map[string]Timing{}, map[string]Timing{}}
 }
 
-// LoadKeyStats reads the stats saved at path; empty when the file is missing, unreadable or holds counts the app never
-// writes. A file from before the timings has no time tables, the only optional ones.
-func LoadKeyStats(path string) KeyStats {
+// LoadKeyStats reads the stats saved at path: empty when the file is missing, malformed or holds counts the app never
+// writes. It fails when the file is there but cannot be read now (locked by an antivirus, say), so nobody saves over it.
+// A file from before the timings has no time tables, the only optional ones.
+func LoadKeyStats(path string) (KeyStats, error) {
 	data, err := os.ReadFile(path)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return NewKeyStats(), err
+	}
 	s := KeyStats{}
 	if err != nil || json.Unmarshal(unicodeText(data), &s) != nil || !s.valid() {
-		return NewKeyStats()
+		return NewKeyStats(), nil
 	}
 	if s.KeyTimes == nil {
 		s.KeyTimes = map[string]Timing{}
@@ -116,7 +121,7 @@ func LoadKeyStats(path string) KeyStats {
 	if s.PairTimes == nil {
 		s.PairTimes = map[string]Timing{}
 	}
-	return s
+	return s, nil
 }
 
 func (s *KeyStats) valid() bool {
@@ -176,6 +181,9 @@ func (s *KeyStats) Learn(strokes []Stroke) {
 		if !seen[key] {
 			seen[key] = true
 			fadeIn(s.Keys, key, Tally.faded)
+			if composed(key) {
+				delete(s.KeyTimes, key)
+			}
 			fadeIn(s.KeyTimes, key, Timing.faded)
 			for typed := range s.Slips[key] {
 				s.Slips[key][typed] *= fade
@@ -184,6 +192,9 @@ func (s *KeyStats) Learn(strokes []Stroke) {
 		if pair != "" && !seen[pair] { // a pair has two characters, so it never collides with a key
 			seen[pair] = true
 			fadeIn(s.Pairs, pair, Tally.faded)
+			if composed(key) {
+				delete(s.PairTimes, pair)
+			}
 			fadeIn(s.PairTimes, pair, Timing.faded)
 		}
 	}
@@ -194,7 +205,7 @@ func (s *KeyStats) Learn(strokes []Stroke) {
 		if pair != "" {
 			change(s.Pairs, pair, func(t *Tally) { t.add(hit) })
 		}
-		if k.Time > 0 {
+		if k.Time > 0 && !composed(key) && !composed(strings.ToLower(string(k.Typed))) {
 			change(s.KeyTimes, key, func(t *Timing) { t.add(k.Time) })
 			if pair != "" {
 				change(s.PairTimes, pair, func(t *Timing) { t.add(k.Time) })
@@ -432,6 +443,12 @@ func placeOf(key string) (place, bool) {
 		}
 	}
 	return place{}, false
+}
+
+// composed tells a letter typed with a dead key first (´ then a): the round gets one character for two key presses, so its
+// time says nothing about the key. ñ and ç have a key of their own.
+func composed(key string) bool {
+	return key != "ñ" && key != "ç" && foldMap[[]rune(key)[0]] != 0
 }
 
 // split gives the two keys of a pair.

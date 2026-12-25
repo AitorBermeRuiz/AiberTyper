@@ -335,6 +335,7 @@ var statsCases = [
     statsCase("19 timed", [[run("a", "a", 180, time: 0.1), run("b", "b", 19, time: 0.2), run("b", "b", 1)]]),
     statsCase("uneven", [[run("a", "a", 200, time: 0.25), run("b", "b", 10, time: 0.05), run("b", "b", 10, time: 0.55)]]),
     statsCase("weak and slow", [[run("a", "a", 180, time: 0.1), run("p", "o", 10), run("p", "p", 10, time: 0.1), run("b", "b", 20, time: 0.2)]]),
+    statsCase("dead keys", [[run("a", "a", 100, time: 0.1), run("a", "a", 100, time: 0.2), run("á", "á", 40, after: "t", time: 0.3), run("a", "á", 10, time: 0.3), run("ñ", "ñ", 40, time: 0.14)]]),
     statsCase("simulated 7", simulatedStats(seed: 7)),
     statsCase("simulated 42", simulatedStats(seed: 42)),
 ]

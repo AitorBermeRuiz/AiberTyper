@@ -886,6 +886,12 @@ var slowPair = KeyStats()
 slowPair.learn(timedHits("e", times(0.1, 100)) + timedHits("e", after: "d", times(0.2, 20)))
 assert(slowPair.slowKeys.isEmpty && slowPair.slowPairs == ["de"] && slowPair.weight()(Quote(text: "de e")) == 8.5, "slow pair \(slowPair.slowKeys) \(slowPair.slowPairs)")
 
+// A letter composed with a dead key takes two presses, so it has no time and is never slow; ñ has its own key.
+var deadKeys = KeyStats()
+deadKeys.learn(timedHits("a", times(0.1, 100) + times(0.2, 100)) + timedHits("á", after: "t", times(0.3, 40)) + timedHits("Ü", times(0.3, 40)) + timedHits("ñ", times(0.14, 40)))
+assert(deadKeys.slowKeys.isEmpty && deadKeys.slowPairs.isEmpty && deadKeys.slowness("á") == nil && deadKeys.slowness("ñ") != nil && deadKeys.missRate("á") == 0,
+    "dead keys \(deadKeys.slowKeys) \(deadKeys.slowPairs)")
+
 // Weak keys come first, then slow ones.
 var weakAndSlow = KeyStats()
 weakAndSlow.learn(timedHits("a", times(0.1, 180)) + strokes("p", typed: "o", count: 10) + timedHits("p", times(0.1, 10)) + timedHits("b", times(0.2, 20)))
@@ -910,6 +916,21 @@ for text in ["a", "ax", "a", "ab"] { coached.type(text, now: t0) }
 assert(coached.stats == KeyStats(), "nothing is learned before the round ends")
 coached.type("abc", now: t0.addingTimeInterval(1))
 assert(coached.stats != KeyStats() && coachSession().stats == coached.stats, "stats saved and read back")
+
+// Each round reads stats.json again: a file copied in is learned from, and one that cannot be read (here a folder in its
+// place, as a locked file does) is left alone.
+let copiedURL = tempDir().appendingPathComponent("history.json"), copiedStats = copiedURL.deletingLastPathComponent().appendingPathComponent("stats.json")
+let copying = Session(history: History(url: copiedURL), folder: tempDir(), defaults: freshDefaults())
+copying.practice("p")
+try! JSONEncoder().encode(stats).write(to: copiedStats)
+copying.type("p", now: t0)
+assert(copying.stats.missRate("a") == 0, "a file copied in is kept \(copying.stats)")
+try! FileManager.default.removeItem(at: copiedStats)
+try! FileManager.default.createDirectory(at: copiedStats, withIntermediateDirectories: false)
+copying.practice("p")
+copying.type("p", now: t0)
+var isFolder: ObjCBool = false
+assert(FileManager.default.fileExists(atPath: copiedStats.path, isDirectory: &isFolder) && isFolder.boolValue && copying.stats.missRate("a") == 0, "unreadable stats left alone")
 
 // The names in stats.json are its format: a file written with them by hand loads.
 let pinnedJSON = #"{"keys":{"a":{"hits":200,"misses":0},"p":{"hits":15,"misses":15}},"pairs":{},"slips":{"p":{"o":15}}}"#

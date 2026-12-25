@@ -1170,6 +1170,96 @@
     ]
   },
   {
+    "name" : "dead keys",
+    "rounds" : [
+      {
+        "fingers" : [
+          0.04,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0
+        ],
+        "hands" : [
+          0.04,
+          0
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0.047619,
+            "slow" : 0.011236
+          },
+          "á" : {
+            "miss" : 0
+          },
+          "ñ" : {
+            "miss" : 0,
+            "slow" : -0.05618
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "a",
+            "time" : 0.1,
+            "typed" : "a"
+          },
+          {
+            "count" : 100,
+            "expected" : "a",
+            "time" : 0.2,
+            "typed" : "a"
+          },
+          {
+            "count" : 40,
+            "expected" : "á",
+            "previous" : "t",
+            "time" : 0.3,
+            "typed" : "á"
+          },
+          {
+            "count" : 10,
+            "expected" : "a",
+            "time" : 0.3,
+            "typed" : "á"
+          },
+          {
+            "count" : 40,
+            "expected" : "ñ",
+            "time" : 0.14,
+            "typed" : "ñ"
+          }
+        ],
+        "tips" : [
+
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
     "name" : "simulated 7",
     "rounds" : [
       {
@@ -1196,7 +1286,7 @@
           },
           "a" : {
             "miss" : 0.857143,
-            "slow" : -0.126949
+            "slow" : -0.092792
           },
           "e" : {
 
@@ -1206,7 +1296,7 @@
           },
           "n" : {
             "miss" : 0,
-            "slow" : 0.300979
+            "slow" : 0.351878
           },
           "o" : {
 
@@ -1469,7 +1559,7 @@
         "tips" : [
           "Fallas «A» el 86% de las veces: sueles escribir «N». «A» va con el meñique izquierdo; practícala despacio hasta que salga sola.",
           "Fallas «T» el 61% de las veces: sueles escribir «A». «T» va con el índice izquierdo; practícala despacio hasta que salga sola.",
-          "Dudas en «N»: tardas un 30% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J."
+          "Dudas en «N»: tardas un 35% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J."
         ],
         "weakKeys" : [
           "a",
@@ -1511,22 +1601,22 @@
           },
           "a" : {
             "miss" : 0.718447,
-            "slow" : -0.01591
+            "slow" : 0.025394
           },
           "e" : {
             "miss" : 0.291088,
-            "slow" : -0.306663
+            "slow" : -0.277563
           },
           "l" : {
             "miss" : 0
           },
           "n" : {
             "miss" : 0,
-            "slow" : 0.4634
+            "slow" : 0.524822
           },
           "o" : {
             "miss" : 0.385528,
-            "slow" : -0.337595
+            "slow" : -0.309793
           },
           "p" : {
 
@@ -1539,19 +1629,17 @@
           },
           "t" : {
             "miss" : 0.599899,
-            "slow" : -0.210981
+            "slow" : -0.177865
           },
           "á" : {
-            "miss" : 0.317965,
-            "slow" : 0.229391
+            "miss" : 0.317965
           },
           "ñ" : {
             "miss" : 0.33832
           }
         },
         "slowKeys" : [
-          "n",
-          "á"
+          "n"
         ],
         "slowPairs" : [
 
@@ -1788,8 +1876,7 @@
         "tips" : [
           "Fallas «A» el 72% de las veces: escribes «S», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J.",
           "Fallas «T» el 60% de las veces: sueles escribir «Ñ». «T» va con el índice izquierdo; practícala despacio hasta que salga sola.",
-          "Dudas en «N»: tardas un 46% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J.",
-          "Dudas en «Á»: tardas un 23% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola."
+          "Dudas en «N»: tardas un 52% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J."
         ],
         "weakKeys" : [
           "a",
@@ -1825,47 +1912,46 @@
         "keys" : {
           " " : {
             "miss" : 0.249141,
-            "slow" : 0.375148
+            "slow" : 0.400065
           },
           "a" : {
             "miss" : 0.651241,
-            "slow" : -0.083112
+            "slow" : -0.066498
           },
           "e" : {
             "miss" : 0.325611,
-            "slow" : -0.271519
+            "slow" : -0.258319
           },
           "l" : {
             "miss" : 0.186473,
-            "slow" : -0.036354
+            "slow" : -0.018894
           },
           "n" : {
             "miss" : 0,
-            "slow" : 0.402884
+            "slow" : 0.428304
           },
           "o" : {
             "miss" : 0.3439,
-            "slow" : -0.376021
+            "slow" : -0.364715
           },
           "p" : {
             "miss" : 0.068802,
-            "slow" : 0.196838
+            "slow" : 0.218524
           },
           "r" : {
             "miss" : 0.490562,
-            "slow" : 0.083006
+            "slow" : 0.10263
           },
           "s" : {
             "miss" : 0.222418,
-            "slow" : 0.19128
+            "slow" : 0.212865
           },
           "t" : {
             "miss" : 0.515348,
-            "slow" : -0.239272
+            "slow" : -0.225488
           },
           "á" : {
-            "miss" : 0.286933,
-            "slow" : 0.162452
+            "miss" : 0.286933
           },
           "ñ" : {
             "miss" : 0.394723
@@ -1875,8 +1961,7 @@
           "n",
           " ",
           "p",
-          "s",
-          "á"
+          "s"
         ],
         "slowPairs" : [
 
@@ -2108,11 +2193,10 @@
           "Fallas «T» el 52% de las veces: sueles escribir «Ñ». «T» va con el índice izquierdo; practícala despacio hasta que salga sola.",
           "Fallas «R» el 49% de las veces: sueles escribir «O». «R» va con el índice izquierdo; practícala despacio hasta que salga sola.",
           "Fallas «R» sobre todo después de «S» (el 71% de las veces). Las dos van con la mano izquierda: al pulsar «S» la mano se mueve y pierde su sitio. Vuelve a la fila central antes de «R».",
-          "Dudas en «N»: tardas un 40% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J.",
-          "Dudas en «espacio»: tardas un 38% más que en el resto.",
-          "Dudas en «P»: tardas un 20% más que en el resto. Está en la fila superior: mueve solo el meñique derecho y vuelve a la fila central.",
-          "Dudas en «S»: tardas un 19% más que en el resto. Va con el anular izquierdo; practícala despacio hasta que salga sola.",
-          "Dudas en «Á»: tardas un 16% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola."
+          "Dudas en «N»: tardas un 43% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J.",
+          "Dudas en «espacio»: tardas un 40% más que en el resto.",
+          "Dudas en «P»: tardas un 22% más que en el resto. Está en la fila superior: mueve solo el meñique derecho y vuelve a la fila central.",
+          "Dudas en «S»: tardas un 21% más que en el resto. Va con el anular izquierdo; practícala despacio hasta que salga sola."
         ],
         "weakKeys" : [
           "a",
@@ -2149,47 +2233,47 @@
         "keys" : {
           " " : {
             "miss" : 0.198099,
-            "slow" : 0.29233
+            "slow" : 0.3075
           },
           "a" : {
             "miss" : 0.50532,
-            "slow" : -0.009547
+            "slow" : 0.005762
           },
           "e" : {
             "miss" : 0.252337,
-            "slow" : -0.318299
+            "slow" : -0.310297
           },
           "l" : {
             "miss" : 0.143885,
-            "slow" : -0.118412
+            "slow" : -0.108064
           },
           "n" : {
             "miss" : 0,
-            "slow" : 0.24246
+            "slow" : 0.257044
           },
           "o" : {
             "miss" : 0.325944,
-            "slow" : -0.328457
+            "slow" : -0.320575
           },
           "p" : {
             "miss" : 0.18735,
-            "slow" : 0.072404
+            "slow" : 0.084992
           },
           "r" : {
             "miss" : 0.494432,
-            "slow" : 0.133756
+            "slow" : 0.147064
           },
           "s" : {
             "miss" : 0.202038,
-            "slow" : 0.162757
+            "slow" : 0.176405
           },
           "t" : {
             "miss" : 0.328324,
-            "slow" : -0.088289
+            "slow" : -0.077588
           },
           "ñ" : {
             "miss" : 0.286964,
-            "slow" : -0.080669
+            "slow" : -0.069878
           }
         },
         "progress" : "«T» ya no es una tecla débil.",
@@ -2198,7 +2282,7 @@
           "n",
           "s",
           "r",
-          "á"
+          "p"
         ],
         "slowPairs" : [
           "sn",
@@ -2436,13 +2520,13 @@
           "Fallas «A» el 51% de las veces: escribes «S», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J.",
           "Fallas «R» el 49% de las veces: sueles escribir «O». «R» va con el índice izquierdo; practícala despacio hasta que salga sola.",
           "Fallas «R» sobre todo después de «S» (el 71% de las veces). Las dos van con la mano izquierda: al pulsar «S» la mano se mueve y pierde su sitio. Vuelve a la fila central antes de «R».",
-          "Dudas en «espacio»: tardas un 29% más que en el resto.",
-          "Dudas en «N»: tardas un 24% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J.",
-          "Dudas en «S»: tardas un 16% más que en el resto. Va con el anular izquierdo; practícala despacio hasta que salga sola.",
-          "Dudas en «R»: tardas un 13% más que en el resto. Está en la fila superior: mueve solo el índice izquierdo y vuelve a la fila central.",
-          "Dudas en «Á»: tardas un 16% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «espacio»: tardas un 31% más que en el resto.",
+          "Dudas en «N»: tardas un 26% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J.",
+          "Dudas en «S»: tardas un 18% más que en el resto. Va con el anular izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «R»: tardas un 15% más que en el resto. Está en la fila superior: mueve solo el índice izquierdo y vuelve a la fila central.",
+          "Dudas en «P»: tardas un 8% más que en el resto. Está en la fila superior: mueve solo el meñique derecho y vuelve a la fila central.",
           "Dudas en «N» después de «S»: tardas un 13% más que en otras «N». Van con manos distintas: prepara la segunda mano mientras pulsas la primera.",
-          "Dudas en «A» después de «A»: tardas un 30% más que en otras «A». Es una letra doble: pulsa dos veces seguidas sin levantar la mano."
+          "Dudas en «A» después de «A»: tardas un 29% más que en otras «A». Es una letra doble: pulsa dos veces seguidas sin levantar la mano."
         ],
         "weakKeys" : [
           "a",
@@ -2453,8 +2537,8 @@
         ],
         "weights" : {
           "" : 1,
-          "El murciélago, ÑANDÚ y pingüino." : 10.375,
-          "Papa" : 16,
+          "El murciélago, ÑANDÚ y pingüino." : 11.3125,
+          "Papa" : 31,
           "abab" : 16,
           "de e" : 8.5,
           "que eq" : 6
@@ -2483,7 +2567,7 @@
         "keys" : {
           " " : {
             "miss" : 0,
-            "slow" : -0.448786
+            "slow" : -0.446067
           },
           "," : {
 
@@ -2502,7 +2586,7 @@
           },
           "o" : {
             "miss" : 0,
-            "slow" : 0.048222
+            "slow" : 0.053394
           },
           "p" : {
 
@@ -2512,7 +2596,7 @@
           },
           "s" : {
             "miss" : 0.44,
-            "slow" : -0.165414
+            "slow" : -0.161297
           },
           "t" : {
 
@@ -2522,7 +2606,7 @@
           },
           "ñ" : {
             "miss" : 0,
-            "slow" : 0.247033
+            "slow" : 0.253186
           }
         },
         "slowKeys" : [
@@ -2793,14 +2877,14 @@
         "keys" : {
           " " : {
             "miss" : 0,
-            "slow" : -0.10647
+            "slow" : -0.068923
           },
           "," : {
 
           },
           "a" : {
             "miss" : 0.376569,
-            "slow" : -0.010128
+            "slow" : 0.031468
           },
           "e" : {
             "miss" : 0
@@ -2813,7 +2897,7 @@
           },
           "o" : {
             "miss" : 0.031797,
-            "slow" : -0.024667
+            "slow" : 0.016318
           },
           "p" : {
 
@@ -2823,23 +2907,21 @@
           },
           "s" : {
             "miss" : 0.266173,
-            "slow" : -0.174318
+            "slow" : -0.139622
           },
           "t" : {
             "miss" : 0,
-            "slow" : 0.01915
+            "slow" : 0.061976
           },
           "á" : {
-            "miss" : 0.040867,
-            "slow" : 0.426777
+            "miss" : 0.040867
           },
           "ñ" : {
             "miss" : 0,
-            "slow" : 0.179649
+            "slow" : 0.229219
           }
         },
         "slowKeys" : [
-          "á",
           "ñ"
         ],
         "slowPairs" : [
@@ -3072,8 +3154,7 @@
           "Fallas «A» el 38% de las veces: escribes «Ñ», la misma posición en la otra mano. «A» va con el meñique izquierdo.",
           "Fallas «S» el 27% de las veces: sueles escribir «Ñ». «S» va con el anular izquierdo; practícala despacio hasta que salga sola.",
           "Fallas «N» el 24% de las veces: sueles escribir «O». «N» va con el índice derecho; practícala despacio hasta que salga sola.",
-          "Dudas en «Á»: tardas un 43% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola.",
-          "Dudas en «Ñ»: tardas un 18% más que en el resto. Va con el meñique derecho; practícala despacio hasta que salga sola."
+          "Dudas en «Ñ»: tardas un 23% más que en el resto. Va con el meñique derecho; practícala despacio hasta que salga sola."
         ],
         "weakKeys" : [
           "a",
@@ -3110,30 +3191,30 @@
         "keys" : {
           " " : {
             "miss" : 0,
-            "slow" : -0.146728
+            "slow" : -0.128515
           },
           "," : {
             "miss" : 0.089226,
-            "slow" : 0.125672
+            "slow" : 0.149699
           },
           "a" : {
             "miss" : 0.471644,
-            "slow" : -0.140823
+            "slow" : -0.122484
           },
           "e" : {
             "miss" : 0
           },
           "l" : {
             "miss" : 0,
-            "slow" : 0.089315
+            "slow" : 0.112566
           },
           "n" : {
             "miss" : 0.134638,
-            "slow" : -0.052918
+            "slow" : -0.032702
           },
           "o" : {
             "miss" : 0.029859,
-            "slow" : -0.068611
+            "slow" : -0.04873
           },
           "p" : {
             "miss" : 0.319814
@@ -3143,22 +3224,21 @@
           },
           "t" : {
             "miss" : 0.262654,
-            "slow" : 0.141411
+            "slow" : 0.165775
           },
           "á" : {
-            "miss" : 0.024314,
-            "slow" : 0.201705
+            "miss" : 0.024314
           },
           "ñ" : {
             "miss" : 0.243441,
-            "slow" : -0.009298
+            "slow" : 0.011849
           }
         },
         "progress" : "«N» ya no es una tecla débil.",
         "slowKeys" : [
-          "á",
           ",",
-          "l"
+          "l",
+          "t"
         ],
         "slowPairs" : [
 
@@ -3395,9 +3475,9 @@
           "Fallas «S» el 27% de las veces: sueles escribir «Ñ». «S» va con el anular izquierdo; practícala despacio hasta que salga sola.",
           "Fallas «T» el 26% de las veces: sueles escribir «E». «T» va con el índice izquierdo; practícala despacio hasta que salga sola.",
           "Fallas «Ñ» el 24% de las veces: sueles escribir «,». Practícala despacio hasta que salga sola.",
-          "Dudas en «Á»: tardas un 20% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola.",
-          "Dudas en «,»: tardas un 13% más que en el resto.",
-          "Dudas en «L»: tardas un 9% más que en el resto. Va con el anular derecho; practícala despacio hasta que salga sola."
+          "Dudas en «,»: tardas un 15% más que en el resto.",
+          "Dudas en «L»: tardas un 11% más que en el resto. Va con el anular derecho; practícala despacio hasta que salga sola.",
+          "Dudas en «T»: tardas un 17% más que en el resto. Es un estiramiento del índice izquierdo: alarga el dedo sin mover la mano y vuelve a la F."
         ],
         "weakKeys" : [
           "a",
@@ -3436,59 +3516,58 @@
         "keys" : {
           " " : {
             "miss" : 0.076934,
-            "slow" : -0.099152
+            "slow" : -0.085401
           },
           "," : {
             "miss" : 0.152839,
-            "slow" : 0.056599
+            "slow" : 0.072728
           },
           "a" : {
             "miss" : 0.518549,
-            "slow" : -0.124696
+            "slow" : -0.111335
           },
           "e" : {
             "miss" : 0,
-            "slow" : -0.07996
+            "slow" : -0.065916
           },
           "l" : {
             "miss" : 0,
-            "slow" : -0.039904
+            "slow" : -0.025249
           },
           "n" : {
             "miss" : 0.121061,
-            "slow" : 0.034097
+            "slow" : 0.049882
           },
           "o" : {
             "miss" : 0.024839,
-            "slow" : -0.13727
+            "slow" : -0.124101
           },
           "p" : {
             "miss" : 0.306746,
-            "slow" : 0.081166
+            "slow" : 0.09767
           },
           "r" : {
             "miss" : 0.096848,
-            "slow" : -0.059378
+            "slow" : -0.04502
           },
           "s" : {
             "miss" : 0.1897,
-            "slow" : -0.19672
+            "slow" : -0.184459
           },
           "á" : {
-            "miss" : 0.02015,
-            "slow" : 0.187721
+            "miss" : 0.02015
           },
           "ñ" : {
             "miss" : 0.204022,
-            "slow" : 0.111804
+            "slow" : 0.128775
           }
         },
         "progress" : "«S» ya no es una tecla débil.",
         "slowKeys" : [
-          "á",
           "t",
           "p",
-          "ñ"
+          "ñ",
+          ","
         ],
         "slowPairs" : [
 
@@ -3725,10 +3804,10 @@
           "Fallas «A» el 52% de las veces: escribes «Ñ», la misma posición en la otra mano. «A» va con el meñique izquierdo.",
           "Fallas «P» el 31% de las veces: sueles escribir «T». «P» va con el meñique derecho; practícala despacio hasta que salga sola.",
           "Fallas «T» el 26% de las veces: sueles escribir «E». «T» va con el índice izquierdo; practícala despacio hasta que salga sola.",
-          "Dudas en «Á»: tardas un 19% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola.",
-          "Dudas en «T»: tardas un 16% más que en el resto. Es un estiramiento del índice izquierdo: alarga el dedo sin mover la mano y vuelve a la F.",
-          "Dudas en «P»: tardas un 8% más que en el resto. Está en la fila superior: mueve solo el meñique derecho y vuelve a la fila central.",
-          "Dudas en «Ñ»: tardas un 11% más que en el resto. Va con el meñique derecho; practícala despacio hasta que salga sola."
+          "Dudas en «T»: tardas un 18% más que en el resto. Es un estiramiento del índice izquierdo: alarga el dedo sin mover la mano y vuelve a la F.",
+          "Dudas en «P»: tardas un 10% más que en el resto. Está en la fila superior: mueve solo el meñique derecho y vuelve a la fila central.",
+          "Dudas en «Ñ»: tardas un 13% más que en el resto. Va con el meñique derecho; practícala despacio hasta que salga sola.",
+          "Dudas en «,»: tardas un 7% más que en el resto."
         ],
         "weakKeys" : [
           "a",
@@ -3740,7 +3819,7 @@
         ],
         "weights" : {
           "" : 1,
-          "El murciélago, ÑANDÚ y pingüino." : 4.75,
+          "El murciélago, ÑANDÚ y pingüino." : 5.6875,
           "Papa" : 31,
           "abab" : 16,
           "de e" : 1,
