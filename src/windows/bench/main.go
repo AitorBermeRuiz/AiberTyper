@@ -253,7 +253,7 @@ func main() {
 
 	measure("Typing at 80 wpm", typingCPUBudget, func() { a.send("type 80 140") })
 	a.send("shot " + filepath.Join(shots, "typing.png"))
-	measure("Shown, round started (stats tick)", idleCPUBudget*2, idle(15*time.Second)) // 15 s: CPU time comes in 15.6 ms ticks, too coarse over 5 s
+	measure("Shown, round started (stats tick)", idleCPUBudget*2, idle(15*time.Second))
 	typed := a.send("type 80")
 	check(strings.Contains(typed, "finished=true") && strings.Contains(typed, "accuracy=100"), "the round finishes at 100%: "+typed)
 	// The record and the average compare with the rounds read before this one: a second, faster round shows them.

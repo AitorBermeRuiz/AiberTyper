@@ -37,6 +37,31 @@ type bench struct {
 	mu    sync.Mutex
 	queue []func()
 	out   *bufio.Writer
+	// cyclesPerMS turns the process's CPU cycles into time. GetProcessTimes charges a whole 15.6 ms clock tick to whoever
+	// runs when it ends, and the panel's timers fire on those ticks: the same frames read as 0.5 % or as 20 %.
+	cyclesPerMS float64
+}
+
+var (
+	pQueryProcessCycleTime = kernel32.NewProc("QueryProcessCycleTime")
+	pQueryThreadCycleTime  = kernel32.NewProc("QueryThreadCycleTime")
+)
+
+// cycleRate is the CPU cycles this thread counts in a millisecond of work: the best of five 10 ms spins, since a spin
+// that was interrupted counts fewer.
+func cycleRate() float64 {
+	thread, _, _ := kernel32.NewProc("GetCurrentThread").Call()
+	best := 0.0
+	for range 5 {
+		var from, to uint64
+		start := time.Now()
+		pQueryThreadCycleTime.Call(thread, uintptr(unsafe.Pointer(&from)))
+		for time.Since(start) < 10*time.Millisecond {
+		}
+		pQueryThreadCycleTime.Call(thread, uintptr(unsafe.Pointer(&to)))
+		best = max(best, float64(to-from)/(float64(time.Since(start).Microseconds())/1000))
+	}
+	return best
 }
 
 func newBench() *bench {
@@ -54,7 +79,7 @@ func newBench() *bench {
 	if err := stats.Save(filepath.Join(dir, "stats.json")); err != nil {
 		panic(err)
 	}
-	return &bench{dir: dir, out: bufio.NewWriter(os.Stdout)}
+	return &bench{dir: dir, out: bufio.NewWriter(os.Stdout), cyclesPerMS: cycleRate()}
 }
 
 func (b *bench) reply(format string, args ...any) {
@@ -189,14 +214,12 @@ func (b *bench) command(f []string, done chan struct{}) {
 		a.changeHotKey()
 		reply("hotkey %s ok=%v", a.hotKey.Label(), a.hotKeyOK)
 	case "stats":
-		var created, exited, kernel, user [8]byte
 		self, _ := syscallCurrentProcess()
-		kernel32.NewProc("GetProcessTimes").Call(self, uintptr(unsafe.Pointer(&created)), uintptr(unsafe.Pointer(&exited)),
-			uintptr(unsafe.Pointer(&kernel)), uintptr(unsafe.Pointer(&user)))
+		var cycles uint64
+		pQueryProcessCycleTime.Call(self, uintptr(unsafe.Pointer(&cycles)))
 		mem := memoryCounters{}
 		mem.CB = uint32(unsafe.Sizeof(mem))
 		pGetProcessMemoryInfo.Call(self, uintptr(unsafe.Pointer(&mem)), uintptr(mem.CB))
-		cpu := (*(*uint64)(unsafe.Pointer(&kernel)) + *(*uint64)(unsafe.Pointer(&user))) / 10_000 // 100 ns units to ms
 		avg := 0.0
 		if p.renderN > 0 {
 			avg = float64(p.renderSum.Microseconds()) / float64(p.renderN) / 1000
@@ -205,7 +228,7 @@ func (b *bench) command(f []string, done chan struct{}) {
 		if p.slideN > 0 {
 			slide = float64(p.slideSum.Microseconds()) / float64(p.slideN) / 1000
 		}
-		reply("stats cpu_ms=%d ws_kb=%d peak_ws_kb=%d private_kb=%d render_n=%d render_avg_ms=%.2f render_max_ms=%.2f slide_n=%d slide_avg_ms=%.3f", cpu,
+		reply("stats cpu_ms=%.1f ws_kb=%d peak_ws_kb=%d private_kb=%d render_n=%d render_avg_ms=%.2f render_max_ms=%.2f slide_n=%d slide_avg_ms=%.3f", float64(cycles)/b.cyclesPerMS,
 			mem.WorkingSetSize/1024, mem.PeakWorkingSetSize/1024, mem.PrivateUsage/1024, p.renderN, avg, float64(p.renderMax.Microseconds())/1000, p.slideN, slide)
 		p.renderN, p.renderSum, p.renderMax, p.slideN, p.slideSum = 0, 0, 0, 0, 0
 	default:
