@@ -375,6 +375,9 @@ func TestGhost(t *testing.T) {
 			t.Errorf("sliding ghost at %v s: %v %v, want %v", at, g, ok, want)
 		}
 	}
+	if got := paced.GhostPeriod(5.0 / 300); got.Round(time.Millisecond) != time.Second {
+		t.Errorf("five characters at 60 wpm take a second, got %v", got)
+	}
 	paced.ToggleGhost()
 	if _, ok := paced.GhostSliding(t0.Add(10 * time.Second)); ok {
 		t.Error("the switch off hides the sliding ghost")
