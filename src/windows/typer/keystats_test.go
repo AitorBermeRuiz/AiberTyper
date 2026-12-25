@@ -176,7 +176,11 @@ func TestKeyStatsFile(t *testing.T) {
 		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		return LoadKeyStats(path)
+		s, err := LoadKeyStats(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s
 	}
 	if s := load(pinnedStats); !slices.Equal(s.WeakKeys(), []string{"p"}) || s.KeyTimes == nil || s.PairTimes == nil {
 		t.Errorf("a file from before the timings: %+v", s)
@@ -214,8 +218,48 @@ func TestKeyStatsFile(t *testing.T) {
 		!reflect.DeepEqual(saved["pairTimes"]["wx"], x) {
 		t.Errorf("saved %s", data)
 	}
-	if !reflect.DeepEqual(LoadKeyStats(path), twice) {
-		t.Errorf("read back %+v, saved %+v", LoadKeyStats(path), twice)
+	if read, err := LoadKeyStats(path); err != nil || !reflect.DeepEqual(read, twice) {
+		t.Errorf("read back %+v %v, saved %+v", read, err, twice)
+	}
+}
+
+// A letter composed with a dead key takes two presses, so it has no time and is never slow; ñ has its own key.
+func TestComposedLettersAreNotTimed(t *testing.T) {
+	s := learned(timedHits('a', 0, 0.1, 100), timedHits('a', 0, 0.2, 100), timedHits('á', 't', 0.3, 40), timedHits('Ü', 0, 0.3, 40), timedHits('ñ', 0, 0.14, 40))
+	if len(s.SlowKeys()) > 0 || len(s.SlowPairs()) > 0 || s.KeyTimes["ñ"].Count != 40 || s.Keys["á"].Hits != 40 {
+		t.Errorf("slow %v %v, stats %+v", s.SlowKeys(), s.SlowPairs(), s)
+	}
+	// Times an earlier version saved go away with the next round that has the letter.
+	s.KeyTimes["á"], s.PairTimes["tá"] = Timing{40, 12, 3.6}, Timing{40, 12, 3.6}
+	s.Learn(timedHits('á', 't', 0.3, 1))
+	if len(s.KeyTimes) != 2 || len(s.PairTimes) != 0 {
+		t.Errorf("old times kept: %+v", s)
+	}
+}
+
+// Each round reads stats.json again: a file copied in is learned from, and one that cannot be read is left alone.
+func TestStatsReadAgain(t *testing.T) {
+	s := newSession(t)
+	finish := func() {
+		s.practice("p")
+		s.Type("p", t0)
+	}
+	finish()
+	if err := os.WriteFile(s.statsPath, []byte(pinnedStats), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	finish()
+	if got := s.Stats.Keys["a"].Hits; got != 200 {
+		t.Errorf("a file copied in was lost: %+v", s.Stats)
+	}
+	// A folder in its place fails to read with an error other than "missing", as a locked file does.
+	os.Remove(s.statsPath)
+	if err := os.Mkdir(s.statsPath, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	finish()
+	if info, err := os.Stat(s.statsPath); err != nil || !info.IsDir() || s.Stats.Keys["a"].Hits != 200 || s.Stats.Keys["p"].Hits < 15 {
+		t.Errorf("an unreadable file was replaced or the stats dropped: %v %+v", err, s.Stats)
 	}
 }
 
