@@ -153,13 +153,12 @@ irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/ins
 
 It installs the latest release for your user only, in `%LOCALAPPDATA%\Programs\AiberTyper`, adds **Aiber Typer** to the Start menu and opens it. Run it again to update.
 
-Then press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the tray), not in the taskbar; Windows may tuck its icon under the <kbd>^</kbd> arrow.
+The first time, the panel opens by itself with a welcome line that names your shortcut. After that, press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the tray), not in the taskbar; Windows may tuck its icon under the <kbd>^</kbd> arrow. To have it start by itself, tick **Abrir al iniciar sesión** in its tray menu; untick it there to stop it.
 
 <details>
-<summary><b>Uninstall, start at sign-in, by hand</b></summary>
+<summary><b>Uninstall, by hand</b></summary>
 
 - Uninstall (your history and collections stay): `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.ps1))) -Uninstall`
-- To open it when you sign in, put a shortcut to `%LOCALAPPDATA%\Programs\AiberTyper\AiberTyper.exe` in `shell:startup`.
 - By hand: download `AiberTyper-<version>-windows-x64.zip` from [Releases](https://github.com/AitorBermeRuiz/AiberTyper/releases), unzip it anywhere and run `AiberTyper.exe`. It is not signed yet, so SmartScreen may warn about a file from a browser: **More info** → **Run anyway**. Smart App Control (Windows 11) blocks unsigned apps with no way to run them anyway.
 - It is a 64-bit (x64) app of about 3 MB with nothing else to install. Windows 11 on ARM runs it through its x64 emulation.
 
@@ -286,7 +285,7 @@ src/mac/build.sh   # builds build/AiberTyper.app (UNIVERSAL=1 for arm64 + x86_64
 open build/AiberTyper.app
 ```
 
-The login item points at whatever app you tick the box from, so the development build in `build/` registers itself if you tick **Abrir al iniciar sesión** while running it. Untick it before deleting that build.
+The login item points at whatever app you tick the box from, so the development build in `build/` registers itself if you tick **Abrir al iniciar sesión** while running it (on Windows too). Untick it before deleting that build.
 
 The Windows app lives in [`src/windows/`](src/windows): Go, no dependencies, Win32 and GDI+ (no web view). It builds from macOS, Linux or Windows:
 

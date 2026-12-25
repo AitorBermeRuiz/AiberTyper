@@ -15,7 +15,7 @@ Known limits and work planned for later. Nothing here is scheduled.
 - Online ranking: Mac only; the Windows app sends nothing yet. The repository is public, so the server cannot tell a real round from a forged request: it checks that values are plausible and limits requests per IP, and bad entries are deleted by hand (`server/README.md`). A name change reaches the server with the next round that counts.
 - Tips assume QWERTY letter positions (Spanish and US keyboards). Dvorak or AZERTY users get wrong finger names; reading the keyboard layout would fix it.
 - Windows: code signing. Unsigned, SmartScreen warns on browser downloads and Smart App Control (Windows 11) blocks the app. `release.yml` signs through SignPath once the project is accepted (README "Code signing policy").
-- Windows: a start-at-sign-in option, a native arm64 build (needs GDI+ calls without float arguments), winget.
+- Windows: a native arm64 build (needs GDI+ calls without float arguments), winget.
 - Windows: the panel is drawn by hand and exposes nothing to screen readers (the Mac app labels every element for VoiceOver); it needs a UI Automation provider.
 - Windows: the UI is checked through the CI `windows` job (`SendInput`, screenshots and `src/windows/bench`), not on a physical Windows PC.
 - Windows: the ghost jumps on the 500 ms stats tick instead of moving continuously like on the Mac (a frame timer for the whole round would break the bench's CPU budget).

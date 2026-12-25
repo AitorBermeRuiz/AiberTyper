@@ -153,13 +153,12 @@ irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/ins
 
 Instala la última versión solo para tu usuario, en `%LOCALAPPDATA%\Programs\AiberTyper`, añade **Aiber Typer** al menú Inicio y la abre. Vuelve a ejecutarlo para actualizar.
 
-Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación (la bandeja), no en la barra de tareas; Windows puede esconder su icono bajo la flecha <kbd>^</kbd>.
+La primera vez, el panel se abre solo con una línea de bienvenida que nombra tu atajo. Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación (la bandeja), no en la barra de tareas; Windows puede esconder su icono bajo la flecha <kbd>^</kbd>. Para que se abra sola al empezar la sesión, marca **Abrir al iniciar sesión** en el menú de su icono; desmárcala ahí para que deje de hacerlo.
 
 <details>
-<summary><b>Desinstalar, abrir al iniciar sesión, a mano</b></summary>
+<summary><b>Desinstalar, a mano</b></summary>
 
 - Desinstalar (tu historial y tus colecciones se quedan): `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.ps1))) -Uninstall`
-- Para abrirla al iniciar sesión, pon un acceso directo a `%LOCALAPPDATA%\Programs\AiberTyper\AiberTyper.exe` en `shell:startup`.
 - A mano: descarga `AiberTyper-<versión>-windows-x64.zip` desde [Releases](https://github.com/AitorBermeRuiz/AiberTyper/releases), descomprímelo donde quieras y ejecuta `AiberTyper.exe`. Aún no está firmada, así que SmartScreen puede avisar de un archivo descargado con el navegador: **Más información** → **Ejecutar de todas formas**. El Control inteligente de aplicaciones (Windows 11) bloquea las apps sin firmar y no deja ejecutarlas de todas formas.
 - Es una app de 64 bits (x64) de unos 3 MB, sin nada más que instalar. Windows 11 en ARM la ejecuta con su emulación x64.
 
@@ -286,7 +285,7 @@ src/mac/build.sh   # genera build/AiberTyper.app (UNIVERSAL=1 para arm64 + x86_6
 open build/AiberTyper.app
 ```
 
-El inicio de sesión apunta a la app desde la que marcas la casilla, así que la compilación de desarrollo en `build/` se registra a sí misma si marcas **Abrir al iniciar sesión** mientras la ejecutas. Desmárcala antes de borrar esa compilación.
+El inicio de sesión apunta a la app desde la que marcas la casilla, así que la compilación de desarrollo en `build/` se registra a sí misma si marcas **Abrir al iniciar sesión** mientras la ejecutas (también en Windows). Desmárcala antes de borrar esa compilación.
 
 La app de Windows está en [`src/windows/`](src/windows): Go, sin dependencias, Win32 y GDI+ (sin vista web). Se compila desde macOS, Linux o Windows:
 
