@@ -191,9 +191,13 @@ func (b *bench) command(f []string, done chan struct{}) {
 		if p.renderN > 0 {
 			avg = float64(p.renderSum.Microseconds()) / float64(p.renderN) / 1000
 		}
-		reply("stats cpu_ms=%d ws_kb=%d peak_ws_kb=%d private_kb=%d render_n=%d render_avg_ms=%.2f render_max_ms=%.2f", cpu,
-			mem.WorkingSetSize/1024, mem.PeakWorkingSetSize/1024, mem.PrivateUsage/1024, p.renderN, avg, float64(p.renderMax.Microseconds())/1000)
-		p.renderN, p.renderSum, p.renderMax = 0, 0, 0
+		slide := 0.0
+		if p.slideN > 0 {
+			slide = float64(p.slideSum.Microseconds()) / float64(p.slideN) / 1000
+		}
+		reply("stats cpu_ms=%d ws_kb=%d peak_ws_kb=%d private_kb=%d render_n=%d render_avg_ms=%.2f render_max_ms=%.2f slide_n=%d slide_avg_ms=%.3f", cpu,
+			mem.WorkingSetSize/1024, mem.PeakWorkingSetSize/1024, mem.PrivateUsage/1024, p.renderN, avg, float64(p.renderMax.Microseconds())/1000, p.slideN, slide)
+		p.renderN, p.renderSum, p.renderMax, p.slideN, p.slideSum = 0, 0, 0, 0, 0
 	default:
 		reply("unknown")
 	}

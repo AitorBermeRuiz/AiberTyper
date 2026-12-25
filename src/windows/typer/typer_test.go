@@ -369,7 +369,16 @@ func TestGhost(t *testing.T) {
 	if g, ok := paced.Ghost(t0.Add(10 * time.Second)); !ok || g != 50.0/300 {
 		t.Errorf("S10: one sixth of the bar, got %v %v", g, ok)
 	}
+	// Sliding, it moves within a character too and still stops at the end.
+	for at, want := range map[float64]float64{0.1: 0.5 / 300, 10: 50.0 / 300, 100: 1} {
+		if g, ok := paced.GhostSliding(t0.Add(time.Duration(at * float64(time.Second)))); !ok || !near(g, want) {
+			t.Errorf("sliding ghost at %v s: %v %v, want %v", at, g, ok, want)
+		}
+	}
 	paced.ToggleGhost()
+	if _, ok := paced.GhostSliding(t0.Add(10 * time.Second)); ok {
+		t.Error("the switch off hides the sliding ghost")
+	}
 	if _, ok := paced.Ghost(t0.Add(10 * time.Second)); ok {
 		t.Error("the switch off hides the ghost")
 	}
