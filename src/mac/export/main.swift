@@ -41,7 +41,13 @@ struct Step: Encodable {
     var text: String; var t: Double
     var result: Score?; var typed: String; var errors: Int; var correct: Int; var source: String?; var live: Score?
 }
-struct RoundCase: Encodable { var name: String; var quotes: [Quote]; var steps: [Step] }
+/// A `Round.Stroke`; `previous`, `next` and `time` are left out when nil.
+struct StrokeCase: Encodable { var expected: String; var typed: String; var previous: String?; var next: String?; var time: Double? }
+/// `strokes`, `speeds` and `consistency` are the round's after the last step.
+struct RoundCase: Encodable {
+    var name: String; var quotes: [Quote]; var steps: [Step]
+    var strokes: [StrokeCase] = []; var speeds: [Double] = []; var consistency: Double?
+}
 struct ParseCase: Encodable { var json: String; var name: String?; var quotes: [Quote]?; var skipped: Int?; var error: String? }
 struct ContainsCase: Encodable { var hay: String; var needle: String; var out: Bool }
 /// Dates are Unix seconds; `perDay` keys are the days in `timeZone` (yyyy-MM-dd).
@@ -97,13 +103,19 @@ let runsCases = runsInputs.map { target, typed, range in
 func roundCase(_ name: String, _ quotes: [Quote], _ steps: [(String, Double)]) -> RoundCase {
     let t0 = Date(timeIntervalSince1970: 1_800_000_000)
     var round = Round(quotes: quotes)
-    return RoundCase(name: name, quotes: quotes, steps: steps.map { text, t in
+    var c = RoundCase(name: name, quotes: quotes, steps: steps.map { text, t in
         let now = t0.addingTimeInterval(t)
         let result = round.type(text, now: now)
         return Step(text: text, t: t, result: result.map { Score(wpm: $0.wpm, accuracy: $0.accuracy, seconds: $0.seconds) },
                     typed: round.typed, errors: round.errors, correct: round.correct, source: round.source,
                     live: round.live(now: now).map { Score(wpm: $0.wpm, accuracy: $0.accuracy) })
     })
+    c.strokes = round.strokes.map {
+        StrokeCase(expected: String($0.expected), typed: String($0.typed), previous: $0.previous.map(String.init), next: $0.next.map(String.init), time: $0.time)
+    }
+    c.speeds = round.speeds()
+    c.consistency = round.consistency
+    return c
 }
 
 /// A typist with a fixed seed: mostly right, sometimes wrong, sometimes fixing the mistake with backspace.
@@ -133,6 +145,8 @@ let rounds = [
     roundCase("dead key wrong", [Quote(text: "ab")], [("a", 0), ("´", 1), ("é", 2), ("ab", 3)]),
     roundCase("overflow", [Quote(text: "abc")], [("abcdef", 2)]),
     roundCase("sources", Array(stoic.prefix(3)), [(String(stoic[0].text.prefix(10)), 1), (stoic[0].text + " ", 5), (stoic[0].text + " " + stoic[1].text + " x", 9)]),
+    roundCase("pause", [Quote(text: "hola mundo")], [("h", 0), ("ho", 0.15), ("hol", 0.31), ("hola", 2.9), ("hola ", 3.05), ("hola m", 7.7), ("hola mu", 8.1)]),
+    roundCase("deletion", [Quote(text: "abcdefghij")], [("a", 0), ("ab", 0.5), ("abc", 1), ("abcd", 1.5), ("abcde", 2), ("abc", 3.1), ("abcd", 4.1)]),
     roundCase("simulated stoic", Array(stoic.suffix(2)), simulated(Array(stoic.suffix(2)), seed: 7)),
     roundCase("simulated general", Array(general.prefix(2)), simulated(Array(general.prefix(2)), seed: 42)),
 ]
