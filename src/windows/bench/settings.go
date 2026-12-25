@@ -56,10 +56,22 @@ func settingsSteps(a *app, shots string, check func(bool, string), measure func(
 		a.send("settings-shot " + filepath.Join(shots, name+".png"))
 		a.send("settings-shot " + filepath.Join(shots, name+"@2x.png") + " 2")
 	}
+	// Leaves the tips in the middle of a card's turn (clickOn would wait for its end): its timer must stop all the same.
+	var x, y int
+	fmt.Sscanf(a.send("where tip-next"), "at %d %d", &x, &y)
+	pSetCursorPos.Call(uintptr(x), uintptr(y))
+	time.Sleep(200 * time.Millisecond)
+	mouseButton(2)
+	mouseButton(4)
+	time.Sleep(100 * time.Millisecond)
 	a.send("settings historial")
 	time.Sleep(time.Second)
 	a.stats() // leaves the frames of the steps above out of the next phase
 	measure("Settings open on Historial, idle", idleCPUBudget, func() { time.Sleep(5 * time.Second) })
+	a.stats()
+	time.Sleep(time.Second)
+	frames := a.stat("render_n")
+	check(frames == 0, fmt.Sprintf("the settings window draws nothing while still: %.0f frames in a second", frames))
 	measure("Settings, pointer over the calendar", typingCPUBudget, func() {
 		var x, y int
 		fmt.Sscanf(a.send("where day14"), "at %d %d", &x, &y)

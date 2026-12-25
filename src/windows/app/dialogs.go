@@ -101,7 +101,6 @@ const formatExample = `{
   ]
 }`
 
-// showImportHelp explains the file format before the first import; false if the user cancels.
 // beginDialogs marks a dialog flow as open and picks the window under it; the function it returns ends the flow.
 func (a *app) beginDialogs() func() {
 	a.inDialog, a.dialogOwner = true, a.owner
@@ -114,6 +113,7 @@ func (a *app) beginDialogs() func() {
 	}
 }
 
+// showImportHelp explains the file format before the first import; false if the user cancels.
 func (a *app) showImportHelp() bool {
 	if a.settings.HideImportHelp {
 		return true
@@ -173,6 +173,9 @@ func (a *app) openFiles() []string {
 
 // importCollections validates each file before copying it into the folder, so a broken file never lands there.
 func (a *app) importCollections() {
+	if a.inDialog { // the panel opened one and the settings window can still be clicked
+		return
+	}
 	defer a.beginDialogs()()
 	s := a.session
 	// The topmost panel would cover the dialogs; bring it back if nothing gets imported.
@@ -245,6 +248,9 @@ var (
 
 // changeHotKey records a new global shortcut: the next key pressed with Ctrl, Alt or Win while the dialog is open.
 func (a *app) changeHotKey() {
+	if a.inDialog { // as in importCollections
+		return
+	}
 	defer a.beginDialogs()()
 	old := a.settings.SavedHotKey()
 	recorder.recorded = nil

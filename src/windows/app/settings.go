@@ -44,6 +44,8 @@ type settingsWindow struct {
 
 	history  historyPage
 	analysis analysisPage
+
+	animateUntil time.Time // when the frame timer stops
 }
 
 // settingsPage is one tab. draw lays the page out from (x, y), w wide, and returns the height it used; the window
@@ -476,7 +478,11 @@ func (w *settingsWindow) wndProc(hwnd, m, wparam, lparam uintptr) uintptr {
 		w.invalidate()
 		return 0
 	case wmTimer:
-		w.invalidate() // drawAnalysis stops the timer with its last frame
+		// Stopped here and not by the drawing: another tab or a minimized window does not draw the cards.
+		if !now().Before(w.animateUntil) {
+			pKillTimer.Call(w.hwnd, tipTimer)
+		}
+		w.invalidate()
 		return 0
 	case wmSetCursor:
 		if loword(lparam) == htClient {
@@ -582,10 +588,9 @@ func (w *settingsWindow) animate(since time.Time, length time.Duration) {
 	if w.hwnd == 0 {
 		return
 	}
-	if now().Sub(since) < length {
+	if end := since.Add(length); now().Before(end) && end != w.animateUntil {
+		w.animateUntil = end
 		pSetTimer.Call(w.hwnd, tipTimer, 15, 0)
-	} else {
-		pKillTimer.Call(w.hwnd, tipTimer)
 	}
 }
 

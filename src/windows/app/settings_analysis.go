@@ -97,7 +97,7 @@ func (w *settingsWindow) drawAnalysis(v *view, x, y, width float32) float32 {
 			return func() {
 				p.from, p.tip, p.backward = p.tip, (p.tip+step+len(tips))%len(tips), step < 0
 				p.turnAt = time.Time{}
-				if animationsOn() {
+				if w.app.motion() {
 					p.turnAt = now()
 				}
 			}
