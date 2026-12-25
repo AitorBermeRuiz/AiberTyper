@@ -6,5 +6,5 @@ set -euo pipefail
 cd "$(dirname "$0")"
 go run ./cmd/rsrc ../../design/brand/icon-1024.png app/rsrc_windows_amd64.syso "${VERSION:-0.1}"
 mkdir -p ../../build/windows
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w" -o ../../build/windows/AiberTyper.exe ./app
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=${VERSION:-dev}" -o ../../build/windows/AiberTyper.exe ./app
 echo "Built build/windows/AiberTyper.exe"

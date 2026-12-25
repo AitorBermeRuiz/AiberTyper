@@ -135,10 +135,23 @@ func (p *panel) render() {
 	p.drawGhost(start)
 	p.present()
 	p.updateTimer()
-	d := now().Sub(start)
+	p.rendered(now().Sub(start))
+}
+
+// rendered counts a frame for the bench.
+func (p *panel) rendered(d time.Duration) {
 	p.renderN++
 	p.renderSum += d
 	p.renderMax = max(p.renderMax, d)
+}
+
+// dibSection is a top-down 32-bit bitmap of w × h pixels and its pixels.
+func dibSection(dc uintptr, w, h int) (uintptr, unsafe.Pointer) {
+	bi := bitmapInfoHeader{Width: int32(w), Height: -int32(h), Planes: 1, BitCount: 32}
+	bi.Size = uint32(unsafe.Sizeof(bi))
+	var bits unsafe.Pointer
+	dib, _, _ := pCreateDIBSection.Call(dc, uintptr(unsafe.Pointer(&bi)), 0, uintptr(unsafe.Pointer(&bits)), 0, 0)
+	return dib, bits
 }
 
 func (p *panel) resize(w, h int) {
@@ -146,10 +159,8 @@ func (p *panel) resize(w, h int) {
 		p.frame.close()
 	}
 	old := p.dib
-	bi := bitmapInfoHeader{Width: int32(w), Height: -int32(h), Planes: 1, BitCount: 32}
-	bi.Size = uint32(unsafe.Sizeof(bi))
 	var bits unsafe.Pointer
-	p.dib, _, _ = pCreateDIBSection.Call(p.dc, uintptr(unsafe.Pointer(&bi)), 0, uintptr(unsafe.Pointer(&bits)), 0, 0)
+	p.dib, bits = dibSection(p.dc, w, h)
 	pSelectObject.Call(p.dc, p.dib)
 	if old != 0 {
 		pDeleteObject.Call(old) // only once deselected: DeleteObject refuses a bitmap selected into a DC

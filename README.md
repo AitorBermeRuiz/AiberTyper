@@ -48,7 +48,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 
 ## Features
 
-- **One shortcut, anywhere.** <kbd>⌥⇧T</kbd> opens the panel over any app and <kbd>Esc</kbd> sends you back where you were. Change the shortcut in **Ajustes…** (<kbd>⌘,</kbd>) on macOS or from the tray menu on Windows.
+- **One shortcut, anywhere.** <kbd>⌥⇧T</kbd> opens the panel over any app and <kbd>Esc</kbd> sends you back where you were. Change the shortcut in **Ajustes…** (<kbd>⌘,</kbd> on macOS, in the tray menu on Windows).
 - **Light.** A native app of a few MB with no dependencies; idle it uses no CPU to speak of, and typing costs about 6 ms per key. [Benchmarks below](#light-by-design).
 - **Rounds sized to you.** Each round picks whole quotes to fill 30 to 60 seconds at your recent speed, so it never drags.
 - **Honest score.** WPM counts only correct characters. Accuracy counts every keystroke, even the mistakes you fixed.
@@ -56,7 +56,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 - **Quotes worth typing.** Six built-in collections in Spanish and English, every themed quote with its source.
 - **Your history.** Each finished round is saved locally; the results screen shows whether the round is a record in its language, how you compare to your average, your last 15 rounds, the round's speed over time with its consistency (`Regularidad: 82%`) and any achievement it earned.
 - **A daily habit.** The results show your streak of days in a row and today's rounds against a goal of 3, and a dot on the menu bar or tray icon reminds you while today has no round yet.
-- **Learns your weak keys.** The app counts which keys and key pairs you miss or hesitate on, tells you why in a short tip, tells you when one stops being weak, and picks quotes that practise them. On macOS it also shows your misses by finger and hand.
+- **Learns your weak keys.** The app counts which keys and key pairs you miss or hesitate on, tells you why in a short tip, tells you when one stops being weak, and picks quotes that practise them. It also shows your misses by finger and hand.
 - **Bring your own texts.** Import any JSON collection and star your favorites.
 - **Online ranking (macOS).** From your first round, your best round in each language and built-in collection joins a public ranking under a random name such as `RandomUser-3F9A1C2B`. Change it in **Ajustes → Ranking**; the new name shows up with your next round that counts. No account: the app sends the name and a random id of this Mac. Empty the name and nothing leaves your computer.
 
@@ -75,7 +75,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 </tr>
 <tr>
 <td align="center"><sub><strong>Learn.</strong> A tip on what you miss most, under the results.</sub></td>
-<td align="center"><sub><strong>Analyze.</strong> Your miss rate on each letter key, and why (macOS).</sub></td>
+<td align="center"><sub><strong>Analyze.</strong> Your miss rate on each letter key, and why.</sub></td>
 </tr>
 </table>
 
@@ -84,7 +84,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 Aiber Typer waits in your menu bar all day, so it is built to cost almost nothing while it waits and little while you type.
 
 - **Native, no dependencies.** Swift and AppKit on macOS, Go and Win32 on Windows: no Electron, no web view, no runtime to install, no network requests except the online ranking on macOS.
-- **Small.** The macOS app is 6 MB (a 1.9 MB download, Apple silicon and Intel in one); the Windows app is a single 2.6 MB `.exe` (a 1.1 MB download).
+- **Small.** The macOS app is 6 MB (a 1.9 MB download, Apple silicon and Intel in one); the Windows app is a single 3.7 MB `.exe` (a 1.6 MB download).
 - **Nothing built until you need it.** The panel is created the first time you open it, so an app started at login is just its menu bar icon: about 12 MB.
 - **No timers at rest.** The live stats tick twice a second only while the panel is on screen and a round has started; the streak dot updates when the day changes, not on a timer.
 - **Cheap keystrokes.** A keystroke goes to a small input view of the app's own instead of a hidden text field, and the caret, the progress bar and the ghost are slid by Core Animation: about 6 ms of CPU per key on an M2.
@@ -161,7 +161,7 @@ Then press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the t
 - Uninstall (your history and collections stay): `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.ps1))) -Uninstall`
 - To open it when you sign in, put a shortcut to `%LOCALAPPDATA%\Programs\AiberTyper\AiberTyper.exe` in `shell:startup`.
 - By hand: download `AiberTyper-<version>-windows-x64.zip` from [Releases](https://github.com/AitorBermeRuiz/AiberTyper/releases), unzip it anywhere and run `AiberTyper.exe`. It is not signed yet, so SmartScreen may warn about a file from a browser: **More info** → **Run anyway**. Smart App Control (Windows 11) blocks unsigned apps with no way to run them anyway.
-- It is a 64-bit (x64) app of about 3 MB with nothing else to install. Windows 11 on ARM runs it through its x64 emulation.
+- It is a 64-bit (x64) app of about 4 MB with nothing else to install. Windows 11 on ARM runs it through its x64 emulation.
 
 </details>
 
@@ -176,14 +176,14 @@ Then press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the t
 | **WPM** | Correct characters per minute, divided by five. Mistakes add nothing, even corrected ones. |
 | **Accuracy** | The share of keystrokes that were right, counting mistakes you later fixed. |
 | **Recent WPM** | The average of your last 10 rounds, in any language. It sets the length of the next round. |
-| **Ghost** | A faint mark on the progress bar, from your first keystroke: where you would be typing at your recent WPM. It stops at the end of the bar, and there is none until you have a round. VoiceOver adds whether you are ahead of it or behind. Turn it off with "Mostrar tu marca en la barra de progreso" in **Ajustes → Ajustes** (macOS) or **Mostrar tu marca** in the tray menu (Windows). |
+| **Ghost** | A faint mark on the progress bar, from your first keystroke: where you would be typing at your recent WPM. It stops at the end of the bar, and there is none until you have a round. VoiceOver adds whether you are ahead of it or behind. Turn it off with "Mostrar tu marca en la barra de progreso" in **Ajustes → Ajustes**. |
 | **Record** | A round that beats every earlier one in the same language. You get a <code>NUEVO RÉCORD</code> badge (macOS: the WPM counts up and the badge pops in, without animation if Reduce Motion is on). |
 | **Achievement** | Something your history earns: the first round, 100, 500 and 1000 rounds, a round with no errors, a round at 50, 60, 80 or 100 WPM, a round in each language, and 7 or 30 days in a row. Nothing is stored: a copied history brings its achievements. The results show the ones a round earned as <code>LOGRO: Primera ronda, 50 ppm</code>, with the names separated by commas. |
-| **Streak** | Days in a row with at least one round, counted back from today (from yesterday while today has no round yet, so it does not read 0 every morning). The results show <code>Racha: 12 días</code> from 2 days on; **Ajustes → Historial** (macOS) also shows your best streak. While today has no round, the menu bar or tray icon carries a small dot. |
+| **Streak** | Days in a row with at least one round, counted back from today (from yesterday while today has no round yet, so it does not read 0 every morning). The results show <code>Racha: 12 días</code> from 2 days on; **Ajustes → Historial** also shows your best streak. While today has no round, the menu bar or tray icon carries a small dot. |
 | **Daily goal** | 3 rounds a day, fixed. The results show <code>Hoy: 2 de 3</code>, and <code>Objetivo de hoy cumplido</code> from the third on. One round a day is enough to keep the streak. |
 | **Ranking** | macOS: the best round of each person in each language and built-in collection (12 rankings), top 20. Only rounds with at least 95 % accuracy count; your own collections never do. You take part from your first round, under a random `RandomUser-` name until you change it; empty the name to leave. |
 | **Weak key** | A key you miss more often than your keys overall, once it has at least 20 keystrokes. A weak pair is a key you miss more right after one particular key. The recent keystrokes of a key count more than its old ones, so it stops being weak as you improve; a key you stop typing keeps its tip until you practise it again. A **slow key** is the same for time: a key you take longer on than on your keys overall, once it has 20 timed keystrokes (the time since the keystroke before; pauses over 2 s and letters that need a dead key, such as á, are left out). A slow pair is a key you take longer on right after one particular key. |
-| **Tip** | One sentence per weak key or pair, from what you typed instead: the key next to it, the same finger on another row, the other hand, a stretch of the index finger, a skipped letter, a missing or extra Shift or accent. Then one per slow key or pair, from where the fingers are (`Dudas en «B»: tardas un 41% más que en el resto.`): a stretch of the index finger, a key off the home row, the same finger twice, a change of row, a double letter. The worst one shows under the results, except on a round that takes a weak key or pair off the list by lowering its own miss rate: that round shows **Progreso** instead (`«P» ya no es una tecla débil.`). **Ajustes → Análisis** (macOS) has the keyboard map, the miss rate of each finger and each hand, and the rest. |
+| **Tip** | One sentence per weak key or pair, from what you typed instead: the key next to it, the same finger on another row, the other hand, a stretch of the index finger, a skipped letter, a missing or extra Shift or accent. Then one per slow key or pair, from where the fingers are (`Dudas en «B»: tardas un 41% más que en el resto.`): a stretch of the index finger, a key off the home row, the same finger twice, a change of row, a double letter. The worst one shows under the results, except on a round that takes a weak key or pair off the list by lowering its own miss rate: that round shows **Progreso** instead (`«P» ya no es una tecla débil.`). **Ajustes → Análisis** has the keyboard map, the miss rate of each finger and each hand, and the rest. |
 | **Adaptive practice** | Quotes with more of your weak or slow keys and pairs are more likely to be picked for the next round. |
 
 The interface is in Spanish. The quotes come in Spanish or English: <kbd>Tab</kbd> switches.
@@ -205,7 +205,7 @@ Every themed collection has at least 30 quotes in each language, each with a ver
 
 | Key | Action |
 |-----|--------|
-| <kbd>⌥⇧T</kbd><br/><kbd>Alt+Shift+T</kbd> on Windows | Open / close (change it with **Cambiar** in **Ajustes…** on macOS, or **Cambiar atajo…** in the Windows tray menu). On macOS it must include ⌘, ⌥ or ⌃, and ⌘+letter or ⌘+number (with or without ⇧) is refused because apps use it, as is ⌥ plus any key that types a character, such as ⌥+letter or ⌥+ (`]` on a Spanish keyboard). On Windows it must include Ctrl, Alt or Win, and Ctrl+letter or Ctrl+number (with or without Shift) is refused, as are Alt plus a key that types (menus use it) and Ctrl+Alt plus a key that types (Ctrl+Alt is AltGr: `@`, `€`, `#` on a Spanish keyboard), as well as the window shortcuts Ctrl or Alt plus Tab, Esc or F4, and Alt+Space. |
+| <kbd>⌥⇧T</kbd><br/><kbd>Alt+Shift+T</kbd> on Windows | Open / close (change it with **Cambiar** in **Ajustes…**). On macOS it must include ⌘, ⌥ or ⌃, and ⌘+letter or ⌘+number (with or without ⇧) is refused because apps use it, as is ⌥ plus any key that types a character, such as ⌥+letter or ⌥+ (`]` on a Spanish keyboard). On Windows it must include Ctrl, Alt or Win, and Ctrl+letter or Ctrl+number (with or without Shift) is refused, as are Alt plus a key that types (menus use it) and Ctrl+Alt plus a key that types (Ctrl+Alt is AltGr: `@`, `€`, `#` on a Spanish keyboard), as well as the window shortcuts Ctrl or Alt plus Tab, Esc or F4, and Alt+Space. |
 | <kbd>Tab</kbd> | Switch language (Español / English) |
 | <kbd>⇧Tab</kbd> | Choose a collection |
 | <kbd>Enter</kbd> | New round |
@@ -250,12 +250,14 @@ A collection is a JSON file:
 - Files over 1 MB are refused on import and ignored in the folder.
 - Your collections have no language: the same sentences are used whatever tab selects.
 
-Files live in `~/Library/Application Support/AiberTyper/Colecciones`. In **Ajustes… → Colecciones** (macOS menu-bar icon) you can pick the active collection, star favorites (☆) and:
+Files live in `~/Library/Application Support/AiberTyper/Colecciones`. In **Ajustes… → Colecciones** (menu bar or tray icon) you can pick the active collection, star favorites (☆) and:
 
-- **Importar…** (**Importar colección…** in the Windows tray menu; also in the picker) first explains the format (with a "No volver a mostrar este mensaje nunca más" checkbox), then checks the files you pick and copies the valid ones into that folder. An existing file with the same name is moved to the Trash before the new one is written; re-importing a file from the folder itself is safe.
-- **Abrir carpeta** (**Abrir carpeta de colecciones** in the Windows tray menu) opens the folder, to edit or delete files by hand. Changes show up the next time you open the picker or Ajustes.
+- **Importar…** (also in the picker) first explains the format (with a "No volver a mostrar este mensaje nunca más" checkbox), then checks the files you pick and copies the valid ones into that folder. An existing file with the same name is moved to the Trash before the new one is written; re-importing a file from the folder itself is safe.
+- **Abrir carpeta** opens the folder, to edit or delete files by hand. Changes show up the next time you open the picker or Ajustes.
 
-On macOS, **Ajustes → Ajustes** also holds the language, the "Mostrar tu marca en la barra de progreso" checkbox (the ghost, under **Panel**), the "Cursor que se desliza" checkbox (under **Panel**: the caret slides from one letter to the next instead of jumping, never with Reduce Motion; **Cursor que se desliza** in the Windows tray menu), the "Abrir al iniciar sesión" checkbox (under **Inicio**, read from System Settings every time the tab opens) and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your current and best streak and an activity calendar of the last weeks (one cell per day, darker the more rounds; hover or click a day to see how many), then under **Logros** every achievement, the earned ones with the date of the round that earned them and the rest dimmed with their rule, then under **Velocidad** your average, the record of each language you have practised, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key (or, with **Velocidad** next to **Teclas**, how much slower or faster than your mean each one is), each finger (eight bars, thumbs left out) and each hand, and your tips; **Ajustes → Ranking** holds the name you take part with (empty: you do not take part) and shows the top 20 of the language and collection you pick, your row in pink.
+<img width="100%" alt="The settings window on Windows, its four tabs side by side: Ajustes with the shortcut, the language and the options; Colecciones with the collections and their stars; Historial with the streak, the activity calendar and the achievements; Análisis with the key heat map, the fingers and a tip" src="docs/assets/windows-settings.png" />
+
+**Ajustes → Ajustes** also holds the language, the "Mostrar tu marca en la barra de progreso" checkbox (the ghost, under **Panel**), the "Cursor que se desliza" checkbox (under **Panel**: the caret slides from one letter to the next instead of jumping, never with Reduce Motion or, on Windows, with animation effects off), the "Abrir al iniciar sesión" checkbox (macOS; under **Inicio**, read from System Settings every time the tab opens) and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your current and best streak and an activity calendar of the last weeks (one cell per day, darker the more rounds; hover or click a day to see how many), then under **Logros** every achievement, the earned ones with the date of the round that earned them and the rest dimmed with their rule, then under **Velocidad** your average, the record of each language you have practised, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key (or, with **Velocidad** next to **Teclas**, how much slower or faster than your mean each one is), each finger (eight bars, thumbs left out) and each hand, and your tips; **Ajustes → Ranking** (macOS) holds the name you take part with (empty: you do not take part) and shows the top 20 of the language and collection you pick, your row in pink.
 
 Under **Consejos**, use the arrows to read up to four tips, one card at a time. The arrows cycle through the deck in both directions. The cards switch without animation if Reduce Motion is on. Tips name fingers by the QWERTY letter positions, which Spanish and US keyboards share.
 

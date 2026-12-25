@@ -135,6 +135,8 @@ type hit struct {
 	x, y, w, h float32
 	id         string
 	action     func()
+	// pointerOnly: Tab skips it in the settings window (the days of the calendar).
+	pointerOnly bool
 }
 
 // view draws one frame. With dry set it only lays out, to learn the card's height.
@@ -266,7 +268,7 @@ func (v *view) button(id string, x, y, w, h float32, action func()) bool {
 	if v.dry {
 		return false
 	}
-	v.hits = append(v.hits, hit{v.ox + x, v.oy + y, w, h, id, action})
+	v.hits = append(v.hits, hit{x: v.ox + x, y: v.oy + y, w: w, h: h, id: id, action: action})
 	return v.hover == id
 }
 

@@ -28,6 +28,10 @@ import (
 //	stats                   CPU time and memory of this process
 //	scale <n>               draws at n× from now on, whatever the monitor (screenshots of high-DPI rendering)
 //	where <id>              screen pixel at the middle of a clickable area (ids in view.go: new, close, es, en, rowN…)
+//	settings <tab>          opens the settings window on a tab, by its title in lower case
+//	settings-state          visible, foreground, tab, scroll, focus of the settings window
+//	settings-shot <file.png> [scale] [height]  saves the tab, whole when the height (DIPs) is left out
+//	settings-close          closes it
 //	import, hotkey          run the import or Cambiar atajo… flow; they answer once its dialogs close
 //
 // End of input deletes the temporary folder and quits.
@@ -76,6 +80,16 @@ func newBench() *bench {
 	}
 	stats.Keys["p"] = typer.Tally{Hits: 164, Misses: 36}
 	stats.Slips["p"] = map[string]float64{"o": 36}
+	// Less weak ones and a slow one, for the tip deck and both measures of Análisis.
+	stats.Keys["y"], stats.Slips["y"] = typer.Tally{Hits: 170, Misses: 30}, map[string]float64{"t": 30}
+	stats.Keys["b"], stats.Slips["b"] = typer.Tally{Hits: 182, Misses: 18}, map[string]float64{"v": 18}
+	for i, r := range "qwertyuiopasdfghjklzxcvbnm" {
+		mean := 0.15 + 0.01*float64(i*7%11-5)
+		if r == 'z' {
+			mean = 0.26
+		}
+		stats.KeyTimes[string(r)] = typer.Timing{Count: 200, Sum: 200 * mean, Squares: 200 * (mean*mean + 0.0004)}
+	}
 	if err := stats.Save(filepath.Join(dir, "stats.json")); err != nil {
 		panic(err)
 	}
@@ -199,7 +213,42 @@ func (b *bench) command(f []string, done chan struct{}) {
 		reply("visible=%v picking=%v result=%v foreground=%v hotkey=%v chars=%d lang=%s collection=%s pos=%d,%d scale=%v", p.visible(),
 			a.session.Picking, a.session.Result != nil, fg == p.hwnd, a.hotKeyOK, len(a.session.Round.Target), a.session.Lang,
 			a.session.Collection.ID, p.x, p.y, p.scale)
+	case "settings":
+		a.showSettings()
+		w := a.settingsWin
+		for i, page := range a.settingsPages() {
+			if strings.EqualFold(page.title, arg(f, 1, "")) {
+				w.setPage(i)
+			}
+		}
+		reply("settings %s", a.settingsPages()[w.page].title)
+	case "settings-state":
+		w := a.settingsWin
+		reply("visible=%v foreground=%v tab=%s scroll=%.0f focus=%s tip=%d day=%d", w.hwnd != 0, w.active(), a.settingsPages()[w.page].title,
+			w.scroll, w.focus, w.analysis.tip, w.history.pinned)
+	case "settings-shot":
+		scale, _ := strconv.ParseFloat(arg(f, 2, "1"), 32)
+		height, _ := strconv.ParseFloat(arg(f, 3, "0"), 32)
+		path, _ := filepath.Abs(arg(f, 1, "settings.png"))
+		if err := a.settingsWin.snapshot(path, float32(scale), float32(height)); err != nil {
+			reply("error %v", err)
+			return
+		}
+		reply("shot %s", path)
+	case "settings-close":
+		a.settingsWin.close()
+		reply("closed")
 	case "where":
+		if w := a.settingsWin; w.hwnd != 0 {
+			pt := point{}
+			pClientToScreen.Call(w.hwnd, uintptr(unsafe.Pointer(&pt)))
+			for _, h := range w.hits {
+				if h.id == arg(f, 1, "") {
+					reply("at %d %d", pt.X+int32((h.x+h.w/2)*w.scale), pt.Y+int32((h.y+h.h/2)*w.scale))
+					return
+				}
+			}
+		}
 		for _, h := range p.hits {
 			if h.id == arg(f, 1, "") {
 				reply("at %d %d", p.x+int32((h.x+h.w/2)*p.scale), p.y+int32((h.y+h.h/2)*p.scale))

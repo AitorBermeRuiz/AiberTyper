@@ -83,9 +83,10 @@ type mouseInput struct {
 	Extra  uintptr
 }
 
+func sendMouse(in mouseInput) { pSendInput.Call(1, uintptr(unsafe.Pointer(&in)), unsafe.Sizeof(in)) }
+
 func mouseButton(flags uint32) {
-	in := mouseInput{Flags: flags}
-	pSendInput.Call(1, uintptr(unsafe.Pointer(&in)), unsafe.Sizeof(in))
+	sendMouse(mouseInput{Flags: flags})
 	time.Sleep(100 * time.Millisecond)
 }
 
@@ -325,6 +326,8 @@ func main() {
 	check(moved == fmt.Sprintf("%d,%d", x+120, y+80), fmt.Sprintf("dragging moves the panel from %d,%d by 120,80: %s", x, y, moved))
 	a.send("hide")
 
+	settingsOpen, settingsClosed := settingsSteps(a, shots, check, measure)
+
 	// Cambiar atajo…: the recorder takes Alt+Shift+Y, Enter saves it, and the new shortcut opens the panel.
 	a.write("hotkey")
 	time.Sleep(2 * time.Second)
@@ -353,6 +356,7 @@ func main() {
 	measure("Idle, hidden again", idleCPUBudget, idle(10*time.Second))
 
 	peak, private := a.stat("peak_ws_kb")/1024, a.stat("private_kb")/1024
+	check(settingsOpen <= ramBudgetMB, fmt.Sprintf("private memory %.1f MB over %.0f MB with the settings open", settingsOpen, ramBudgetMB))
 	check(private <= ramBudgetMB, fmt.Sprintf("private memory %.1f MB over %.0f MB", private, ramBudgetMB))
 
 	in.Close()
@@ -373,6 +377,8 @@ func main() {
 		fmt.Printf("| %s | %.2f %% | ≤ %.0f %% | %s |\n", r.phase, r.cpu, r.limit, r.render)
 	}
 	fmt.Printf("| Memory: private, before any dialog | %.1f MB | | |\n", beforeDialogs)
+	fmt.Printf("| Memory: private, settings window open | %.1f MB | ≤ %.0f MB | |\n", settingsOpen, ramBudgetMB)
+	fmt.Printf("| Memory: private, settings window closed again | %.1f MB | | |\n", settingsClosed)
 	// The open-file dialog loads Explorer's shell into the process; that memory stays until quit.
 	fmt.Printf("| Memory: private, after the import dialog | %.1f MB | ≤ %.0f MB | |\n", private, ramBudgetMB)
 	fmt.Printf("| Memory: peak working set | %.1f MB | | |\n", peak)
@@ -384,6 +390,13 @@ func main() {
 // seedHistory writes earlier rounds, so the results screen has a record and a chart.
 func seedHistory(path string) {
 	var rounds []map[string]any
+	// Half a year of practice before them, for the calendar and the achievements of Historial.
+	for day := 180; day > 1; day-- {
+		for i := range []int{0, 1, 2, 4, 1, 7, 3}[day*day%7] {
+			rounds = append(rounds, map[string]any{"date": time.Now().AddDate(0, 0, -day).Add(time.Duration(i) * time.Minute).UTC().Format(time.RFC3339),
+				"lang": []string{"es", "es", "en"}[(day+i)%3], "wpm": 60 - float64(day)/9 + float64(day*7%5), "accuracy": 0.95, "seconds": 45})
+		}
+	}
 	for i, wpm := range []float64{48, 52, 50, 55, 53, 58, 57, 60, 59, 62, 61, 64} {
 		rounds = append(rounds, map[string]any{"date": time.Now().Add(time.Duration(i-20) * time.Hour).UTC().Format(time.RFC3339),
 			"lang": "es", "wpm": wpm, "accuracy": 0.97, "seconds": 45})

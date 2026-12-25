@@ -234,10 +234,16 @@ func (s *Session) ToggleFavoritePicked() {
 		return
 	}
 	picked := matches[s.Selection]
-	if s.Favorites[picked.ID] {
-		delete(s.Favorites, picked.ID)
+	s.ToggleFavorite(picked.ID)
+	s.Selection = max(0, slices.IndexFunc(s.Matches(), func(c Collection) bool { return c.ID == picked.ID }))
+}
+
+// ToggleFavorite stars or unstars the collection id.
+func (s *Session) ToggleFavorite(id string) {
+	if s.Favorites[id] {
+		delete(s.Favorites, id)
 	} else {
-		s.Favorites[picked.ID] = true
+		s.Favorites[id] = true
 	}
 	s.settings.Favorites = nil
 	for id := range s.Favorites {
@@ -245,7 +251,6 @@ func (s *Session) ToggleFavoritePicked() {
 	}
 	slices.Sort(s.settings.Favorites)
 	s.save()
-	s.Selection = max(0, slices.IndexFunc(s.Matches(), func(c Collection) bool { return c.ID == picked.ID }))
 }
 
 func (s *Session) ClosePicker() { s.Picking = false }
@@ -336,7 +341,7 @@ func (s *Session) Type(text string, now time.Time) {
 	s.Result = &result
 }
 
-// ShowsGhost is the ghost switch (the tray menu's "Mostrar tu marca").
+// ShowsGhost is the ghost switch (Ajustes, "Mostrar tu marca en la barra de progreso").
 func (s *Session) ShowsGhost() bool { return s.settings.Ghost }
 
 func (s *Session) ToggleGhost() {
@@ -395,4 +400,24 @@ func (s *Session) Streak(now time.Time) int { return Streak(s.history.Rounds, ti
 // RoundsToday is the number of saved rounds on the local day of now.
 func (s *Session) RoundsToday(now time.Time) int {
 	return RoundsToday(s.history.Rounds, time.Local, now)
+}
+
+// Rounds are the saved rounds, oldest first; read only.
+func (s *Session) Rounds() []RoundResult { return s.history.Rounds }
+
+// BestStreak is the longest run of days with a round in the local time zone (see the package func BestStreak).
+func (s *Session) BestStreak() int { return BestStreak(s.history.Rounds, time.Local) }
+
+// Achievements are every achievement, in the order of the package's Achievements, with the date of the round that
+// earned it; the zero time while it is not earned yet.
+func (s *Session) Achievements() []EarnedAchievement {
+	dates := map[string]time.Time{}
+	for _, a := range Earned(s.history.Rounds, time.Local) {
+		dates[a.Name] = a.Date
+	}
+	list := make([]EarnedAchievement, len(Achievements))
+	for i, a := range Achievements {
+		list[i] = EarnedAchievement{a, dates[a.Name]}
+	}
+	return list
 }

@@ -23,6 +23,8 @@ type app struct {
 	session  *typer.Session
 	settings *typer.Settings
 	panel    *panel
+	// settingsWin is the settings window; it takes no memory while it is closed.
+	settingsWin *settingsWindow
 	// owner is a hidden window that owns the tray icon, receives the shortcut and parents the dialogs.
 	owner      uintptr
 	hotKey     typer.HotKey
@@ -34,6 +36,8 @@ type app struct {
 	bench      *bench
 	// inDialog: an import or shortcut dialog is open; the shortcut and the tray wait, so the panel never covers it.
 	inDialog bool
+	// dialogOwner is the window under those dialogs: the settings window when they were opened from it, else owner.
+	dialogOwner uintptr
 }
 
 func supportDir() string {
@@ -79,6 +83,7 @@ func main() {
 	a.createOwner()
 	a.panel = &panel{app: a}
 	a.panel.create()
+	a.settingsWin = &settingsWindow{app: a, history: newHistoryPage()}
 	a.setTray(true)
 	a.armMidnight()
 	a.apply(a.settings.SavedHotKey())
@@ -125,7 +130,7 @@ func animationsOn() bool {
 	return on != 0
 }
 
-// motion tells whether the panel animates. A bench run always does: Windows Server, which CI runs on, turns the
+// motion tells whether the panel and the tip cards animate. A bench run always does: Windows Server, which CI runs on, turns the
 // animations off, and the numbers would leave out what they cost.
 func (a *app) motion() bool { return a.bench != nil || animationsOn() }
 
@@ -246,11 +251,7 @@ func (a *app) apply(h typer.HotKey) bool {
 
 const (
 	cmdPractice = iota + 1
-	cmdHotKey
-	cmdImport
-	cmdFolder
-	cmdGhost
-	cmdCaret
+	cmdSettings
 	cmdQuit
 	cmdCollection = 100
 )
@@ -269,7 +270,6 @@ func (a *app) showMenu() {
 		practice = "Practicar (" + a.hotKey.Label() + " ocupado)"
 	}
 	add(menu, mfString, cmdPractice, practice)
-	add(menu, mfString, cmdHotKey, "Cambiar atajo…")
 	sorted := s.SortedCollections()
 	for i, c := range sorted {
 		title := c.Name
@@ -283,18 +283,7 @@ func (a *app) showMenu() {
 		add(packs, flags, uintptr(cmdCollection+i), title)
 	}
 	add(menu, mfPopup, packs, "Colección")
-	add(menu, mfString, cmdImport, "Importar colección…")
-	add(menu, mfString, cmdFolder, "Abrir carpeta de colecciones")
-	ghost := uintptr(mfString)
-	if s.ShowsGhost() {
-		ghost |= mfChecked
-	}
-	add(menu, ghost, cmdGhost, "Mostrar tu marca")
-	caret := uintptr(mfString)
-	if s.SmoothCaret() {
-		caret |= mfChecked
-	}
-	add(menu, caret, cmdCaret, "Cursor que se desliza")
+	add(menu, mfString, cmdSettings, "Ajustes…")
 	pAppendMenuW.Call(menu, mfSeparator, 0, 0)
 	add(menu, mfString, cmdQuit, "Salir")
 
@@ -312,17 +301,8 @@ func (a *app) showMenu() {
 	switch {
 	case cmd == cmdPractice:
 		a.show()
-	case cmd == cmdHotKey:
-		a.changeHotKey()
-	case cmd == cmdImport:
-		a.importCollections()
-	case cmd == cmdFolder:
-		os.MkdirAll(s.Folder, 0o755)
-		pShellExecuteW.Call(0, uintptr(unsafe.Pointer(wstr("open"))), uintptr(unsafe.Pointer(wstr(s.Folder))), 0, 0, swShowNormal)
-	case cmd == cmdGhost:
-		a.do(s.ToggleGhost)
-	case cmd == cmdCaret:
-		a.do(s.ToggleSmoothCaret)
+	case cmd == cmdSettings:
+		a.showSettings()
 	case cmd == cmdQuit:
 		pPostQuitMessage.Call(0)
 	case cmd >= cmdCollection && int(cmd-cmdCollection) < len(sorted):
