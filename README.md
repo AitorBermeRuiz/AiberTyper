@@ -102,7 +102,7 @@ Aiber Typer waits in your menu bar all day, so it is built to cost almost nothin
 | CPU time to launch | 161 ms | **77 ms** |
 | CPU time of the first open (the panel is built then, once) | 41 ms | 86 ms |
 
-**Windows**, measured by the CI `windows` job on a GitHub `windows-latest` runner with `src/windows/bench` (one run, v0.6.0): 0.16 % CPU idle and hidden, 1.5 % typing a round at 80 WPM (1.5 ms per frame on average), 32 MB of private memory, 40 MB after the import dialog has loaded the system file picker.
+**Windows**, measured by the CI `windows` job on a GitHub `windows-latest` runner with `src/windows/bench` (two runs, animations on): under 0.01 % CPU idle and hidden, 5 to 10 % typing a round at 80 WPM (1.0 to 1.6 ms per frame on average), about 1 % while you pause and only the ghost moves, 32 MB of private memory, 40 MB after the import dialog has loaded the system file picker.
 
 These numbers are guarded, not just measured once: the [CI](.github/workflows/ci.yml) `bench` (macOS) and `windows` jobs fail any change that goes over **1 % CPU and 5 wakeups/s idle, 20 % CPU typing, or 50 MB of memory**.
 
