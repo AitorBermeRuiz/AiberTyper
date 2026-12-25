@@ -156,6 +156,7 @@ const (
 	wmAppShow          = wmApp + 2
 	wmAppRun           = wmApp + 3
 	wmAppRender        = wmApp + 4
+	wmAppPosted        = wmApp + 20
 	wsPopup            = 0x80000000
 	wsExLayered        = 0x00080000
 	wsExToolWindow     = 0x00000080

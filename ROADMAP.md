@@ -12,7 +12,8 @@ Known limits and work planned for later. Nothing here is scheduled.
 - Activity calendar: while the settings window stays open across midnight, "today" moves on the next redraw, not exactly at midnight.
 - Windows: the midnight timer that clears or adds the tray dot may fire late after the PC sleeps, so the dot can lag until it fires or a round ends.
 - Long histories: launch and the keystroke that ends a round take longer with every saved round (on an M2, ending a round takes 23 ms with 1,000 rounds and 81 ms with 5,000). `History.add` decodes the whole file again and `History.earned` runs twice; `roundsToday` and `streak` call the calendar once per round.
-- Online ranking: Mac only; the Windows app sends nothing yet. The repository is public, so the server cannot tell a real round from a forged request: it checks that values are plausible and limits requests per IP, and bad entries are deleted by hand (`server/README.md`). A name change reaches the server with the next round that counts.
+- Online ranking: the repository is public, so the server cannot tell a real round from a forged request: it checks that values are plausible and limits requests per IP, and bad entries are deleted by hand (`server/README.md`). A name change reaches the server with the next round that counts.
+- Windows: a ranking name with emoji shows boxes for them, because GDI+ has no font fallback.
 - Tips assume QWERTY letter positions (Spanish and US keyboards). Dvorak or AZERTY users get wrong finger names; reading the keyboard layout would fix it.
 - Windows: code signing. Unsigned, SmartScreen warns on browser downloads and Smart App Control (Windows 11) blocks the app. `release.yml` signs through SignPath once the project is accepted (README "Code signing policy").
 - Windows: a start-at-sign-in option, a native arm64 build (needs GDI+ calls without float arguments), winget.

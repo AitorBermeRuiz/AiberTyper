@@ -34,6 +34,7 @@ type app struct {
 	trayIcon   uintptr
 	trayDot    bool
 	bench      *bench
+	ranking    *rankingTab
 	// inDialog: an import or shortcut dialog is open; the shortcut and the tray wait, so the panel never covers it.
 	inDialog bool
 	// dialogOwner is the window under those dialogs: the settings window when they were opened from it, else owner.
@@ -81,6 +82,7 @@ func main() {
 	a.settings = typer.LoadSettings(filepath.Join(dir, "settings.json"))
 	a.session = typer.NewSession(typer.NewHistory(filepath.Join(dir, "history.json")), filepath.Join(dir, "Colecciones"), a.settings)
 	a.createOwner()
+	a.startRanking()
 	a.panel = &panel{app: a}
 	a.panel.create()
 	a.settingsWin = &settingsWindow{app: a, history: newHistoryPage()}
@@ -166,6 +168,9 @@ func (a *app) ownerProc(hwnd, m, wparam, lparam uintptr) uintptr {
 		return 0
 	case m == wmAppRun && a.bench != nil:
 		a.bench.run()
+		return 0
+	case m == wmAppPosted:
+		runPosted()
 		return 0
 	case m == wmTimer && wparam == midnightTimer:
 		a.setTray(false)

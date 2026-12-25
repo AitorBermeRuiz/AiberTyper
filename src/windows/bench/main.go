@@ -191,7 +191,9 @@ type row struct {
 func main() {
 	exe, shots := os.Args[1], os.Args[2]
 	os.MkdirAll(shots, 0o755)
+	ranking := startRankingServer()
 	cmd := exec.Command(exe, "--bench")
+	cmd.Env = append(os.Environ(), "AIBER_RANKING_URL="+ranking.url)
 	in, _ := cmd.StdinPipe()
 	outPipe, _ := cmd.StdoutPipe()
 	if err := cmd.Start(); err != nil {
@@ -320,6 +322,7 @@ func main() {
 	a.send("hide")
 
 	settingsOpen, settingsClosed := settingsSteps(a, shots, check, measure)
+	rankingOpen := rankingSteps(a, ranking, shots, check, measure)
 
 	// Cambiar atajo…: the recorder takes Alt+Shift+Y, Enter saves it, and the new shortcut opens the panel.
 	a.write("hotkey")
@@ -349,6 +352,7 @@ func main() {
 	measure("Idle, hidden again", idleCPUBudget, idle(10*time.Second))
 
 	peak, private := a.stat("peak_ws_kb")/1024, a.stat("private_kb")/1024
+	check(rankingOpen <= ramBudgetMB, fmt.Sprintf("private memory %.1f MB over %.0f MB with the ranking open", rankingOpen, ramBudgetMB))
 	check(settingsOpen <= ramBudgetMB, fmt.Sprintf("private memory %.1f MB over %.0f MB with the settings open", settingsOpen, ramBudgetMB))
 	check(private <= ramBudgetMB, fmt.Sprintf("private memory %.1f MB over %.0f MB", private, ramBudgetMB))
 
@@ -371,6 +375,7 @@ func main() {
 	}
 	fmt.Printf("| Memory: private, before any dialog | %.1f MB | | |\n", beforeDialogs)
 	fmt.Printf("| Memory: private, settings window open | %.1f MB | ≤ %.0f MB | |\n", settingsOpen, ramBudgetMB)
+	fmt.Printf("| Memory: private, ranking on screen | %.1f MB | ≤ %.0f MB | |\n", rankingOpen, ramBudgetMB)
 	fmt.Printf("| Memory: private, settings window closed again | %.1f MB | | |\n", settingsClosed)
 	// The open-file dialog loads Explorer's shell into the process; that memory stays until quit.
 	fmt.Printf("| Memory: private, after the import dialog | %.1f MB | ≤ %.0f MB | |\n", private, ramBudgetMB)
