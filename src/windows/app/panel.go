@@ -190,7 +190,7 @@ const (
 // With client-area animations off in Windows, everything shows at once.
 func (p *panel) track(t time.Time) {
 	s := p.app.session
-	motion := animationsOn()
+	motion := p.app.motion()
 	if s.Result != p.result {
 		p.result, p.resultAt = s.Result, time.Time{}
 		if s.Result != nil && motion {
