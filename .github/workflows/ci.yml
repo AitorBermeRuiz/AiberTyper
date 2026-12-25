@@ -104,7 +104,16 @@ jobs:
           $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
           if (-not (Test-Path $run)) { New-Item $run -Force | Out-Null } # a fresh runner has none
           Set-ItemProperty $run -Name AiberTyper -Value "`"$exe`" --login"
+          # So does a shortcut to it in the Startup folder, and only that one.
+          $startup = [Environment]::GetFolderPath('Startup')
+          New-Item -ItemType Directory $startup -Force | Out-Null
+          foreach ($s in @{ mine = $exe; other = "$env:WINDIR\notepad.exe" }.GetEnumerator()) {
+            $l = (New-Object -ComObject WScript.Shell).CreateShortcut("$startup\ci-$($s.Key).lnk")
+            $l.TargetPath = $s.Value
+            $l.Save()
+          }
           ./install/install.ps1 -Uninstall
+          if ((Test-Path "$startup\ci-mine.lnk") -or -not (Test-Path "$startup\ci-other.lnk")) { throw 'wrong Startup shortcuts after uninstall' }
           $login = [bool](Get-ItemProperty $run -Name AiberTyper -ErrorAction SilentlyContinue)
           $left = "exe=$(Test-Path $exe) link=$(Test-Path $link) login=$login running=$([bool](Get-Process AiberTyper -ErrorAction SilentlyContinue))"
           if ($left -ne 'exe=False link=False login=False running=False') { throw "not uninstalled: $left" }

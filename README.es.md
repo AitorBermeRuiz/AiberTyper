@@ -153,7 +153,7 @@ irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/ins
 
 Instala la última versión solo para tu usuario, en `%LOCALAPPDATA%\Programs\AiberTyper`, añade **Aiber Typer** al menú Inicio y la abre. Vuelve a ejecutarlo para actualizar.
 
-La primera vez, el panel se abre solo con una línea de bienvenida que nombra tu atajo. Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación (la bandeja), no en la barra de tareas; Windows puede esconder su icono bajo la flecha <kbd>^</kbd>. Para que se abra sola al empezar la sesión, marca **Abrir al iniciar sesión** en el menú de su icono; desmárcala ahí para que deje de hacerlo.
+La primera vez, el panel se abre solo con una línea de bienvenida que nombra tu atajo. Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación (la bandeja), no en la barra de tareas; Windows puede esconder su icono bajo la flecha <kbd>^</kbd>. Para que se abra sola al empezar la sesión, marca **Abrir al iniciar sesión** en el menú de su icono; desmárcala ahí para que deje de hacerlo. Si habías puesto un acceso directo en `shell:startup`, como decían versiones anteriores de esta página, bórralo, o la app se arrancará dos veces.
 
 <details>
 <summary><b>Desinstalar, a mano</b></summary>

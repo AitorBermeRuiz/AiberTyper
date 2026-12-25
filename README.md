@@ -153,7 +153,7 @@ irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/ins
 
 It installs the latest release for your user only, in `%LOCALAPPDATA%\Programs\AiberTyper`, adds **Aiber Typer** to the Start menu and opens it. Run it again to update.
 
-The first time, the panel opens by itself with a welcome line that names your shortcut. After that, press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the tray), not in the taskbar; Windows may tuck its icon under the <kbd>^</kbd> arrow. To have it start by itself, tick **Abrir al iniciar sesión** in its tray menu; untick it there to stop it.
+The first time, the panel opens by itself with a welcome line that names your shortcut. After that, press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the tray), not in the taskbar; Windows may tuck its icon under the <kbd>^</kbd> arrow. To have it start by itself, tick **Abrir al iniciar sesión** in its tray menu; untick it there to stop it. If you had put a shortcut to it in `shell:startup`, as earlier versions of this page said, delete that shortcut, or the app is started twice.
 
 <details>
 <summary><b>Uninstall, by hand</b></summary>

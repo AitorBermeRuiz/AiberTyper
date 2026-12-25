@@ -31,6 +31,7 @@ type app struct {
 	taskbarMsg uintptr
 	trayIcon   uintptr
 	trayDot    bool
+	trayTries  int // failed attempts to put the icon in the tray
 	bench      *bench
 	// inDialog: an import or shortcut dialog is open; the shortcut and the tray wait, so the panel never covers it.
 	inDialog bool
@@ -171,7 +172,12 @@ func (a *app) ownerProc(hwnd, m, wparam, lparam uintptr) uintptr {
 		a.setTray(false)
 		a.armMidnight()
 		return 0
+	case m == wmTimer && wparam == trayTimer:
+		pKillTimer.Call(a.owner, trayTimer)
+		a.setTray(true)
+		return 0
 	case m == a.taskbarMsg && m != 0:
+		a.trayTries = 0
 		a.setTray(true) // Explorer restarted
 		return 0
 	}
@@ -389,10 +395,18 @@ func (a *app) setTray(add bool) {
 	d.CallbackMessage = wmAppTray
 	d.Icon = a.trayIcon
 	copy(d.Tip[:127], syscall.StringToUTF16(tip))
-	pShellNotifyIconW.Call(op, uintptr(unsafe.Pointer(&d)))
+	r, _, _ := pShellNotifyIconW.Call(op, uintptr(unsafe.Pointer(&d)))
+	// At sign-in the taskbar can be there but too busy to answer: try again a few times, or the app would have no icon.
+	if add && r == 0 && a.trayTries < 5 {
+		a.trayTries++
+		pSetTimer.Call(a.owner, trayTimer, 2000, 0)
+	}
 }
 
-const midnightTimer = 2
+const (
+	midnightTimer = 2
+	trayTimer     = 3
+)
 
 // armMidnight sets the one-shot timer that redraws the dot when the local day changes; it is re-armed when it fires.
 func (a *app) armMidnight() {

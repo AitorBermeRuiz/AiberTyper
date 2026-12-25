@@ -34,6 +34,10 @@ param([switch]$Uninstall, [string]$Zip)
         Stop-AiberTyper
         Retry { if (Test-Path $dir) { Remove-Item $dir -Recurse -Force } }
         Remove-Item $shortcut -Force -ErrorAction SilentlyContinue
+        # Shortcuts to this copy put by hand in the Startup folder, as the README used to suggest.
+        $shell = New-Object -ComObject WScript.Shell
+        Get-ChildItem ([Environment]::GetFolderPath('Startup')) -Filter *.lnk -ErrorAction SilentlyContinue |
+            Where-Object { $shell.CreateShortcut($_.FullName).TargetPath -eq $exe } | Remove-Item -Force -ErrorAction SilentlyContinue
         # The start-at-sign-in option of this copy; one that points at a copy elsewhere stays.
         $windows = 'HKCU:\Software\Microsoft\Windows\CurrentVersion'
         $login = (Get-ItemProperty "$windows\Run" -Name AiberTyper -ErrorAction SilentlyContinue).AiberTyper
