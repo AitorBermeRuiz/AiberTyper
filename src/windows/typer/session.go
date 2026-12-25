@@ -92,6 +92,11 @@ type Session struct {
 	// earned none.
 	NewAchievements []Achievement
 	Note            string
+	// Stats is what the user gets wrong, learned from every finished round; saved as stats.json next to the history.
+	Stats KeyStats
+	// Coach is the advice on the finished round: the weak key or pair it took off the list (KeyStats.Progress), or else
+	// the first tip; empty when there is neither.
+	Coach Advice
 	// RoundNumber counts rounds started.
 	RoundNumber int
 	// Visible: the panel is on screen; the live stats only tick while it is.
@@ -104,16 +109,22 @@ type Session struct {
 	Filter    string
 	Selection int
 
-	history  *History
-	settings *Settings
+	history   *History
+	statsPath string
+	settings  *Settings
 	// pace is the ghost's reference pace: the recent WPM before the round started, fixed for the round; hasPace is
 	// false with an empty history.
 	pace    float64
 	hasPace bool
 }
 
+// Advice is a line under the results and its heading.
+type Advice struct{ Heading, Text string }
+
 func NewSession(history *History, folder string, settings *Settings) *Session {
 	s := &Session{Collections: BuiltIn, Favorites: map[string]bool{}, Folder: folder, history: history, settings: settings, Lang: ES}
+	s.statsPath = filepath.Join(filepath.Dir(history.Path), "stats.json")
+	s.Stats, _ = LoadKeyStats(s.statsPath) // read again when a round ends
 	for _, id := range settings.Favorites {
 		s.Favorites[id] = true
 	}
@@ -160,11 +171,12 @@ func (s *Session) NewRound() {
 	if !s.hasPace {
 		wpm = 40
 	}
-	s.Round = NewRound(PickQuotes(s.Collection.Quotes(s.Lang), CharsFor(wpm, 30+rand.Float64()*30), CharsFor(wpm, 90)))
+	s.Round = NewRound(PickQuotes(s.Collection.Quotes(s.Lang), CharsFor(wpm, 30+rand.Float64()*30), CharsFor(wpm, 90), s.Stats.Weight()))
 	s.Result = nil
 	s.IsRecord = false
 	s.NewAchievements = nil
 	s.Note = ""
+	s.Coach = Advice{}
 	s.RoundNumber++
 }
 
@@ -336,6 +348,22 @@ func (s *Session) Type(text string, now time.Time) {
 			}
 		}
 	}
+	// Read again first, like History.Add: another instance may have learned a round, or the user copied a file in. A file
+	// that cannot be read now is left alone, and this round is learned in memory only.
+	saved, unreadable := LoadKeyStats(s.statsPath)
+	if unreadable == nil {
+		s.Stats = saved
+	}
+	before := s.Stats.tallies()
+	s.Stats.Learn(s.Round.Strokes())
+	if progress := s.Stats.Progress(&before); progress != "" {
+		s.Coach = Advice{"Progreso", progress}
+	} else if tips := s.Stats.Tips(); len(tips) > 0 {
+		s.Coach = Advice{"Consejo", tips[0]}
+	}
+	if unreadable == nil {
+		s.Stats.Save(s.statsPath) // like the Mac app, a failed write is not reported
+	}
 	s.Result = &result
 }
 
@@ -364,6 +392,23 @@ func (s *Session) Ghost(now time.Time) (float64, bool) {
 	}
 	return GhostFraction(s.pace, s.hasPace, seconds, len(s.Round.Target))
 }
+
+// GhostSliding is Ghost for a mark that moves on every frame: it does not wait for the next whole character.
+func (s *Session) GhostSliding(now time.Time) (float64, bool) {
+	if _, ok := s.Ghost(now); !ok {
+		return 0, false
+	}
+	seconds, _ := s.Round.Elapsed(now)
+	return min(1, s.ghostSpeed()*seconds), true
+}
+
+// GhostPeriod is the time the ghost takes to move by a fraction of the progress bar. Call it only while there is a ghost.
+func (s *Session) GhostPeriod(fraction float64) time.Duration {
+	return time.Duration(fraction / s.ghostSpeed() * float64(time.Second))
+}
+
+// ghostSpeed is the fraction of the progress bar the ghost covers in a second.
+func (s *Session) ghostSpeed() float64 { return s.pace * 5 / 60 / float64(len(s.Round.Target)) }
 
 // RecentWPMs are the WPM of the last 20 saved rounds, oldest first; after a round it ends with that round.
 func (s *Session) RecentWPMs() []float64 {

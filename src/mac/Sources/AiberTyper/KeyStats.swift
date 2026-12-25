@@ -56,18 +56,18 @@ struct KeyStats: Codable, Equatable {
         }
         for key in Set(round.map(\.key)) {
             keys[key] = keys[key].map(faded)
-            keyTimes[key] = keyTimes[key].map(fadedTime)
+            keyTimes[key] = Self.composed(key) ? nil : keyTimes[key].map(fadedTime)
             slips[key] = slips[key]?.mapValues { $0 * fade }
         }
         for pair in Set(round.compactMap(\.pair)) {
             pairs[pair] = pairs[pair].map(faded)
-            pairTimes[pair] = pairTimes[pair].map(fadedTime)
+            pairTimes[pair] = Self.composed(String(pair.dropFirst())) ? nil : pairTimes[pair].map(fadedTime)
         }
         for (stroke, key, pair) in round {
             let hit = stroke.typed == stroke.expected
             keys[key, default: Tally()].add(hit: hit)
             if let pair { pairs[pair, default: Tally()].add(hit: hit) }
-            if let time = stroke.time {
+            if let time = stroke.time, !Self.composed(key), !Self.composed(String(stroke.typed).lowercased()) {
                 keyTimes[key, default: Timing()].add(time)
                 if let pair { pairTimes[pair, default: Timing()].add(time) }
             }
@@ -194,6 +194,9 @@ struct KeyStats: Codable, Equatable {
     }
 
     private static func unaccented(_ key: String) -> String { key.folding(options: .diacriticInsensitive, locale: nil) }
+    /// Typed with a dead key first (´ then a): the round gets one character for two key presses, so its time says nothing
+    /// about the key. ñ and ç have a key of their own.
+    private static func composed(_ key: String) -> Bool { !["ñ", "ç"].contains(key) && unaccented(key) != key }
     private static func isLeft(_ column: Int) -> Bool { column < columns / 2 }
     /// Which finger types `column`: one number per finger, since each index finger covers two columns (3 and 4, 5 and 6).
     private static func fingerID(_ column: Int) -> Int { column == 4 ? 3 : column == 5 ? 6 : column }
@@ -296,13 +299,20 @@ extension KeyStats {
         pairTimes = try container.decodeIfPresent([String: Timing].self, forKey: .pairTimes) ?? [:]
     }
 
-    /// The stats saved at `url`; empty when the file is missing, unreadable or holds counts the app never writes.
-    init(url: URL) {
-        self.init()
-        guard let data = try? Data(contentsOf: url), let saved = try? JSONDecoder().decode(KeyStats.self, from: data),
+    /// The stats saved at `url`; empty when there are none to use.
+    init(url: URL) { self = Self.read(url) ?? KeyStats() }
+
+    /// The stats saved at `url`: empty when the file is missing, malformed or holds counts the app never writes, nil when
+    /// it is there but cannot be read now (locked by a backup, say), so nobody saves over it.
+    static func read(_ url: URL) -> KeyStats? {
+        let data: Data
+        do { data = try Data(contentsOf: url) } catch {
+            return (error as? CocoaError)?.code == .fileReadNoSuchFile ? KeyStats() : nil
+        }
+        guard let saved = try? JSONDecoder().decode(KeyStats.self, from: data),
               (Array(saved.keys.values) + saved.pairs.values).allSatisfy({ $0.hits >= 0 && $0.misses >= 0 }),
               saved.slips.values.allSatisfy({ $0.values.allSatisfy { $0 >= 0 } }),
-              (Array(saved.keyTimes.values) + saved.pairTimes.values).allSatisfy({ $0.count >= 0 && $0.sum >= 0 && $0.squares >= 0 }) else { return }
-        self = saved
+              (Array(saved.keyTimes.values) + saved.pairTimes.values).allSatisfy({ $0.count >= 0 && $0.sum >= 0 && $0.squares >= 0 }) else { return KeyStats() }
+        return saved
     }
 }

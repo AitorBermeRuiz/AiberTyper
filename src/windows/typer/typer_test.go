@@ -44,18 +44,18 @@ func ids(cs []Collection) []string {
 
 func TestPickQuotes(t *testing.T) {
 	four := []Quote{{Text: "aaaa"}, {Text: "bbbb"}, {Text: "cccc"}}
-	if got := strings.Join(texts(PickQuotes(four, 6, 1<<30)), " "); len(got) != 9 {
+	if got := strings.Join(texts(PickQuotes(four, 6, 1<<30, nil)), " "); len(got) != 9 {
 		t.Errorf("picked %q", got)
 	}
 	long := strings.Repeat("x", 20)
 	for range 50 {
-		capped := texts(PickQuotes(append(four, Quote{Text: long}), 12, 14))
+		capped := texts(PickQuotes(append(four, Quote{Text: long}), 12, 14, nil))
 		slices.Sort(capped)
 		if !slices.Equal(capped, []string{"aaaa", "bbbb", "cccc"}) {
 			t.Fatalf("capped %v", capped)
 		}
 	}
-	if got := texts(PickQuotes([]Quote{{Text: long}}, 12, 14)); !slices.Equal(got, []string{long}) {
+	if got := texts(PickQuotes([]Quote{{Text: long}}, 12, 14, nil)); !slices.Equal(got, []string{long}) {
 		t.Errorf("only long %v", got)
 	}
 }
@@ -369,7 +369,19 @@ func TestGhost(t *testing.T) {
 	if g, ok := paced.Ghost(t0.Add(10 * time.Second)); !ok || g != 50.0/300 {
 		t.Errorf("S10: one sixth of the bar, got %v %v", g, ok)
 	}
+	// Sliding, it moves within a character too and still stops at the end.
+	for at, want := range map[float64]float64{0.1: 0.5 / 300, 10: 50.0 / 300, 100: 1} {
+		if g, ok := paced.GhostSliding(t0.Add(time.Duration(at * float64(time.Second)))); !ok || !near(g, want) {
+			t.Errorf("sliding ghost at %v s: %v %v, want %v", at, g, ok, want)
+		}
+	}
+	if got := paced.GhostPeriod(5.0 / 300); got.Round(time.Millisecond) != time.Second {
+		t.Errorf("five characters at 60 wpm take a second, got %v", got)
+	}
 	paced.ToggleGhost()
+	if _, ok := paced.GhostSliding(t0.Add(10 * time.Second)); ok {
+		t.Error("the switch off hides the sliding ghost")
+	}
 	if _, ok := paced.Ghost(t0.Add(10 * time.Second)); ok {
 		t.Error("the switch off hides the ghost")
 	}

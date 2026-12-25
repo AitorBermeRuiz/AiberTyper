@@ -135,6 +135,10 @@ func animationsOn() bool {
 	return on != 0
 }
 
+// motion tells whether the panel animates. A bench run always does: Windows Server, which CI runs on, turns the
+// animations off, and the numbers would leave out what they cost.
+func (a *app) motion() bool { return a.bench != nil || animationsOn() }
+
 func (a *app) createOwner() {
 	class := wstr("AiberTyperOwner")
 	instance, _, _ := pGetModuleHandleW.Call(0)

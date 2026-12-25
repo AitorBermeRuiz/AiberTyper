@@ -54,9 +54,9 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 - **Honest score.** WPM counts only correct characters. Accuracy counts every keystroke, even the mistakes you fixed.
 - **Types like a real text field.** Accents and dead keys (´ + a → á, ñ) compose as usual, so Spanish is first class.
 - **Quotes worth typing.** Six built-in collections in Spanish and English, every themed quote with its source.
-- **Your history.** Each finished round is saved locally; the results screen shows whether the round is a record in its language, how you compare to your average, your last rounds (15 on macOS, 20 on Windows), the round's speed over time with its consistency (`Regularidad: 82%`, macOS) and any achievement it earned.
+- **Your history.** Each finished round is saved locally; the results screen shows whether the round is a record in its language, how you compare to your average, your last 15 rounds, the round's speed over time with its consistency (`Regularidad: 82%`) and any achievement it earned.
 - **A daily habit.** The results show your streak of days in a row and today's rounds against a goal of 3, and a dot on the menu bar or tray icon reminds you while today has no round yet.
-- **Learns your weak keys (macOS).** The app counts which keys and key pairs you miss or hesitate on, tells you why in a short tip, tells you when one stops being weak, shows your misses by finger and hand, and picks quotes that practise them.
+- **Learns your weak keys.** The app counts which keys and key pairs you miss or hesitate on, tells you why in a short tip, tells you when one stops being weak, and picks quotes that practise them. On macOS it also shows your misses by finger and hand.
 - **Bring your own texts.** Import any JSON collection and star your favorites.
 - **Online ranking (macOS).** From your first round, your best round in each language and built-in collection joins a public ranking under a random name such as `RandomUser-3F9A1C2B`. Change it in **Ajustes → Ranking**; the new name shows up with your next round that counts. No account: the app sends the name and a random id of this Mac. Empty the name and nothing leaves your computer.
 
@@ -74,7 +74,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 <td width="50%"><img alt="Análisis tab with a key heat map, miss-rate bars by finger, and the first of four tips on a pink-edged card with navigation arrows" src="docs/assets/analysis.png" /></td>
 </tr>
 <tr>
-<td align="center"><sub><strong>Learn.</strong> A tip on what you miss most, under the results (macOS).</sub></td>
+<td align="center"><sub><strong>Learn.</strong> A tip on what you miss most, under the results.</sub></td>
 <td align="center"><sub><strong>Analyze.</strong> Your miss rate on each letter key, and why (macOS).</sub></td>
 </tr>
 </table>
@@ -102,7 +102,7 @@ Aiber Typer waits in your menu bar all day, so it is built to cost almost nothin
 | CPU time to launch | 161 ms | **77 ms** |
 | CPU time of the first open (the panel is built then, once) | 41 ms | 86 ms |
 
-**Windows**, measured by the CI `windows` job on a GitHub `windows-latest` runner with `src/windows/bench` (one run, v0.6.0): 0.16 % CPU idle and hidden, 1.5 % typing a round at 80 WPM (1.5 ms per frame on average), 32 MB of private memory, 40 MB after the import dialog has loaded the system file picker.
+**Windows**, measured by the CI `windows` job on a GitHub `windows-latest` runner with `src/windows/bench` (one run, animations on): 0.01 % CPU idle and hidden, 6.7 % typing a round at 80 WPM (1.4 ms per frame on average), 0.8 % while you pause and only the ghost moves, 32 MB of private memory, 40 MB after the import dialog has loaded the system file picker.
 
 These numbers are guarded, not just measured once: the [CI](.github/workflows/ci.yml) `bench` (macOS) and `windows` jobs fail any change that goes over **1 % CPU and 5 wakeups/s idle, 20 % CPU typing, or 50 MB of memory**.
 
@@ -175,15 +175,15 @@ The first time, the panel opens by itself with a welcome line that names your sh
 | **WPM** | Correct characters per minute, divided by five. Mistakes add nothing, even corrected ones. |
 | **Accuracy** | The share of keystrokes that were right, counting mistakes you later fixed. |
 | **Recent WPM** | The average of your last 10 rounds, in any language. It sets the length of the next round. |
-| **Ghost** | A faint mark on the progress bar, from your first keystroke: where you would be typing at your recent WPM. It stops at the end of the bar, and there is none until you have a round. VoiceOver adds whether you are ahead of it or behind. Turn it off with "Mostrar tu marca en la barra de progreso" in **Ajustes → Ajustes** (macOS) or **Mostrar tu marca** in the tray menu (Windows, where it moves every half second). |
+| **Ghost** | A faint mark on the progress bar, from your first keystroke: where you would be typing at your recent WPM. It stops at the end of the bar, and there is none until you have a round. VoiceOver adds whether you are ahead of it or behind. Turn it off with "Mostrar tu marca en la barra de progreso" in **Ajustes → Ajustes** (macOS) or **Mostrar tu marca** in the tray menu (Windows). |
 | **Record** | A round that beats every earlier one in the same language. You get a <code>NUEVO RÉCORD</code> badge (macOS: the WPM counts up and the badge pops in, without animation if Reduce Motion is on). |
 | **Achievement** | Something your history earns: the first round, 100, 500 and 1000 rounds, a round with no errors, a round at 50, 60, 80 or 100 WPM, a round in each language, and 7 or 30 days in a row. Nothing is stored: a copied history brings its achievements. The results show the ones a round earned as <code>LOGRO: Primera ronda, 50 ppm</code>, with the names separated by commas. |
 | **Streak** | Days in a row with at least one round, counted back from today (from yesterday while today has no round yet, so it does not read 0 every morning). The results show <code>Racha: 12 días</code> from 2 days on; **Ajustes → Historial** (macOS) also shows your best streak. While today has no round, the menu bar or tray icon carries a small dot. |
 | **Daily goal** | 3 rounds a day, fixed. The results show <code>Hoy: 2 de 3</code>, and <code>Objetivo de hoy cumplido</code> from the third on. One round a day is enough to keep the streak. |
 | **Ranking** | macOS: the best round of each person in each language and built-in collection (12 rankings), top 20. Only rounds with at least 95 % accuracy count; your own collections never do. You take part from your first round, under a random `RandomUser-` name until you change it; empty the name to leave. |
-| **Weak key** | macOS: a key you miss more often than your keys overall, once it has at least 20 keystrokes. A weak pair is a key you miss more right after one particular key. The recent keystrokes of a key count more than its old ones, so it stops being weak as you improve; a key you stop typing keeps its tip until you practise it again. A **slow key** is the same for time: a key you take longer on than on your keys overall, once it has 20 timed keystrokes (the time since the keystroke before; pauses over 2 s are left out). A slow pair is a key you take longer on right after one particular key. |
-| **Tip** | macOS: one sentence per weak key or pair, from what you typed instead: the key next to it, the same finger on another row, the other hand, a stretch of the index finger, a skipped letter, a missing or extra Shift or accent. Then one per slow key or pair, from where the fingers are (`Dudas en «B»: tardas un 41% más que en el resto.`): a stretch of the index finger, a key off the home row, the same finger twice, a change of row, a double letter. The worst one shows under the results, except on a round that takes a weak key or pair off the list by lowering its own miss rate: that round shows **Progreso** instead (`«P» ya no es una tecla débil.`). **Ajustes → Análisis** has the keyboard map, the miss rate of each finger and each hand, and the rest. |
-| **Adaptive practice** | macOS: quotes with more of your weak or slow keys and pairs are more likely to be picked for the next round. |
+| **Weak key** | A key you miss more often than your keys overall, once it has at least 20 keystrokes. A weak pair is a key you miss more right after one particular key. The recent keystrokes of a key count more than its old ones, so it stops being weak as you improve; a key you stop typing keeps its tip until you practise it again. A **slow key** is the same for time: a key you take longer on than on your keys overall, once it has 20 timed keystrokes (the time since the keystroke before; pauses over 2 s and letters that need a dead key, such as á, are left out). A slow pair is a key you take longer on right after one particular key. |
+| **Tip** | One sentence per weak key or pair, from what you typed instead: the key next to it, the same finger on another row, the other hand, a stretch of the index finger, a skipped letter, a missing or extra Shift or accent. Then one per slow key or pair, from where the fingers are (`Dudas en «B»: tardas un 41% más que en el resto.`): a stretch of the index finger, a key off the home row, the same finger twice, a change of row, a double letter. The worst one shows under the results, except on a round that takes a weak key or pair off the list by lowering its own miss rate: that round shows **Progreso** instead (`«P» ya no es una tecla débil.`). **Ajustes → Análisis** (macOS) has the keyboard map, the miss rate of each finger and each hand, and the rest. |
+| **Adaptive practice** | Quotes with more of your weak or slow keys and pairs are more likely to be picked for the next round. |
 
 The interface is in Spanish. The quotes come in Spanish or English: <kbd>Tab</kbd> switches.
 
@@ -267,13 +267,13 @@ On Windows, everything stays on your computer. On macOS, after each round that c
 | What | Where |
 |---|---|
 | Finished rounds | `~/Library/Application Support/AiberTyper/history.json` |
-| Hits, misses and time per key (macOS; totals per key, including which key you hit instead and the summed time; no log of what you typed. An older version reading this file drops the times) | `~/Library/Application Support/AiberTyper/stats.json` |
+| Hits, misses and time per key (totals per key, including which key you hit instead and the summed time; no log of what you typed. An older version reading this file drops the times) | `~/Library/Application Support/AiberTyper/stats.json` |
 | Your collections | `~/Library/Application Support/AiberTyper/Colecciones/` |
 | Language, collection, favorites, shortcut | `defaults read com.aiber.AiberTyper` |
 
 `brew uninstall --zap aibertyper` removes all of it. Without Homebrew, delete the app and the paths above.
 
-On Windows the same files live in `%APPDATA%\AiberTyper`: `history.json`, `Colecciones\` and `settings.json` (language, collection, favorites, shortcut). `history.json` has the same format on both systems, so you can copy it from one computer to another. Uninstalling keeps this folder; delete it to remove your data.
+On Windows the same files live in `%APPDATA%\AiberTyper`: `history.json`, `stats.json`, `Colecciones\` and `settings.json` (language, collection, favorites, shortcut). `history.json` and `stats.json` have the same format on both systems, so you can copy them from one computer to another. Uninstalling keeps this folder; delete it to remove your data.
 
 ## Build from source
 
