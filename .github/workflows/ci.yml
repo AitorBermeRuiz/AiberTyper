@@ -76,7 +76,7 @@ jobs:
       - name: Temporary, screenshots in the log
         if: always()
         shell: bash
-        run: for f in results.png results@2x.png; do echo "SHOT $f"; base64 -w 4000 build/windows/shots/$f; echo "END"; done
+        run: for f in settings.png settings-collections.png settings-history@2x.png settings-analysis.png; do echo "SHOT $f"; base64 -w 4000 build/windows/shots/$f; echo "END"; done
       # Windows PowerShell 5.1, what `irm … | iex` runs in on a fresh Windows.
       - name: Installer (per user, from the built zip)
         shell: powershell
