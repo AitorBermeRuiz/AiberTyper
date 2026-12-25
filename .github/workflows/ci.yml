@@ -56,7 +56,6 @@ jobs:
           go-version-file: src/windows/go.mod
           cache-dependency-path: src/windows/go.mod
       - name: Logic tests
-        continue-on-error: true # temporary
         shell: bash
         run: src/windows/test.sh
       - name: Build
@@ -73,10 +72,6 @@ jobs:
         working-directory: src/windows
         shell: bash
         run: go run ./bench ../../build/windows/AiberTyper.exe ../../build/windows/shots | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Temporary, screenshots in the log
-        if: always()
-        shell: bash
-        run: for f in results.png results@2x.png; do echo "SHOT $f"; base64 -w 4000 build/windows/shots/$f; echo "END"; done
       # Windows PowerShell 5.1, what `irm … | iex` runs in on a fresh Windows.
       - name: Installer (per user, from the built zip)
         shell: powershell
