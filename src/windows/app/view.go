@@ -321,7 +321,7 @@ func logo(c *canvas, x, y, s float32, chevronColor, barColor color) {
 	stroke := s * 0.135
 	pts := []pointF{{x + s*0.18, y + s*0.77}, {x + s*0.48, y + s*0.21}, {x + s*0.65, y + s*0.53}}
 	var pen uintptr
-	gdip("GdipCreatePen1", uintptr(chevronColor), f32(stroke), unitPixel, uintptr(unsafe.Pointer(&pen)))
+	gdip("GdipCreatePen1", uintptr(chevronColor), f32(stroke), unitWorld, uintptr(unsafe.Pointer(&pen)))
 	gdip("GdipSetPenStartCap", pen, 2) // round
 	gdip("GdipSetPenEndCap", pen, 2)
 	gdip("GdipSetPenLineJoin", pen, 2)

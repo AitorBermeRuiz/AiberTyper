@@ -45,12 +45,13 @@ type panel struct {
 	caretAt            time.Time
 	frames             bool
 	// The ghost: its place in the last full frame, the frame's rows there without it (from row ghostTop on), the pixels
-	// it covers now, and whether its own timer runs. See slideGhost.
+	// it covers now, and the period of its own timer in ms (0: stopped). See slideGhost.
 	ghostTrack    rectF
 	ghostTop      int
 	ghostUnder    []byte
 	ghostAt       rect
-	sliding       bool
+	slideEvery    uintptr
+	motion        bool // the last full frame was drawn with animations on
 	highSurrogate uint16
 	dirty         bool
 	// Render timing, reported and reset by the bench's "stats".
@@ -198,7 +199,7 @@ func (p *panel) keepUnderGhost() {
 // says and moves on the 500 ms stats tick.
 func (p *panel) drawGhost(t time.Time) {
 	place := p.app.session.GhostSliding
-	if !p.app.motion() {
+	if !p.motion {
 		place = p.app.session.Ghost
 	}
 	ghost, ok := place(t)
@@ -276,6 +277,7 @@ const ghostTimer = 3
 func (p *panel) track(t time.Time) {
 	s := p.app.session
 	motion := p.app.motion()
+	p.motion = motion
 	if s.Result != p.result {
 		p.result, p.resultAt = s.Result, time.Time{}
 		if s.Result != nil && motion {
@@ -349,14 +351,20 @@ func (p *panel) updateTimer() {
 	}
 	p.timer = want
 	ghost, shown := s.GhostSliding(t)
-	sliding := want && shown && ghost < 1 && p.app.motion()
+	every := uintptr(0)
+	if want && shown && ghost < 1 && p.motion {
+		// Steps of about three quarters of a pixel look continuous (the edges are antialiased); shorter ones only cost
+		// wakeups. The system clock rounds the period up to 15.6 ms ticks.
+		step := s.GhostPeriod(0.75 / float64(p.ghostTrack.W*p.scale))
+		every = uintptr(min(max(step.Milliseconds(), 30), 120))
+	}
 	switch {
-	case sliding && !p.sliding:
-		pSetTimer.Call(p.hwnd, ghostTimer, 30, 0) // two ticks of the system clock: 32 steps a second, under a pixel each
-	case !sliding && p.sliding:
+	case every != 0 && every != p.slideEvery:
+		pSetTimer.Call(p.hwnd, ghostTimer, every, 0) // replaces the one running
+	case every == 0 && p.slideEvery != 0:
 		pKillTimer.Call(p.hwnd, ghostTimer)
 	}
-	p.sliding = sliding
+	p.slideEvery = every
 	frames := s.Visible && (p.resultAge(t) < resultMotion || p.barFrom != p.barTo && t.Sub(p.barAt) < barMove ||
 		p.caretFrom != p.caretTo && t.Sub(p.caretAt) < caretMove)
 	switch {

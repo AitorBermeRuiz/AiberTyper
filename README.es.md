@@ -56,7 +56,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 - **Citas que merece la pena escribir.** Seis colecciones incluidas, en español e inglés, y cada cita temática con su fuente.
 - **Tu historial.** Cada ronda terminada se guarda en tu Mac; la pantalla de resultados muestra si la ronda es un récord en su idioma, cómo vas frente a tu media, tus últimas 15 rondas, la velocidad de la ronda a lo largo del tiempo con su regularidad (`Regularidad: 82%`) y los logros que haya ganado.
 - **Un hábito diario.** Los resultados muestran tu racha de días seguidos y las rondas de hoy frente a un objetivo de 3, y un punto en el icono de la barra de menús o de la bandeja te lo recuerda mientras hoy no tengas ninguna ronda.
-- **Aprende tus teclas débiles.** La app cuenta en qué teclas y pares de teclas fallas o dudas, te dice por qué en un consejo corto, te avisa cuando una deja de ser débil y elige citas que las practican. En macOS también muestra tus fallos por dedo y por mano.
+- **Aprende tus teclas débiles.** La app cuenta en qué teclas y pares de teclas fallas o dudas, te dice por qué en un consejo corto, te avisa cuando una deja de ser débil y elige citas que las practican. También muestra tus fallos por dedo y por mano.
 - **Tus propios textos.** Importa cualquier colección en JSON y marca tus favoritas.
 - **Ranking en línea.** Tu mejor ronda en cada idioma y colección integrada entra en un ranking público. En macOS participas desde tu primera ronda, con un nombre aleatorio como `RandomUser-3F9A1C2B`; en Windows, solo cuando escribes un nombre. El nombre se pone en **Ajustes → Ranking**; uno nuevo aparece con tu siguiente ronda que cuente. Sin cuenta: la app envía el nombre y un identificador aleatorio de tu ordenador. Sin nombre, nada sale de tu ordenador.
 
@@ -75,7 +75,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 </tr>
 <tr>
 <td align="center"><sub><strong>Aprende.</strong> Un consejo sobre lo que más fallas, bajo los resultados.</sub></td>
-<td align="center"><sub><strong>Analiza.</strong> Cuánto fallas cada tecla de letra y por qué (macOS).</sub></td>
+<td align="center"><sub><strong>Analiza.</strong> Cuánto fallas cada tecla de letra y por qué.</sub></td>
 </tr>
 </table>
 
@@ -84,7 +84,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 Aiber Typer espera en tu barra de menús todo el día, así que está hecha para no gastar casi nada mientras espera y poco mientras escribes.
 
 - **Nativa, sin dependencias.** Swift y AppKit en macOS, Go y Win32 en Windows: sin Electron, sin vista web, sin nada más que instalar y sin peticiones de red salvo el ranking en línea.
-- **Pequeña.** La app de macOS ocupa 6 MB (1,9 MB de descarga, Apple silicon e Intel en una); la de Windows es un único `.exe` de 2,6 MB (1,1 MB de descarga).
+- **Pequeña.** La app de macOS ocupa 6 MB (1,9 MB de descarga, Apple silicon e Intel en una); la de Windows es un único `.exe` de 3,7 MB (1,6 MB de descarga).
 - **No construye nada hasta que lo necesitas.** El panel se crea la primera vez que lo abres, así que la app que arranca al iniciar sesión es solo su icono en la barra de menús: unos 12 MB.
 - **Sin temporizadores en reposo.** Las estadísticas en vivo se actualizan dos veces por segundo solo mientras el panel está en pantalla y la ronda ha empezado; el punto de la racha se actualiza cuando cambia el día, no con un temporizador.
 - **Pulsaciones baratas.** Cada pulsación va a una pequeña vista de entrada propia en lugar de a un campo de texto oculto, y el cursor, la barra de progreso y tu marca los desliza Core Animation: unos 6 ms de CPU por tecla en un M2.
@@ -161,7 +161,7 @@ Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación
 - Desinstalar (tu historial y tus colecciones se quedan): `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.ps1))) -Uninstall`
 - Para abrirla al iniciar sesión, pon un acceso directo a `%LOCALAPPDATA%\Programs\AiberTyper\AiberTyper.exe` en `shell:startup`.
 - A mano: descarga `AiberTyper-<versión>-windows-x64.zip` desde [Releases](https://github.com/AitorBermeRuiz/AiberTyper/releases), descomprímelo donde quieras y ejecuta `AiberTyper.exe`. Aún no está firmada, así que SmartScreen puede avisar de un archivo descargado con el navegador: **Más información** → **Ejecutar de todas formas**. El Control inteligente de aplicaciones (Windows 11) bloquea las apps sin firmar y no deja ejecutarlas de todas formas.
-- Es una app de 64 bits (x64) de unos 3 MB, sin nada más que instalar. Windows 11 en ARM la ejecuta con su emulación x64.
+- Es una app de 64 bits (x64) de unos 4 MB, sin nada más que instalar. Windows 11 en ARM la ejecuta con su emulación x64.
 
 </details>
 
@@ -183,7 +183,7 @@ Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación
 | **Objetivo diario** | 3 rondas al día, fijo. Los resultados muestran <code>Hoy: 2 de 3</code>, y <code>Objetivo de hoy cumplido</code> a partir de la tercera. Basta una ronda al día para mantener la racha. |
 | **Ranking** | La mejor ronda de cada persona en cada idioma y colección integrada (12 rankings), los 20 primeros. Solo cuentan las rondas con al menos un 95 % de precisión; tus propias colecciones nunca. En macOS participas desde tu primera ronda, con un nombre aleatorio `RandomUser-` hasta que lo cambies; en Windows, cuando escribes un nombre. Vacía el nombre para salir. |
 | **Tecla débil** | Una tecla que fallas más que tus teclas en conjunto, cuando ya tiene al menos 20 pulsaciones. Un par débil es una tecla que fallas más justo después de otra concreta. Las pulsaciones recientes de una tecla cuentan más que las antiguas, así que deja de ser débil cuando mejoras; una tecla que dejas de escribir conserva su consejo hasta que la practicas otra vez. Una **tecla lenta** es lo mismo con el tiempo: una tecla en la que tardas más que en tus teclas en conjunto, cuando ya tiene 20 pulsaciones con tiempo (el tiempo desde la pulsación anterior; las pausas de más de 2 s no cuentan). Un par lento es una tecla en la que tardas más justo después de otra concreta. |
-| **Consejo** | Una frase por cada tecla o par débil, según lo que escribiste en su lugar: la tecla de al lado, el mismo dedo en otra fila, la otra mano, un estiramiento del índice, una letra saltada, un Shift o un acento que falta o que sobra. Después, una por cada tecla o par lento, según dónde están los dedos (`Dudas en «B»: tardas un 41% más que en el resto.`): un estiramiento del índice, una tecla fuera de la fila central, el mismo dedo dos veces, un cambio de fila, una letra doble. El peor aparece bajo los resultados, salvo en la ronda que saca una tecla o un par de la lista al bajar su propio porcentaje de fallos: esa ronda muestra **Progreso** en su lugar (`«P» ya no es una tecla débil.`). **Ajustes → Análisis** tiene el mapa del teclado, el porcentaje de fallos de cada dedo y de cada mano, y el resto. |
+| **Consejo** | Una frase por cada tecla o par débil, según lo que escribiste en su lugar: la tecla de al lado, el mismo dedo en otra fila, la otra mano, un estiramiento del índice, una letra saltada, un Shift o un acento que falta o que sobra. Después, una por cada tecla o par lento, según dónde están los dedos (`Dudas en «B»: tardas un 41% más que en el resto.`): un estiramiento del índice, una tecla fuera de la fila central, el mismo dedo dos veces, un cambio de fila, una letra doble. El peor aparece bajo los resultados, salvo en la ronda que saca una tecla o un par de la lista al bajar su propio porcentaje de fallos: esa ronda muestra **Progreso** en su lugar (`«P» ya no es una tecla débil.`). **Ajustes → Análisis** (macOS) tiene el mapa del teclado, el porcentaje de fallos de cada dedo y de cada mano, y el resto. |
 | **Práctica adaptativa** | Las citas con más teclas y pares débiles o lentos tuyos tienen más probabilidad de salir en la siguiente ronda. |
 
 La interfaz está en español. Las citas, en español o en inglés: <kbd>Tab</kbd> cambia de idioma.
@@ -254,6 +254,8 @@ Los archivos viven en `~/Library/Application Support/AiberTyper/Colecciones`. En
 
 - **Importar…** (también en el selector) explica primero el formato (con la casilla "No volver a mostrar este mensaje nunca más"), luego comprueba los archivos que elijas y copia los válidos en esa carpeta. Si ya existe un archivo con el mismo nombre, se mueve a la Papelera antes de escribir el nuevo; reimportar un archivo de la propia carpeta es seguro.
 - **Abrir carpeta** abre la carpeta para editar o borrar archivos a mano. Los cambios aparecen la próxima vez que abras el selector o Ajustes.
+
+<img width="100%" alt="La ventana de ajustes en Windows, con sus cuatro pestañas una al lado de otra: Ajustes con el atajo, el idioma y las opciones; Colecciones con las colecciones y sus estrellas; Historial con la racha, el calendario de actividad y los logros; Análisis con el mapa de calor de las teclas, los dedos y un consejo" src="docs/assets/windows-settings.png" />
 
 **Ajustes → Ajustes** también tiene el idioma, la casilla "Mostrar tu marca en la barra de progreso" (bajo **Panel**), la casilla "Cursor que se desliza" (bajo **Panel**: el cursor se desliza de una letra a la siguiente en lugar de saltar, nunca con Reducir movimiento o, en Windows, con los efectos de animación desactivados), la casilla "Abrir al iniciar sesión" (macOS; bajo **Inicio**, leída de Ajustes del Sistema cada vez que se abre la pestaña) y la casilla "Mostrar el formato al importar"; **Ajustes → Historial** muestra tu racha actual y tu mejor racha y un calendario de actividad de las últimas semanas (una celda por día, más intensa cuantas más rondas; pasa el puntero o haz clic en un día para ver cuántas), luego, bajo **Logros**, todos los logros, los ganados con la fecha de la ronda que los ganó y el resto atenuados con su regla, y después, bajo **Velocidad**, tu media, el récord de cada idioma que hayas practicado, la precisión media, las últimas 20 rondas (haz clic en una barra para ver la velocidad, la precisión y el tiempo de esa ronda) y las más recientes; **Ajustes → Análisis** muestra cuánto fallas cada tecla de letra (o, con **Velocidad** junto a **Teclas**, cuánto más lenta o más rápida que tu media es cada una), cada dedo (ocho barras, sin los pulgares) y cada mano, y tus consejos; **Ajustes → Ranking** tiene el nombre con el que participas (vacío: no participas) y muestra los 20 primeros del idioma y la colección que elijas, con tu fila en rosa.
 
