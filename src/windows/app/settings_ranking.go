@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"aibertyper/typer"
@@ -30,11 +31,17 @@ type rankingTab struct {
 	loading, failed bool
 	// stale: a round reached the server after the board was read.
 	stale bool
+	// readAt is when the board shown was asked for: opening the tab reads it again once it is boardAge old.
+	readAt time.Time
 	// load counts requests, so an answer to an older choice is dropped.
 	load int
 }
 
-const rankingNameID = "ranking-name"
+const (
+	rankingNameID = "ranking-name"
+	// boardAge: other people's rounds show up, and switching between windows does not ask the server each time.
+	boardAge = time.Minute
+)
 
 // rankingServer is the server's address: the bench gives its own, or none, and never reaches the real ranking.
 func (a *app) rankingServer() string {
@@ -104,8 +111,9 @@ func (t *rankingTab) choice() (typer.Lang, string) {
 // open runs when the tab appears and when the window becomes active again: a round may have ended meanwhile.
 func (t *rankingTab) open() { t.refresh(true) }
 
-// refresh loads the ranking chosen when it is not the one shown, or a newer round is in it; retry also after a failure.
-func (t *rankingTab) refresh(retry bool) {
+// refresh loads the ranking chosen when it is not the one shown, or a newer round is in it; opened also after a failure
+// and when the one shown is old. Typing the name passes false, so a letter never asks again.
+func (t *rankingTab) refresh(opened bool) {
 	server := t.a.rankingServer()
 	if !t.a.session.InRanking() || server == "" {
 		t.load++
@@ -114,13 +122,14 @@ func (t *rankingTab) refresh(retry bool) {
 	}
 	lang, pack := t.choice()
 	chosen := string(lang) + "/" + pack
-	if chosen == t.shown && !t.stale && !(retry && t.failed) {
+	if chosen == t.shown && !t.stale && !(opened && (t.failed || now().Sub(t.readAt) > boardAge)) {
 		return
 	}
 	if chosen != t.shown {
 		t.board = nil // the same ranking stays on screen while it is read again
 	}
 	t.shown, t.stale, t.loading, t.failed = chosen, false, true, false
+	t.readAt = now()
 	t.load++
 	load, path := t.load, typer.RankingPath(lang, pack, t.a.session.RankingDevice())
 	go func() {
