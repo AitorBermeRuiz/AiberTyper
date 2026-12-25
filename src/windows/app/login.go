@@ -87,6 +87,9 @@ func regDelete(key, name string) error {
 func loginItemOn() bool { return appLoginItem().on() }
 
 func (a *app) toggleLoginItem() {
+	if a.inDialog { // as in importCollections
+		return
+	}
 	item := appLoginItem()
 	wanted := !item.on()
 	if err := item.set(wanted); err != nil {
@@ -94,8 +97,7 @@ func (a *app) toggleLoginItem() {
 		if wanted {
 			title = "No se pudo activar «Abrir al iniciar sesión»"
 		}
-		a.inDialog = true
-		defer func() { a.inDialog = false }()
-		alert(a.owner, title, err.Error())
+		defer a.beginDialogs()()
+		alert(a.dialogOwner, title, err.Error())
 	}
 }

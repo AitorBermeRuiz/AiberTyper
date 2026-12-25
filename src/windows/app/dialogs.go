@@ -101,6 +101,18 @@ const formatExample = `{
   ]
 }`
 
+// beginDialogs marks a dialog flow as open and picks the window under it; the function it returns ends the flow.
+func (a *app) beginDialogs() func() {
+	a.inDialog, a.dialogOwner = true, a.owner
+	if a.settingsWin.active() {
+		a.dialogOwner = a.settingsWin.hwnd
+	}
+	return func() {
+		a.inDialog = false
+		a.settingsWin.invalidate()
+	}
+}
+
 // showImportHelp explains the file format before the first import; false if the user cancels.
 func (a *app) showImportHelp() bool {
 	if a.settings.HideImportHelp {
@@ -114,7 +126,7 @@ func (a *app) showImportHelp() bool {
 		verification: "No volver a mostrar este mensaje nunca más",
 		icon:         tdInfoIcon,
 		buttons:      []tdButton{{idOK, "Aceptar"}, {idCancel, "Cancelar"}},
-	}.show(a.owner)
+	}.show(a.dialogOwner)
 	// Only an accepted dialog is remembered, so cancelling never hides the help by accident.
 	if button == idOK && verified {
 		a.settings.HideImportHelp = true
@@ -127,7 +139,7 @@ func (a *app) showImportHelp() bool {
 func (a *app) openFiles() []string {
 	buf := make([]uint16, 64*1024)
 	ofn := openFileName{
-		Owner:   a.owner,
+		Owner:   a.dialogOwner,
 		Filter:  wstrs("Colecciones (*.json)", "*.json"),
 		File:    &buf[0],
 		MaxFile: uint32(len(buf)),
@@ -161,13 +173,17 @@ func (a *app) openFiles() []string {
 
 // importCollections validates each file before copying it into the folder, so a broken file never lands there.
 func (a *app) importCollections() {
-	a.inDialog = true
-	defer func() { a.inDialog = false }()
+	if a.inDialog { // the panel opened one and the settings window can still be clicked
+		return
+	}
+	defer a.beginDialogs()()
 	s := a.session
 	// The topmost panel would cover the dialogs; bring it back if nothing gets imported.
 	wasVisible := a.panel.visible()
+	// From the settings window, an import stays there instead of opening the panel.
+	fromSettings := a.dialogOwner != a.owner
 	a.hide(false)
-	pSetForegroundWindow.Call(a.owner)
+	pSetForegroundWindow.Call(a.dialogOwner)
 	var files []string
 	if a.showImportHelp() {
 		files = a.openFiles()
@@ -176,12 +192,12 @@ func (a *app) importCollections() {
 	for _, f := range files {
 		// The file filter is only a hint, and the folder loads *.json files only.
 		if !strings.EqualFold(filepath.Ext(f), ".json") {
-			alert(a.owner, "No se pudo importar "+baseName(f), "El archivo debe terminar en .json.")
+			alert(a.dialogOwner, "No se pudo importar "+baseName(f), "El archivo debe terminar en .json.")
 			continue
 		}
 		id, err := typer.Install(f, s.Folder)
 		if err != nil {
-			alert(a.owner, "No se pudo importar "+baseName(f), err.Error()+"\n\nFormato esperado:\n"+formatExample)
+			alert(a.dialogOwner, "No se pudo importar "+baseName(f), err.Error()+"\n\nFormato esperado:\n"+formatExample)
 			continue
 		}
 		imported = id
@@ -190,7 +206,9 @@ func (a *app) importCollections() {
 	for _, c := range s.Collections {
 		if imported != "" && c.ID == imported {
 			s.Choose(c)
-			a.show()
+			if !fromSettings {
+				a.show()
+			}
 			return
 		}
 	}
@@ -230,14 +248,16 @@ var (
 
 // changeHotKey records a new global shortcut: the next key pressed with Ctrl, Alt or Win while the dialog is open.
 func (a *app) changeHotKey() {
-	a.inDialog = true
-	defer func() { a.inDialog = false }()
+	if a.inDialog { // as in importCollections
+		return
+	}
+	defer a.beginDialogs()()
 	old := a.settings.SavedHotKey()
 	recorder.recorded = nil
 	// Free the current shortcut so pressing it again records it instead of opening the panel.
 	pUnregisterHotKey.Call(a.owner, 1)
 	hook, _, _ := pSetWindowsHookExW.Call(whKeyboardLL, recordKeyCallback, 0, 0)
-	pSetForegroundWindow.Call(a.owner)
+	pSetForegroundWindow.Call(a.dialogOwner)
 	button, _ := taskDialog{
 		instruction: old.Label(),
 		content: "Pulsa la nueva combinación. Tiene que incluir Ctrl, Alt o Win. No se permiten Ctrl+letra o Ctrl+número " +
@@ -245,7 +265,7 @@ func (a *app) changeHotKey() {
 			"(es AltGr: @, €, #).",
 		buttons:  []tdButton{{idOK, "Guardar"}, {idCancel, "Cancelar"}, {100, "Restablecer " + typer.StandardHotKey.Label()}},
 		callback: recorderDialogProc,
-	}.show(a.owner)
+	}.show(a.dialogOwner)
 	pUnhookWindowsHookEx.Call(hook)
 	chosen := old
 	switch {
@@ -263,7 +283,7 @@ func (a *app) changeHotKey() {
 		if restored {
 			content = "Se mantiene " + old.Label() + ". Prueba otra combinación."
 		}
-		alert(a.owner, chosen.Label()+" ya lo usa otra app", content)
+		alert(a.dialogOwner, chosen.Label()+" ya lo usa otra app", content)
 	}
 }
 

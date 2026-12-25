@@ -790,7 +790,7 @@ func TestWelcome(t *testing.T) {
 	if got := WelcomeText("Alt+Shift+T", true); got != lives+"Pulsa Alt+Shift+T desde cualquier app para abrir este panel." {
 		t.Error(got)
 	}
-	if got := WelcomeText("Alt+Shift+T", false); got != lives+"Alt+Shift+T está ocupado por otra app: elige otro con «Cambiar atajo…» en el menú de su icono." {
+	if got := WelcomeText("Alt+Shift+T", false); got != lives+"Alt+Shift+T está ocupado por otra app: elige otro en Ajustes…, en el menú de su icono." {
 		t.Error(got)
 	}
 }
