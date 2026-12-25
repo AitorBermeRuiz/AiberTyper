@@ -5,6 +5,7 @@ package typer
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,6 +13,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -339,9 +341,25 @@ func runeCount(s string) int { return len([]rune(s)) }
 
 // PickQuotes returns whole shuffled quotes whose space-joined text reaches chars characters without passing
 // maxChars. Quotes that fit come first; an oversize one is taken only when none fits, so the round is never empty.
-func PickQuotes(quotes []Quote, chars, maxChars int) []Quote {
-	shuffled := append([]Quote(nil), quotes...)
+// With a weight, a quote twice as heavy is twice as likely to come first; nil draws evenly.
+func PickQuotes(quotes []Quote, chars, maxChars int, weight func(Quote) float64) []Quote {
+	shuffled := slices.Clone(quotes)
 	rand.Shuffle(len(shuffled), func(i, j int) { shuffled[i], shuffled[j] = shuffled[j], shuffled[i] })
+	if weight != nil {
+		// Weighted shuffle (Efraimidis–Spirakis): sort by an exponential draw divided by the weight.
+		type draw struct {
+			quote Quote
+			key   float64
+		}
+		draws := make([]draw, len(shuffled))
+		for i, q := range shuffled {
+			draws[i] = draw{q, rand.ExpFloat64() / weight(q)}
+		}
+		slices.SortFunc(draws, func(a, b draw) int { return cmp.Compare(a.key, b.key) })
+		for i, d := range draws {
+			shuffled[i] = d.quote
+		}
+	}
 	var fit, over []Quote
 	for _, q := range shuffled {
 		if runeCount(q.Text) <= maxChars {

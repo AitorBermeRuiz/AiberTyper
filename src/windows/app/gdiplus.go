@@ -124,6 +124,24 @@ func linear(p1, p2 pointF, c1, c2 color) uintptr {
 	return b
 }
 
+// blend3 turns a linear brush into a gradient of three colors, evenly spaced.
+func blend3(brush uintptr, c1, c2, c3 color) {
+	colors, stops := [3]color{c1, c2, c3}, [3]float32{0, 0.5, 1}
+	gdip("GdipSetLinePresetBlend", brush, uintptr(unsafe.Pointer(&colors[0])), uintptr(unsafe.Pointer(&stops[0])), 3)
+}
+
+// radial is a glow: col at the middle of the ellipse, clear at its edge and outside it.
+func radial(x, y, w, h float32, col color) uintptr {
+	path := ellipse(x, y, w, h)
+	defer deletePath(path)
+	var brush uintptr
+	gdip("GdipCreatePathGradientFromPath", path, uintptr(unsafe.Pointer(&brush)))
+	gdip("GdipSetPathGradientCenterColor", brush, uintptr(col))
+	surround, count := col.times(0), int32(1)
+	gdip("GdipSetPathGradientSurroundColorsWithCount", brush, uintptr(unsafe.Pointer(&surround)), uintptr(unsafe.Pointer(&count)))
+	return brush
+}
+
 func roundRect(x, y, w, h, r float32) uintptr {
 	var p uintptr
 	gdip("GdipCreatePath", 0, uintptr(unsafe.Pointer(&p)))
@@ -174,6 +192,35 @@ func (c *canvas) strokeRound(x, y, w, h, r, width float32, col color) {
 	deletePath(p)
 }
 
+// strokeRoundBrush is strokeRound with a brush, for gradient borders.
+func (c *canvas) strokeRoundBrush(x, y, w, h, r, width float32, brush uintptr) {
+	p := roundRect(x+width/2, y+width/2, w-width, h-width, r-width/2)
+	var pen uintptr
+	gdip("GdipCreatePen2", brush, f32(width), unitPixel, uintptr(unsafe.Pointer(&pen)))
+	gdip("GdipDrawPath", c.g, pen, p)
+	gdip("GdipDeletePen", pen)
+	deletePath(p)
+}
+
+// pen draws lines with round ends and joins.
+func (c *canvas) pen(width float32, col color, draw func(pen uintptr)) {
+	var pen uintptr
+	gdip("GdipCreatePen1", uintptr(col), f32(width), unitPixel, uintptr(unsafe.Pointer(&pen)))
+	gdip("GdipSetPenStartCap", pen, 2) // round
+	gdip("GdipSetPenEndCap", pen, 2)
+	gdip("GdipSetPenLineJoin", pen, 2)
+	draw(pen)
+	gdip("GdipDeletePen", pen)
+}
+
+func (c *canvas) lines(pen uintptr, pts ...pointF) {
+	gdip("GdipDrawLines", c.g, pen, uintptr(unsafe.Pointer(&pts[0])), uintptr(len(pts)))
+}
+
+func (c *canvas) arc(pen uintptr, x, y, w, h, start, sweep float32) {
+	gdip("GdipDrawArc", c.g, pen, f32(x), f32(y), f32(w), f32(h), f32(start), f32(sweep))
+}
+
 func (c *canvas) fillRect(x, y, w, h float32, col color) {
 	b := solid(col)
 	gdip("GdipFillRectangle", c.g, b, f32(x), f32(y), f32(w), f32(h))
@@ -181,11 +228,14 @@ func (c *canvas) fillRect(x, y, w, h float32, col color) {
 }
 
 // scaled runs draw with everything scaled by s around (cx, cy), in DIPs of the canvas.
-func (c *canvas) scaled(cx, cy, s float32, draw func()) {
+func (c *canvas) scaled(cx, cy, s float32, draw func()) { c.stretched(cx, cy, s, s, draw) }
+
+// stretched is scaled with a factor for each axis.
+func (c *canvas) stretched(cx, cy, sx, sy float32, draw func()) {
 	var state uint32
 	gdip("GdipSaveGraphics", c.g, uintptr(unsafe.Pointer(&state)))
 	gdip("GdipTranslateWorldTransform", c.g, f32(cx), f32(cy), 0)
-	gdip("GdipScaleWorldTransform", c.g, f32(s), f32(s), 0)
+	gdip("GdipScaleWorldTransform", c.g, f32(sx), f32(sy), 0)
 	gdip("GdipTranslateWorldTransform", c.g, f32(-cx), f32(-cy), 0)
 	draw()
 	gdip("GdipRestoreGraphics", c.g, uintptr(state))

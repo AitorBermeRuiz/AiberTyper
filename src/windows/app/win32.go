@@ -18,6 +18,7 @@ var (
 	shell32  = syscall.NewLazyDLL("shell32.dll")
 	comdlg32 = syscall.NewLazyDLL("comdlg32.dll")
 	comctl32 = syscall.NewLazyDLL("comctl32.dll")
+	dwmapi   = syscall.NewLazyDLL("dwmapi.dll")
 	psapi    = syscall.NewLazyDLL("psapi.dll")
 
 	pRegisterClassExW              = user32.NewProc("RegisterClassExW")
@@ -73,9 +74,20 @@ var (
 	pDestroyIcon                   = user32.NewProc("DestroyIcon")
 	pGetWindowRect                 = user32.NewProc("GetWindowRect")
 	pSetWindowPos                  = user32.NewProc("SetWindowPos")
+	pClientToScreen                = user32.NewProc("ClientToScreen")
+	pGetClientRect                 = user32.NewProc("GetClientRect")
+	pInvalidateRect                = user32.NewProc("InvalidateRect")
+	pBeginPaint                    = user32.NewProc("BeginPaint")
+	pEndPaint                      = user32.NewProc("EndPaint")
+	pSetCapture                    = user32.NewProc("SetCapture")
+	pReleaseCapture                = user32.NewProc("ReleaseCapture")
+	pLoadImageW                    = user32.NewProc("LoadImageW")
+	pIsIconic                      = user32.NewProc("IsIconic")
+	pAdjustWindowRectExForDpi      = user32.NewProc("AdjustWindowRectExForDpi")
 
 	pGetModuleHandleW   = kernel32.NewProc("GetModuleHandleW")
 	pCreateMutexW       = kernel32.NewProc("CreateMutexW")
+	pGetLocaleInfoEx    = kernel32.NewProc("GetLocaleInfoEx")
 	pNormalizeString    = kernel32.NewProc("NormalizeString")
 	pGetCurrentThreadId = kernel32.NewProc("GetCurrentThreadId")
 	pCreateActCtxW      = kernel32.NewProc("CreateActCtxW")
@@ -88,12 +100,13 @@ var (
 	pDeleteDC           = gdi32.NewProc("DeleteDC")
 	pBitBlt             = gdi32.NewProc("BitBlt")
 
-	pShellNotifyIconW     = shell32.NewProc("Shell_NotifyIconW")
-	pShellExecuteW        = shell32.NewProc("ShellExecuteW")
-	pSHFileOperationW     = shell32.NewProc("SHFileOperationW")
-	pGetOpenFileNameW     = comdlg32.NewProc("GetOpenFileNameW")
-	pTaskDialogIndirect   = comctl32.NewProc("TaskDialogIndirect")
-	pGetProcessMemoryInfo = psapi.NewProc("GetProcessMemoryInfo")
+	pShellNotifyIconW      = shell32.NewProc("Shell_NotifyIconW")
+	pShellExecuteW         = shell32.NewProc("ShellExecuteW")
+	pSHFileOperationW      = shell32.NewProc("SHFileOperationW")
+	pGetOpenFileNameW      = comdlg32.NewProc("GetOpenFileNameW")
+	pDwmSetWindowAttribute = dwmapi.NewProc("DwmSetWindowAttribute")
+	pTaskDialogIndirect    = comctl32.NewProc("TaskDialogIndirect")
+	pGetProcessMemoryInfo  = psapi.NewProc("GetProcessMemoryInfo")
 )
 
 const (
@@ -123,6 +136,19 @@ const (
 	wmHotKey           = 0x0312
 	wmDpiChanged       = 0x02E0
 	wmMove             = 0x0003
+	wmSize             = 0x0005
+	wmPaint            = 0x000F
+	wmEraseBkgnd       = 0x0014
+	wmGetMinMaxInfo    = 0x0024
+	wmMouseWheel       = 0x020A
+	wmCaptureChanged   = 0x0215
+	wsOverlapped       = 0x00000000
+	wsCaption          = 0x00C00000
+	wsSysMenu          = 0x00080000
+	wsThickFrame       = 0x00040000
+	wsMinimizeBox      = 0x00020000
+	swRestore          = 9
+	srcCopy            = 0x00CC0020
 	wmDisplayChange    = 0x007E
 	wmUser             = 0x0400
 	wmApp              = 0x8000
@@ -194,6 +220,19 @@ type monitorInfo struct {
 	Monitor rect
 	Work    rect
 	Flags   uint32
+}
+
+type minMaxInfo struct {
+	Reserved, MaxSize, MaxPosition, MinTrackSize, MaxTrackSize point
+}
+
+type paintStruct struct {
+	DC        uintptr
+	Erase     int32
+	Paint     rect
+	Restore   int32
+	IncUpdate int32
+	Reserved  [32]byte
 }
 
 type bitmapInfoHeader struct {

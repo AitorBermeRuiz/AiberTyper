@@ -97,6 +97,11 @@ type Session struct {
 	// earned none.
 	NewAchievements []Achievement
 	Note            string
+	// Stats is what the user gets wrong, learned from every finished round; saved as stats.json next to the history.
+	Stats KeyStats
+	// Coach is the advice on the finished round: the weak key or pair it took off the list (KeyStats.Progress), or else
+	// the first tip; empty when there is neither.
+	Coach Advice
 	// RoundNumber counts rounds started.
 	RoundNumber int
 	// Visible: the panel is on screen; the live stats only tick while it is.
@@ -109,16 +114,22 @@ type Session struct {
 	Filter    string
 	Selection int
 
-	history  *History
-	settings *Settings
+	history   *History
+	statsPath string
+	settings  *Settings
 	// pace is the ghost's reference pace: the recent WPM before the round started, fixed for the round; hasPace is
 	// false with an empty history.
 	pace    float64
 	hasPace bool
 }
 
+// Advice is a line under the results and its heading.
+type Advice struct{ Heading, Text string }
+
 func NewSession(history *History, folder string, settings *Settings) *Session {
 	s := &Session{Collections: BuiltIn, Favorites: map[string]bool{}, Folder: folder, history: history, settings: settings, Lang: ES}
+	s.statsPath = filepath.Join(filepath.Dir(history.Path), "stats.json")
+	s.Stats = LoadKeyStats(s.statsPath)
 	for _, id := range settings.Favorites {
 		s.Favorites[id] = true
 	}
@@ -142,11 +153,12 @@ func (s *Session) NewRound() {
 	if !s.hasPace {
 		wpm = 40
 	}
-	s.Round = NewRound(PickQuotes(s.Collection.Quotes(s.Lang), CharsFor(wpm, 30+rand.Float64()*30), CharsFor(wpm, 90)))
+	s.Round = NewRound(PickQuotes(s.Collection.Quotes(s.Lang), CharsFor(wpm, 30+rand.Float64()*30), CharsFor(wpm, 90), s.Stats.Weight()))
 	s.Result = nil
 	s.IsRecord = false
 	s.NewAchievements = nil
 	s.Note = ""
+	s.Coach = Advice{}
 	s.RoundNumber++
 }
 
@@ -232,10 +244,16 @@ func (s *Session) ToggleFavoritePicked() {
 		return
 	}
 	picked := matches[s.Selection]
-	if s.Favorites[picked.ID] {
-		delete(s.Favorites, picked.ID)
+	s.ToggleFavorite(picked.ID)
+	s.Selection = max(0, slices.IndexFunc(s.Matches(), func(c Collection) bool { return c.ID == picked.ID }))
+}
+
+// ToggleFavorite stars or unstars the collection id.
+func (s *Session) ToggleFavorite(id string) {
+	if s.Favorites[id] {
+		delete(s.Favorites, id)
 	} else {
-		s.Favorites[picked.ID] = true
+		s.Favorites[id] = true
 	}
 	s.settings.Favorites = nil
 	for id := range s.Favorites {
@@ -243,7 +261,6 @@ func (s *Session) ToggleFavoritePicked() {
 	}
 	slices.Sort(s.settings.Favorites)
 	s.save()
-	s.Selection = max(0, slices.IndexFunc(s.Matches(), func(c Collection) bool { return c.ID == picked.ID }))
 }
 
 func (s *Session) ClosePicker() { s.Picking = false }
@@ -316,6 +333,15 @@ func (s *Session) Type(text string, now time.Time) {
 		}
 		s.sendScore(result)
 	}
+	before := s.Stats.tallies()
+	s.Stats.Learn(s.Round.Strokes())
+	if progress := s.Stats.Progress(&before); progress != "" {
+		s.Coach = Advice{"Progreso", progress}
+	} else if tips := s.Stats.Tips(); len(tips) > 0 {
+		s.Coach = Advice{"Consejo", tips[0]}
+	}
+	// shortcut: the last instance to finish a round wins, re-read and merge like History.Add if two instances ever matter.
+	s.Stats.Save(s.statsPath) // like the Mac app, a failed write is not reported
 	s.Result = &result
 }
 
@@ -393,4 +419,24 @@ func (s *Session) Streak(now time.Time) int { return Streak(s.history.Rounds, ti
 // RoundsToday is the number of saved rounds on the local day of now.
 func (s *Session) RoundsToday(now time.Time) int {
 	return RoundsToday(s.history.Rounds, time.Local, now)
+}
+
+// Rounds are the saved rounds, oldest first; read only.
+func (s *Session) Rounds() []RoundResult { return s.history.Rounds }
+
+// BestStreak is the longest run of days with a round in the local time zone (see the package func BestStreak).
+func (s *Session) BestStreak() int { return BestStreak(s.history.Rounds, time.Local) }
+
+// Achievements are every achievement, in the order of the package's Achievements, with the date of the round that
+// earned it; the zero time while it is not earned yet.
+func (s *Session) Achievements() []EarnedAchievement {
+	dates := map[string]time.Time{}
+	for _, a := range Earned(s.history.Rounds, time.Local) {
+		dates[a.Name] = a.Date
+	}
+	list := make([]EarnedAchievement, len(Achievements))
+	for i, a := range Achievements {
+		list[i] = EarnedAchievement{a, dates[a.Name]}
+	}
+	return list
 }

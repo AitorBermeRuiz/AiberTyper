@@ -135,6 +135,8 @@ type hit struct {
 	x, y, w, h float32
 	id         string
 	action     func()
+	// pointerOnly: Tab skips it in the settings window (the days of the calendar).
+	pointerOnly bool
 }
 
 // view draws one frame. With dry set it only lays out, to learn the card's height.
@@ -263,7 +265,7 @@ func (v *view) button(id string, x, y, w, h float32, action func()) bool {
 	if v.dry {
 		return false
 	}
-	v.hits = append(v.hits, hit{v.ox + x, v.oy + y, w, h, id, action})
+	v.hits = append(v.hits, hit{x: v.ox + x, y: v.oy + y, w: w, h: h, id: id, action: action})
 	return v.hover == id
 }
 
@@ -809,6 +811,13 @@ func (v *view) results(r typer.RoundResult) float32 {
 
 	if wpms := s.RecentWPMs(); len(wpms) > 1 {
 		y = v.historyChart(wpms, pad, y, contentW) + gap
+	}
+
+	// The coach's line: the key or pair this round took off the weak list, or else the first tip.
+	if s.Coach.Text != "" {
+		v.text(strings.ToUpper(s.Coach.Heading), label(), pad, y, gPink)
+		y += label().height + 6
+		y += v.paragraph(s.Coach.Text, ui(13, regular), pad, y, contentW, gFg) + gap
 	}
 
 	// The note gets its own line above the row, which holds the streak and the daily goal.

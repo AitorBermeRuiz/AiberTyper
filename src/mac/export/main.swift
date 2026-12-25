@@ -41,7 +41,13 @@ struct Step: Encodable {
     var text: String; var t: Double
     var result: Score?; var typed: String; var errors: Int; var correct: Int; var source: String?; var live: Score?
 }
-struct RoundCase: Encodable { var name: String; var quotes: [Quote]; var steps: [Step] }
+/// A `Round.Stroke`; `previous`, `next` and `time` are left out when nil.
+struct StrokeCase: Encodable { var expected: String; var typed: String; var previous: String?; var next: String?; var time: Double? }
+/// `strokes`, `speeds` and `consistency` are the round's after the last step.
+struct RoundCase: Encodable {
+    var name: String; var quotes: [Quote]; var steps: [Step]
+    var strokes: [StrokeCase] = []; var speeds: [Double] = []; var consistency: Double?
+}
 struct ParseCase: Encodable { var json: String; var name: String?; var quotes: [Quote]?; var skipped: Int?; var error: String? }
 struct ContainsCase: Encodable { var hay: String; var needle: String; var out: Bool }
 /// Dates are Unix seconds; `perDay` keys are the days in `timeZone` (yyyy-MM-dd).
@@ -97,13 +103,19 @@ let runsCases = runsInputs.map { target, typed, range in
 func roundCase(_ name: String, _ quotes: [Quote], _ steps: [(String, Double)]) -> RoundCase {
     let t0 = Date(timeIntervalSince1970: 1_800_000_000)
     var round = Round(quotes: quotes)
-    return RoundCase(name: name, quotes: quotes, steps: steps.map { text, t in
+    var c = RoundCase(name: name, quotes: quotes, steps: steps.map { text, t in
         let now = t0.addingTimeInterval(t)
         let result = round.type(text, now: now)
         return Step(text: text, t: t, result: result.map { Score(wpm: $0.wpm, accuracy: $0.accuracy, seconds: $0.seconds) },
                     typed: round.typed, errors: round.errors, correct: round.correct, source: round.source,
                     live: round.live(now: now).map { Score(wpm: $0.wpm, accuracy: $0.accuracy) })
     })
+    c.strokes = round.strokes.map {
+        StrokeCase(expected: String($0.expected), typed: String($0.typed), previous: $0.previous.map(String.init), next: $0.next.map(String.init), time: $0.time)
+    }
+    c.speeds = round.speeds()
+    c.consistency = round.consistency
+    return c
 }
 
 /// A typist with a fixed seed: mostly right, sometimes wrong, sometimes fixing the mistake with backspace.
@@ -133,6 +145,8 @@ let rounds = [
     roundCase("dead key wrong", [Quote(text: "ab")], [("a", 0), ("´", 1), ("é", 2), ("ab", 3)]),
     roundCase("overflow", [Quote(text: "abc")], [("abcdef", 2)]),
     roundCase("sources", Array(stoic.prefix(3)), [(String(stoic[0].text.prefix(10)), 1), (stoic[0].text + " ", 5), (stoic[0].text + " " + stoic[1].text + " x", 9)]),
+    roundCase("pause", [Quote(text: "hola mundo")], [("h", 0), ("ho", 0.15), ("hol", 0.31), ("hola", 2.9), ("hola ", 3.05), ("hola m", 7.7), ("hola mu", 8.1)]),
+    roundCase("deletion", [Quote(text: "abcdefghij")], [("a", 0), ("ab", 0.5), ("abc", 1), ("abcd", 1.5), ("abcde", 2), ("abc", 3.1), ("abcd", 4.1)]),
     roundCase("simulated stoic", Array(stoic.suffix(2)), simulated(Array(stoic.suffix(2)), seed: 7)),
     roundCase("simulated general", Array(general.prefix(2)), simulated(Array(general.prefix(2)), seed: 42)),
 ]
@@ -249,4 +263,90 @@ let achievementCases = achievementInputs.map { days in
 write(Vectors(maxChars: Collection.maxChars, dailyGoal: dailyGoal, charsFor: charsCases, ghost: ghostCases, wrapLines: wrapCases, lineWindow: windowCases,
               markRuns: runsCases, rounds: rounds, parse: parseCases, contains: containsCases, streaks: streakCases, records: recordCases,
               achievements: achievementCases), "vectors.json")
+// Key stats, in a file of their own: rounds of keystrokes and what KeyStats says after each.
+/// `count` equal keystrokes.
+struct StrokeRun: Encodable { var expected: String; var typed: String; var previous: String?; var next: String?; var time: Double?; var count: Int }
+/// Rates are rounded: the sums behind them run over a dictionary, whose order changes the last bits from run to run.
+struct RateOut: Encodable {
+    var miss: Double?; var slow: Double?
+    init(_ stats: KeyStats, _ key: String) { miss = rounded(stats.missRate(key)); slow = rounded(stats.slowness(key)) }
+}
+struct StatsRound: Encodable {
+    var strokes: [StrokeRun]
+    var weakKeys: [String]; var weakPairs: [String]; var slowKeys: [String]; var slowPairs: [String]; var tips: [String]; var progress: String?
+    /// `fingers` in the order of `KeyStats.fingerNames`, `hands` left then right.
+    var keys: [String: RateOut]; var fingers: [Double?]; var hands: [Double?]; var weights: [String: Double]
+}
+struct StatsCase: Encodable { var name: String; var rounds: [StatsRound] }
+func rounded(_ value: Double?) -> Double? { value.map { ($0 * 1e6).rounded() / 1e6 } }
+
+func run(_ key: Character, _ typed: Character, _ count: Int, after previous: Character? = nil, next: Character? = nil, time: Double? = nil) -> StrokeRun {
+    StrokeRun(expected: String(key), typed: String(typed), previous: previous.map { String($0) }, next: next.map { String($0) }, time: time, count: count)
+}
+func statsCase(_ name: String, _ rounds: [[StrokeRun]]) -> StatsCase {
+    var stats = KeyStats()
+    return StatsCase(name: name, rounds: rounds.map { runs in
+        let before = stats
+        stats.learn(runs.flatMap { r in
+            Array(repeating: Round.Stroke(expected: Character(r.expected), typed: Character(r.typed), previous: r.previous.map { Character($0) },
+                                          next: r.next.map { Character($0) }, time: r.time), count: r.count)
+        })
+        let keys = Set(runs.map { $0.expected.lowercased() }), weight = stats.weight()
+        let texts = ["Papa", "que eq", "abab", "de e", "El murciélago, ÑANDÚ y pingüino.", ""]
+        return StatsRound(strokes: runs, weakKeys: stats.weakKeys, weakPairs: stats.weakPairs, slowKeys: stats.slowKeys, slowPairs: stats.slowPairs,
+                          tips: stats.tips, progress: stats.progress(since: before),
+                          keys: Dictionary(uniqueKeysWithValues: keys.map { ($0, RateOut(stats, $0)) }),
+                          fingers: KeyStats.fingerNames.indices.map { rounded(stats.missRate(finger: $0)) },
+                          hands: [true, false].map { rounded(stats.missRate(left: $0)) },
+                          weights: Dictionary(uniqueKeysWithValues: texts.map { ($0, rounded(weight(Quote(text: $0)))!) }))
+    })
+}
+/// Rounds of random hits, misses and times on a few keys, from a fixed seed.
+func simulatedStats(seed: UInt64) -> [[StrokeRun]] {
+    var state = seed
+    func next(_ n: Int) -> Int { state = state &* 6364136223846793005 &+ 1442695040888963407; return Int(state >> 33) % n }
+    let letters = Array("aeosrnlñáp ,T")
+    return (0..<4).map { _ in
+        (0..<30).map { _ in
+            let key = letters[next(letters.count)], miss = next(5) == 0
+            return run(key, miss ? letters[next(letters.count)] : key, next(12) + 1, after: next(4) == 0 ? nil : letters[next(5)],
+                       next: letters[next(letters.count)], time: next(5) == 0 ? nil : Double(next(400) + 80) / 1000)
+        }
+    }
+}
+/// A weak key: always hit wrong, against 200 right keystrokes on another one.
+let weakInputs: [(Character, Character, Character?)] = [
+    ("o", "l", "l"), ("P", "p", nil), ("á", "a", nil), ("o", "l", nil), ("p", "q", nil), ("p", "P", nil), ("e", "é", nil), ("b", "v", nil), (",", ".", nil),
+    ("p", "o", nil), ("t", "y", nil), ("s", "a", nil), ("ñ", "n", nil), ("n", "ñ", nil), ("k", "x", nil), (" ", "n", nil), ("e", " ", nil), ("ü", "u", nil), ("É", "e", nil),
+]
+let slowInputs: [(Character, Character?)] = [
+    ("p", nil), ("s", nil), ("h", nil), ("g", nil), (",", nil), (" ", nil), ("ñ", nil), ("b", nil), ("e", "d"), ("e", "e"), ("e", "s"), ("e", "w"), ("e", "j"), ("y", "n"), (",", "a"),
+]
+let weakP = [run("a", "a", 180), run("a", "s", 20), run("p", "o", 10), run("p", "p", 10)]
+let weakPair = [run("a", "a", 300), run("q", "q", 100, after: "u"), run("q", "w", 12, after: "e"), run("q", "q", 12, after: "e")]
+var statsCases = [
+    statsCase("not enough, then weak", [[run("a", "a", 200), run("p", "o", 5), run("p", "p", 5)], [run("p", "o", 10), run("p", "p", 10)]]),
+    statsCase("even", [[run("a", "a", 90), run("a", "x", 10), run("b", "b", 90), run("b", "x", 10)]]),
+    statsCase("key graduates", [weakP, [run("p", "p", 5)], [run("p", "p", 60)], [run("p", "p", 60)]]),
+    statsCase("overall rises", [weakP, [run("a", "s", 200)]]),
+    statsCase("pair graduates", [weakPair, [run("q", "q", 200, after: "e")]]),
+    statsCase("key before pair", [weakP + weakPair, [run("q", "q", 200, after: "e"), run("p", "p", 200)]]),
+    statsCase("fingers", [[run("f", "f", 15), run("g", "h", 5), run("á", "a", 10), run("j", "j", 19), run("p", "p", 30), run(" ", "x", 30)]]),
+    statsCase("19 timed", [[run("a", "a", 180, time: 0.1), run("b", "b", 19, time: 0.2), run("b", "b", 1)]]),
+    statsCase("uneven", [[run("a", "a", 200, time: 0.25), run("b", "b", 10, time: 0.05), run("b", "b", 10, time: 0.55)]]),
+    statsCase("weak and slow", [[run("a", "a", 180, time: 0.1), run("p", "o", 10), run("p", "p", 10, time: 0.1), run("b", "b", 20, time: 0.2)]]),
+    statsCase("simulated 7", simulatedStats(seed: 7)),
+    statsCase("simulated 42", simulatedStats(seed: 42)),
+]
+for (key, typed, next) in weakInputs {
+    statsCases.append(statsCase("weak \(key) as \(typed)", [[run("a", "a", 200), run(key, typed, 20, next: next)]]))
+}
+for first: Character in ["e", "d", "s", "j"] {
+    statsCases.append(statsCase("weak \(first)e", [[run("a", "a", 300), run("e", "e", 100), run("e", "r", 12, after: first), run("e", "e", 12, after: first)]]))
+}
+for (key, previous) in slowInputs {
+    let base = previous == nil ? "a" : key, name = (previous.map { String($0) } ?? "") + String(key)
+    statsCases.append(statsCase("slow " + name, [[run(base, base, 100, time: 0.1), run(key, key, 20, after: previous, time: 0.2)]]))
+}
+write(statsCases, "keystats.json")
 print("wrote \(out.path)")
