@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 	"unicode"
 )
@@ -23,6 +24,11 @@ type Settings struct {
 	Ghost bool `json:"ghost"`
 	// SmoothCaret is the sliding caret switch; on unless turned off.
 	SmoothCaret bool `json:"smoothCaret"`
+	// RankingName is the name in the online ranking; missing or empty, the user does not take part and the app makes
+	// no network request.
+	RankingName string `json:"rankingName,omitempty"`
+	// RankingDevice is this PC's random id in the ranking, created with the first score sent.
+	RankingDevice string `json:"rankingDevice,omitempty"`
 }
 
 func LoadSettings(path string) *Settings {
@@ -37,6 +43,8 @@ func LoadSettings(path string) *Settings {
 		setting(keys, "hideImportHelp", &s.HideImportHelp)
 		setting(keys, "ghost", &s.Ghost)
 		setting(keys, "smoothCaret", &s.SmoothCaret)
+		setting(keys, "rankingName", &s.RankingName)
+		setting(keys, "rankingDevice", &s.RankingDevice)
 	}
 	return s
 }
@@ -93,6 +101,8 @@ type Session struct {
 	RoundNumber int
 	// Visible: the panel is on screen; the live stats only tick while it is.
 	Visible bool
+	// SendScore sends a round that counts to the online ranking; nil sends nothing.
+	SendScore func(RankingScore)
 
 	// Collection picker: a filterable list opened with Shift+Tab.
 	Picking   bool
@@ -304,9 +314,42 @@ func (s *Session) Type(text string, now time.Time) {
 				s.NewAchievements = append(s.NewAchievements, a.Achievement)
 			}
 		}
+		s.sendScore(result)
 	}
 	s.Result = &result
 }
+
+func (s *Session) sendScore(r RoundResult) {
+	device := s.settings.RankingDevice
+	if device == "" {
+		device = newDeviceID()
+	}
+	score, ok := NewRankingScore(s.settings.RankingName, s.Collection.ID, device, r)
+	if !ok || s.SendScore == nil {
+		return
+	}
+	if s.settings.RankingDevice == "" { // created with the first score sent
+		s.settings.RankingDevice = device
+		s.save()
+	}
+	s.SendScore(score)
+}
+
+// RankingName is the name in the online ranking; empty means not taking part.
+func (s *Session) RankingName() string { return s.settings.RankingName }
+
+// InRanking: the user has typed a name. Without one the app makes no network request at all.
+func (s *Session) InRanking() bool { return strings.TrimSpace(s.settings.RankingName) != "" }
+
+func (s *Session) SetRankingName(name string) {
+	if name != s.settings.RankingName {
+		s.settings.RankingName = name
+		s.save()
+	}
+}
+
+// RankingDevice is this PC's id in the ranking, empty until the first score is sent.
+func (s *Session) RankingDevice() string { return s.settings.RankingDevice }
 
 // ShowsGhost is the ghost switch (the tray menu's "Mostrar tu marca").
 func (s *Session) ShowsGhost() bool { return s.settings.Ghost }
