@@ -377,7 +377,7 @@ func (s *Session) SetRankingName(name string) {
 // RankingDevice is this PC's id in the ranking, empty until the first score is sent.
 func (s *Session) RankingDevice() string { return s.settings.RankingDevice }
 
-// ShowsGhost is the ghost switch (the tray menu's "Mostrar tu marca").
+// ShowsGhost is the ghost switch (Ajustes, "Mostrar tu marca en la barra de progreso").
 func (s *Session) ShowsGhost() bool { return s.settings.Ghost }
 
 func (s *Session) ToggleGhost() {
@@ -401,6 +401,15 @@ func (s *Session) Ghost(now time.Time) (float64, bool) {
 		return 0, false
 	}
 	return GhostFraction(s.pace, s.hasPace, seconds, len(s.Round.Target))
+}
+
+// GhostSliding is Ghost for a mark that moves on every frame: it does not wait for the next whole character.
+func (s *Session) GhostSliding(now time.Time) (float64, bool) {
+	if _, ok := s.Ghost(now); !ok {
+		return 0, false
+	}
+	seconds, _ := s.Round.Elapsed(now)
+	return min(1, s.pace*5*seconds/60/float64(len(s.Round.Target))), true
 }
 
 // RecentWPMs are the WPM of the last 20 saved rounds, oldest first; after a round it ends with that round.

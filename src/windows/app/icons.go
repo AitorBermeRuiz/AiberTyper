@@ -23,18 +23,18 @@ func iconBooks(c *canvas, x, y float32, col color) {
 	c.strokeRound(x+1, y+3.5, 5, 14.5, 1, iconStroke, col)
 	c.strokeRound(x+6, y+1.5, 5, 16.5, 1, iconStroke, col)
 	c.pen(iconStroke, col, func(pen uintptr) {
-		c.lines(pen, pointF{x + 1.8, y + 7}, pointF{x + 5.2, y + 7})
-		c.lines(pen, pointF{x + 6.8, y + 14.2}, pointF{x + 10.2, y + 14.2})
-		c.lines(pen, pointF{x + 12.2, y + 4.6}, pointF{x + 15.8, y + 3.8}, pointF{x + 18.9, y + 16.5}, pointF{x + 15.3, y + 17.3},
+		c.polyline(pen, pointF{x + 1.8, y + 7}, pointF{x + 5.2, y + 7})
+		c.polyline(pen, pointF{x + 6.8, y + 14.2}, pointF{x + 10.2, y + 14.2})
+		c.polyline(pen, pointF{x + 12.2, y + 4.6}, pointF{x + 15.8, y + 3.8}, pointF{x + 18.9, y + 16.5}, pointF{x + 15.3, y + 17.3},
 			pointF{x + 12.2, y + 4.6})
 	})
 }
 
 func iconChart(c *canvas, x, y float32, col color) {
 	c.pen(iconStroke, col, func(pen uintptr) {
-		c.lines(pen, pointF{x + 1.5, y + 2.5}, pointF{x + 1.5, y + 17.5}, pointF{x + 18.5, y + 17.5})
-		c.lines(pen, pointF{x + 4.5, y + 13}, pointF{x + 8.5, y + 8.5}, pointF{x + 11.5, y + 11.5}, pointF{x + 17.5, y + 4.5})
-		c.lines(pen, pointF{x + 13.3, y + 4.2}, pointF{x + 17.8, y + 4.2}, pointF{x + 17.8, y + 8.7})
+		c.polyline(pen, pointF{x + 1.5, y + 2.5}, pointF{x + 1.5, y + 17.5}, pointF{x + 18.5, y + 17.5})
+		c.polyline(pen, pointF{x + 4.5, y + 13}, pointF{x + 8.5, y + 8.5}, pointF{x + 11.5, y + 11.5}, pointF{x + 17.5, y + 4.5})
+		c.polyline(pen, pointF{x + 13.3, y + 4.2}, pointF{x + 17.8, y + 4.2}, pointF{x + 17.8, y + 8.7})
 	})
 }
 
@@ -48,35 +48,35 @@ func iconBulb(c *canvas, x, y float32, col color) {
 			pts = append(pts, pointF{x + cx + r*float32(cos), y + cy + r*float32(sin)})
 		}
 		pts = append(pts, pointF{x + 12.4, y + 13}, pointF{x + 12.4, y + 14.6}, pointF{x + 7.6, y + 14.6})
-		c.lines(pen, pts...)
-		c.lines(pen, pointF{x + 7.9, y + 16.9}, pointF{x + 12.1, y + 16.9})
-		c.lines(pen, pointF{x + 9.2, y + 19}, pointF{x + 10.8, y + 19})
+		c.polyline(pen, pts...)
+		c.polyline(pen, pointF{x + 7.9, y + 16.9}, pointF{x + 12.1, y + 16.9})
+		c.polyline(pen, pointF{x + 9.2, y + 19}, pointF{x + 10.8, y + 19})
 	})
 }
 
 func iconTrophy(c *canvas, x, y float32, col color) {
 	c.pen(iconStroke, col, func(pen uintptr) {
-		c.lines(pen, pointF{x + 5.5, y + 2}, pointF{x + 14.5, y + 2}, pointF{x + 14.5, y + 7})
+		c.polyline(pen, pointF{x + 5.5, y + 2}, pointF{x + 14.5, y + 2}, pointF{x + 14.5, y + 7})
 		c.arc(pen, x+5.5, y+2.5, 9, 9, 0, 180)
-		c.lines(pen, pointF{x + 5.5, y + 7}, pointF{x + 5.5, y + 2})
-		c.lines(pen, pointF{x + 5.5, y + 3.8}, pointF{x + 2, y + 3.8})
+		c.polyline(pen, pointF{x + 5.5, y + 7}, pointF{x + 5.5, y + 2})
+		c.polyline(pen, pointF{x + 5.5, y + 3.8}, pointF{x + 2, y + 3.8})
 		c.arc(pen, x+2, y+0.6, 7, 7.4, 90, 85)
-		c.lines(pen, pointF{x + 14.5, y + 3.8}, pointF{x + 18, y + 3.8})
+		c.polyline(pen, pointF{x + 14.5, y + 3.8}, pointF{x + 18, y + 3.8})
 		c.arc(pen, x+11, y+0.6, 7, 7.4, 5, 85)
-		c.lines(pen, pointF{x + 10, y + 11.5}, pointF{x + 10, y + 16})
-		c.lines(pen, pointF{x + 6.5, y + 17.8}, pointF{x + 13.5, y + 17.8})
+		c.polyline(pen, pointF{x + 10, y + 11.5}, pointF{x + 10, y + 16})
+		c.polyline(pen, pointF{x + 6.5, y + 17.8}, pointF{x + 13.5, y + 17.8})
 	})
 }
 
 // iconChevron points left (dir -1) or right (dir 1), centered on (cx, cy).
 func iconChevron(c *canvas, cx, cy, dir float32, col color) {
 	c.pen(1.8, col, func(pen uintptr) {
-		c.lines(pen, pointF{cx - 2*dir, cy - 4.5}, pointF{cx + 2.4*dir, cy}, pointF{cx - 2*dir, cy + 4.5})
+		c.polyline(pen, pointF{cx - 2*dir, cy - 4.5}, pointF{cx + 2.4*dir, cy}, pointF{cx - 2*dir, cy + 4.5})
 	})
 }
 
 func iconCheck(c *canvas, x, y float32, col color) {
 	c.pen(2, col, func(pen uintptr) {
-		c.lines(pen, pointF{x + 3.8, y + 8.3}, pointF{x + 6.8, y + 11.3}, pointF{x + 12.2, y + 5})
+		c.polyline(pen, pointF{x + 3.8, y + 8.3}, pointF{x + 6.8, y + 11.3}, pointF{x + 12.2, y + 5})
 	})
 }

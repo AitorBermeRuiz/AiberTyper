@@ -223,6 +223,7 @@ func main() {
 			fmt.Printf("FAIL: %s\n", what)
 		}
 	}
+	slides := 0.0 // steps of the ghost in the last phase
 	measure := func(phase string, limit float64, during func()) {
 		start, t0 := a.stat("cpu_ms"), time.Now()
 		during()
@@ -231,6 +232,10 @@ func main() {
 		render := ""
 		if n := end["render_n"]; n > 0 {
 			render = fmt.Sprintf("%.1f ms avg, %.1f ms max, %.0f frames", end["render_avg_ms"], end["render_max_ms"], n)
+		}
+		slides = end["slide_n"]
+		if slides > 0 {
+			render += fmt.Sprintf("; ghost: %.2f ms avg, %.0f steps", end["slide_avg_ms"], slides)
 		}
 		rows = append(rows, row{phase: phase, cpu: cpu, limit: limit, render: render})
 		check(cpu <= limit, fmt.Sprintf("%s CPU %.2f%% over %.0f%%", phase, cpu, limit))
@@ -280,6 +285,8 @@ func main() {
 	// The history has rounds by now, so this one has a ghost.
 	measure("Typing at 80 wpm, with the ghost", typingCPUBudget, func() { a.send("type 80 60") })
 	measure("Shown, round started, with the ghost", idleCPUBudget*2, idle(10*time.Second))
+	check(slides > 200, fmt.Sprintf("the ghost slides: %.0f steps in 10 s", slides))
+	a.send("shot " + filepath.Join(shots, "typing-ghost.png"))
 	a.send("scale 2")
 	a.send("shot " + filepath.Join(shots, "typing@2x.png"))
 	a.send("scale 0")
