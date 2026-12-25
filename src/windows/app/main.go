@@ -46,6 +46,7 @@ func supportDir() string {
 
 func main() {
 	benchMode := len(os.Args) > 1 && os.Args[1] == "--bench"
+	atLogin := len(os.Args) > 1 && os.Args[1] == loginFlag
 	if r, _, _ := pSetProcessDpiAwarenessContext.Call(^uintptr(3)); r == 0 { // per-monitor v2; the manifest says so too
 		user32.NewProc("SetProcessDPIAware").Call()
 	}
@@ -53,7 +54,7 @@ func main() {
 		// One instance: launching it again shows the panel of the running one.
 		_, _, err := pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(wstr("AiberTyper.SingleInstance"))))
 		if err == syscall.Errno(errorAlreadyExists) {
-			if w, _, _ := pFindWindowW.Call(uintptr(unsafe.Pointer(wstr("AiberTyperOwner"))), 0); w != 0 {
+			if w, _, _ := pFindWindowW.Call(uintptr(unsafe.Pointer(wstr("AiberTyperOwner"))), 0); w != 0 && !atLogin {
 				pPostMessageW.Call(w, wmAppShow, 0, 0)
 			}
 			return
@@ -84,7 +85,7 @@ func main() {
 	a.apply(a.settings.SavedHotKey())
 	if a.bench != nil {
 		a.bench.start(a)
-	} else {
+	} else if !atLogin {
 		a.notify("Aiber Typer está en la bandeja", fmt.Sprintf("Pulsa %s para practicar.", a.hotKey.Label()))
 	}
 
@@ -247,6 +248,7 @@ const (
 	cmdFolder
 	cmdGhost
 	cmdCaret
+	cmdLogin
 	cmdQuit
 	cmdCollection = 100
 )
@@ -291,6 +293,11 @@ func (a *app) showMenu() {
 		caret |= mfChecked
 	}
 	add(menu, caret, cmdCaret, "Cursor que se desliza")
+	login := uintptr(mfString)
+	if loginItemOn() {
+		login |= mfChecked
+	}
+	add(menu, login, cmdLogin, "Abrir al iniciar sesión")
 	pAppendMenuW.Call(menu, mfSeparator, 0, 0)
 	add(menu, mfString, cmdQuit, "Salir")
 
@@ -319,6 +326,8 @@ func (a *app) showMenu() {
 		a.do(s.ToggleGhost)
 	case cmd == cmdCaret:
 		a.do(s.ToggleSmoothCaret)
+	case cmd == cmdLogin:
+		a.toggleLoginItem()
 	case cmd == cmdQuit:
 		pPostQuitMessage.Call(0)
 	case cmd >= cmdCollection && int(cmd-cmdCollection) < len(sorted):

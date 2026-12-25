@@ -34,6 +34,13 @@ param([switch]$Uninstall, [string]$Zip)
         Stop-AiberTyper
         Retry { if (Test-Path $dir) { Remove-Item $dir -Recurse -Force } }
         Remove-Item $shortcut -Force -ErrorAction SilentlyContinue
+        # The start-at-sign-in option of this copy; one that points at a copy elsewhere stays.
+        $windows = 'HKCU:\Software\Microsoft\Windows\CurrentVersion'
+        $login = (Get-ItemProperty "$windows\Run" -Name AiberTyper -ErrorAction SilentlyContinue).AiberTyper
+        if ($login -and $login.StartsWith("`"$exe`"", [StringComparison]::OrdinalIgnoreCase)) {
+            Remove-ItemProperty "$windows\Run" -Name AiberTyper -ErrorAction SilentlyContinue
+            Remove-ItemProperty "$windows\Explorer\StartupApproved\Run" -Name AiberTyper -ErrorAction SilentlyContinue
+        }
         Write-Host "AiberTyper uninstalled. Your history and collections are still in $env:APPDATA\AiberTyper."
         return
     }
