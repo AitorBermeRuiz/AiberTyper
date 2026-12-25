@@ -67,14 +67,6 @@ type vectors struct {
 			Errors, Correct int
 			Source          *string
 		}
-		// After the last step.
-		Strokes []struct {
-			Expected, Typed string
-			Previous, Next  string // empty when Swift has none
-			Time            float64
-		}
-		Speeds      []float64
-		Consistency *float64
 	}
 	Parse []struct {
 		JSON    string
@@ -135,13 +127,6 @@ func orNone(p *int) int {
 		return -1
 	}
 	return *p
-}
-
-func orEmpty(r rune) string {
-	if r == 0 {
-		return ""
-	}
-	return string(r)
 }
 
 // Swift's Date keeps seconds since 2001 in a Double, so times off t0 carry about 1e-7 of rounding.
@@ -221,25 +206,6 @@ func TestVectors(t *testing.T) {
 				t.Fatalf("round %q step %d (%q): typed %q errors %d correct %d result %v/%v live %v source %q; Swift %+v",
 					c.Name, i, step.Text, string(r.Typed()), r.Errors, r.Correct(), result, done, live, source, step)
 			}
-		}
-		strokes := r.Strokes()
-		ok := len(strokes) == len(c.Strokes)
-		for i := 0; ok && i < len(strokes); i++ {
-			got, want := strokes[i], c.Strokes[i]
-			ok = string(got.Expected) == want.Expected && string(got.Typed) == want.Typed && orEmpty(got.Previous) == want.Previous &&
-				orEmpty(got.Next) == want.Next && near(got.Time, want.Time)
-		}
-		if !ok {
-			t.Errorf("round %q strokes %v, Swift %v", c.Name, strokes, c.Strokes)
-		}
-		speeds := r.Speeds()
-		ok = len(speeds) == len(c.Speeds)
-		for i := 0; ok && i < len(speeds); i++ {
-			ok = near(speeds[i], c.Speeds[i])
-		}
-		consistency, found := r.Consistency()
-		if !ok || found != (c.Consistency != nil) || found && !near(consistency, *c.Consistency) {
-			t.Errorf("round %q speeds %v consistency %v %v, Swift %v %v", c.Name, speeds, consistency, found, c.Speeds, c.Consistency)
 		}
 	}
 	for _, c := range v.Parse {

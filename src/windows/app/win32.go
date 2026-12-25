@@ -41,6 +41,7 @@ var (
 	pBringWindowToTop              = user32.NewProc("BringWindowToTop")
 	pSetFocus                      = user32.NewProc("SetFocus")
 	pUpdateLayeredWindow           = user32.NewProc("UpdateLayeredWindow")
+	pUpdateLayeredWindowIndirect   = user32.NewProc("UpdateLayeredWindowIndirect")
 	pRegisterHotKey                = user32.NewProc("RegisterHotKey")
 	pUnregisterHotKey              = user32.NewProc("UnregisterHotKey")
 	pSetTimer                      = user32.NewProc("SetTimer")
@@ -250,6 +251,20 @@ type bitmapInfoHeader struct {
 }
 
 type blendFunction struct{ BlendOp, BlendFlags, SourceConstantAlpha, AlphaFormat byte }
+
+// updateLayeredWindowInfo is UPDATELAYEREDWINDOWINFO; Size is the struct's, SizeOf the window's.
+type updateLayeredWindowInfo struct {
+	Size   uint32
+	DstDC  uintptr
+	Dst    *point
+	SizeOf *size
+	SrcDC  uintptr
+	Src    *point
+	Key    uint32
+	Blend  *blendFunction
+	Flags  uint32
+	Dirty  *rect
+}
 
 type notifyIconData struct {
 	Size            uint32

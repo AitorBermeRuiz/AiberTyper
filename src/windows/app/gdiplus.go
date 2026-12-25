@@ -213,12 +213,31 @@ func (c *canvas) pen(width float32, col color, draw func(pen uintptr)) {
 	gdip("GdipDeletePen", pen)
 }
 
-func (c *canvas) lines(pen uintptr, pts ...pointF) {
+func (c *canvas) polyline(pen uintptr, pts ...pointF) {
 	gdip("GdipDrawLines", c.g, pen, uintptr(unsafe.Pointer(&pts[0])), uintptr(len(pts)))
 }
 
 func (c *canvas) arc(pen uintptr, x, y, w, h, start, sweep float32) {
 	gdip("GdipDrawArc", c.g, pen, f32(x), f32(y), f32(w), f32(h), f32(start), f32(sweep))
+}
+
+// lines draws connected lines with round ends and corners, or with butt ends and the dash and gap lengths, in line widths.
+func (c *canvas) lines(points []pointF, width float32, col color, dash ...float32) {
+	var pen uintptr
+	gdip("GdipCreatePen1", uintptr(col), f32(width), unitPixel, uintptr(unsafe.Pointer(&pen)))
+	if len(dash) > 0 {
+		gdip("GdipSetPenDashArray", pen, uintptr(unsafe.Pointer(&dash[0])), uintptr(len(dash)))
+	} else {
+		gdip("GdipSetPenStartCap", pen, 2) // round
+		gdip("GdipSetPenEndCap", pen, 2)
+		gdip("GdipSetPenLineJoin", pen, 2)
+	}
+	gdip("GdipDrawLines", c.g, pen, uintptr(unsafe.Pointer(&points[0])), uintptr(len(points)))
+	gdip("GdipDeletePen", pen)
+}
+
+func (c *canvas) fillPolygon(points []pointF, brush uintptr) {
+	gdip("GdipFillPolygon", c.g, brush, uintptr(unsafe.Pointer(&points[0])), uintptr(len(points)), 0)
 }
 
 func (c *canvas) fillRect(x, y, w, h float32, col color) {

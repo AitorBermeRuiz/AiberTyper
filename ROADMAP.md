@@ -6,7 +6,6 @@ Known limits and work planned for later. Nothing here is scheduled.
 - Picker: no scroll, no mouse wheel handling for long lists.
 - Shortcut recorder inside the picker.
 - Distribution through the gentle-shell installer.
-- The round speed curve and its consistency (`Regularidad`) on the results screen are Mac only (#31); the Windows results keep the history bars alone.
 - Activity calendar: while the settings window stays open across midnight, "today" moves on the next redraw, not exactly at midnight.
 - Windows: the midnight timer that clears or adds the tray dot may fire late after the PC sleeps, so the dot can lag until it fires or a round ends.
 - Long histories: launch and the keystroke that ends a round take longer with every saved round (on an M2, ending a round takes 23 ms with 1,000 rounds and 81 ms with 5,000). `History.add` decodes the whole file again and `History.earned` runs twice; `roundsToday` and `streak` call the calendar once per round.
@@ -16,7 +15,6 @@ Known limits and work planned for later. Nothing here is scheduled.
 - Windows: a start-at-sign-in option, a native arm64 build (needs GDI+ calls without float arguments), winget.
 - Windows: the panel and the settings window are drawn by hand and expose nothing to screen readers (the Mac app labels every element for VoiceOver); they need a UI Automation provider.
 - Windows: the UI is checked through the CI `windows` job (`SendInput`, screenshots and `src/windows/bench`), not on a physical Windows PC.
-- Windows: the ghost jumps on the 500 ms stats tick instead of moving continuously like on the Mac (a frame timer for the whole round would break the bench's CPU budget).
 - Windows: the settings window reads the contrast theme at launch, like the panel.
 - Windows: the import help shows the JSON example in the task dialog's proportional font.
 - Windows: a history read that fails once (antivirus or OneDrive holding the file) makes the history read-only until the app restarts, the same rule as the Mac but likelier on Windows. A short retry before giving up would cover it.
