@@ -78,3 +78,13 @@ func TestColorRef(t *testing.T) {
 		t.Errorf("colorRef = %#x", got)
 	}
 }
+
+// A dialog opened from the panel leaves the settings window usable: its buttons must not start a second flow.
+func TestOneDialogFlowAtATime(t *testing.T) {
+	a := &app{inDialog: true, dialogOwner: 7}
+	a.importCollections()
+	a.changeHotKey()
+	if !a.inDialog || a.dialogOwner != 7 {
+		t.Errorf("the open flow changed: inDialog %v, dialogOwner %v", a.inDialog, a.dialogOwner)
+	}
+}
