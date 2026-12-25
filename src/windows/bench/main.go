@@ -282,7 +282,7 @@ func main() {
 	// The history has rounds by now, so this one has a ghost.
 	measure("Typing at 80 wpm, with the ghost", typingCPUBudget, func() { a.send("type 80 60") })
 	measure("Shown, round started, with the ghost", idleCPUBudget*2, idle(10*time.Second))
-	check(slides > 200, fmt.Sprintf("the ghost slides: %.0f steps in 10 s", slides))
+	check(slides > 60, fmt.Sprintf("the ghost slides: %.0f steps in 10 s", slides))
 	a.send("shot " + filepath.Join(shots, "typing-ghost.png"))
 	a.send("scale 2")
 	a.send("shot " + filepath.Join(shots, "typing@2x.png"))

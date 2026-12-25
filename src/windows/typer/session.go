@@ -340,8 +340,16 @@ func (s *Session) GhostSliding(now time.Time) (float64, bool) {
 		return 0, false
 	}
 	seconds, _ := s.Round.Elapsed(now)
-	return min(1, s.pace*5*seconds/60/float64(len(s.Round.Target))), true
+	return min(1, s.ghostSpeed()*seconds), true
 }
+
+// GhostPeriod is the time the ghost takes to move by a fraction of the progress bar. Call it only while there is a ghost.
+func (s *Session) GhostPeriod(fraction float64) time.Duration {
+	return time.Duration(fraction / s.ghostSpeed() * float64(time.Second))
+}
+
+// ghostSpeed is the fraction of the progress bar the ghost covers in a second.
+func (s *Session) ghostSpeed() float64 { return s.pace * 5 / 60 / float64(len(s.Round.Target)) }
 
 // RecentWPMs are the WPM of the last 20 saved rounds, oldest first; after a round it ends with that round.
 func (s *Session) RecentWPMs() []float64 {
