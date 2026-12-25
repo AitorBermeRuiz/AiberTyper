@@ -102,6 +102,7 @@ jobs:
           if (@(Get-Process AiberTyper -ErrorAction SilentlyContinue).Count -ne 1) { throw 'not running once after reinstall' }
           # A login item of this copy goes away with it.
           $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          if (-not (Test-Path $run)) { New-Item $run -Force | Out-Null } # a fresh runner has none
           Set-ItemProperty $run -Name AiberTyper -Value "`"$exe`" --login"
           ./install/install.ps1 -Uninstall
           $login = [bool](Get-ItemProperty $run -Name AiberTyper -ErrorAction SilentlyContinue)
