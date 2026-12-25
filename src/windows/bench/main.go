@@ -220,6 +220,7 @@ func main() {
 			fmt.Printf("FAIL: %s\n", what)
 		}
 	}
+	slides := 0.0 // steps of the ghost in the last phase
 	measure := func(phase string, limit float64, during func()) {
 		start, t0 := a.stat("cpu_ms"), time.Now()
 		during()
@@ -228,6 +229,10 @@ func main() {
 		render := ""
 		if n := end["render_n"]; n > 0 {
 			render = fmt.Sprintf("%.1f ms avg, %.1f ms max, %.0f frames", end["render_avg_ms"], end["render_max_ms"], n)
+		}
+		slides = end["slide_n"]
+		if slides > 0 {
+			render += fmt.Sprintf("; ghost: %.2f ms avg, %.0f steps", end["slide_avg_ms"], slides)
 		}
 		rows = append(rows, row{phase: phase, cpu: cpu, limit: limit, render: render})
 		check(cpu <= limit, fmt.Sprintf("%s CPU %.2f%% over %.0f%%", phase, cpu, limit))
@@ -248,17 +253,38 @@ func main() {
 
 	measure("Typing at 80 wpm", typingCPUBudget, func() { a.send("type 80 140") })
 	a.send("shot " + filepath.Join(shots, "typing.png"))
-	measure("Shown, round started (stats tick)", idleCPUBudget*2, idle(15*time.Second)) // 15 s: CPU time comes in 15.6 ms ticks, too coarse over 5 s
+	measure("Shown, round started (stats tick)", idleCPUBudget*2, idle(15*time.Second))
 	typed := a.send("type 80")
 	check(strings.Contains(typed, "finished=true") && strings.Contains(typed, "accuracy=100"), "the round finishes at 100%: "+typed)
 	// The record and the average compare with the rounds read before this one: a second, faster round shows them.
 	press(0x0D) // Enter: new round
-	a.send("type 400")
+	// The speed changes along the round, so its curve has something to show; the last character is typed apart, to
+	// measure the results screen alone.
+	chars, _ := strconv.Atoi(field(a.send("state"), "chars"))
+	for i, wpm := range []int{170, 260, 210, 320, 120, 240, 300} {
+		if left := chars - 1 - i*25; left > 0 {
+			a.send(fmt.Sprintf("type %d %d", wpm, min(left, 25)))
+		}
+	}
+	if left := chars - 1 - 7*25; left > 0 {
+		a.send(fmt.Sprintf("type 280 %d", left))
+	}
+	measure("Results appear (3 s, animated)", typingCPUBudget, func() {
+		a.send("type 280 1")
+		time.Sleep(2700 * time.Millisecond)
+	})
+	measure("Results, still", idleCPUBudget, idle(10*time.Second))
 	a.send("shot " + filepath.Join(shots, "results.png"))
 	a.send("scale 2")
 	a.send("shot " + filepath.Join(shots, "results@2x.png"))
+	a.send("scale 0")
 	a.send("key enter")
-	a.send("type 80 60")
+	// The history has rounds by now, so this one has a ghost.
+	measure("Typing at 80 wpm, with the ghost", typingCPUBudget, func() { a.send("type 80 60") })
+	measure("Shown, round started, with the ghost", idleCPUBudget*2, idle(10*time.Second))
+	check(slides > 60, fmt.Sprintf("the ghost slides: %.0f steps in 10 s", slides))
+	a.send("shot " + filepath.Join(shots, "typing-ghost.png"))
+	a.send("scale 2")
 	a.send("shot " + filepath.Join(shots, "typing@2x.png"))
 	a.send("scale 0")
 
