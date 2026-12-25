@@ -1,1 +1,6276 @@
-[]
+[
+  {
+    "name" : "not enough, then weak",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "p" : {
+
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 5,
+            "expected" : "p",
+            "typed" : "o"
+          },
+          {
+            "count" : 5,
+            "expected" : "p",
+            "typed" : "p"
+          }
+        ],
+        "tips" : [
+
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      },
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.5
+        ],
+        "hands" : [
+          0,
+          0.5
+        ],
+        "keys" : {
+          "p" : {
+            "miss" : 0.5
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 10,
+            "expected" : "p",
+            "typed" : "o"
+          },
+          {
+            "count" : 10,
+            "expected" : "p",
+            "typed" : "p"
+          }
+        ],
+        "tips" : [
+          "Fallas «P» el 50% de las veces: escribes «O», la tecla de al lado. La mano derecha se te va hacia la izquierda; recoloca los índices en F y J."
+        ],
+        "weakKeys" : [
+          "p"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 16,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "even",
+    "rounds" : [
+      {
+        "fingers" : [
+          0.1,
+          null,
+          null,
+          0.1,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.1,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0.1
+          },
+          "b" : {
+            "miss" : 0.1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 90,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 10,
+            "expected" : "a",
+            "typed" : "x"
+          },
+          {
+            "count" : 90,
+            "expected" : "b",
+            "typed" : "b"
+          },
+          {
+            "count" : 10,
+            "expected" : "b",
+            "typed" : "x"
+          }
+        ],
+        "tips" : [
+
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "key graduates",
+    "rounds" : [
+      {
+        "fingers" : [
+          0.1,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.5
+        ],
+        "hands" : [
+          0.1,
+          0.5
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0.1
+          },
+          "p" : {
+            "miss" : 0.5
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 180,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "a",
+            "typed" : "s"
+          },
+          {
+            "count" : 10,
+            "expected" : "p",
+            "typed" : "o"
+          },
+          {
+            "count" : 10,
+            "expected" : "p",
+            "typed" : "p"
+          }
+        ],
+        "tips" : [
+          "Fallas «P» el 50% de las veces: escribes «O», la tecla de al lado. La mano derecha se te va hacia la izquierda; recoloca los índices en F y J."
+        ],
+        "weakKeys" : [
+          "p"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 16,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      },
+      {
+        "fingers" : [
+          0.1,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.398374
+        ],
+        "hands" : [
+          0.1,
+          0.398374
+        ],
+        "keys" : {
+          "p" : {
+            "miss" : 0.398374
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 5,
+            "expected" : "p",
+            "typed" : "p"
+          }
+        ],
+        "tips" : [
+          "Fallas «P» el 40% de las veces: escribes «O», la tecla de al lado. La mano derecha se te va hacia la izquierda; recoloca los índices en F y J."
+        ],
+        "weakKeys" : [
+          "p"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 16,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      },
+      {
+        "fingers" : [
+          0.1,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.114187
+        ],
+        "hands" : [
+          0.1,
+          0.114187
+        ],
+        "keys" : {
+          "p" : {
+            "miss" : 0.114187
+          }
+        },
+        "progress" : "«P» ya no es una tecla débil.",
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 60,
+            "expected" : "p",
+            "typed" : "p"
+          }
+        ],
+        "tips" : [
+
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      },
+      {
+        "fingers" : [
+          0.1,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.066083
+        ],
+        "hands" : [
+          0.1,
+          0.066083
+        ],
+        "keys" : {
+          "p" : {
+            "miss" : 0.066083
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 60,
+            "expected" : "p",
+            "typed" : "p"
+          }
+        ],
+        "tips" : [
+
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "overall rises",
+    "rounds" : [
+      {
+        "fingers" : [
+          0.1,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.5
+        ],
+        "hands" : [
+          0.1,
+          0.5
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0.1
+          },
+          "p" : {
+            "miss" : 0.5
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 180,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "a",
+            "typed" : "s"
+          },
+          {
+            "count" : 10,
+            "expected" : "p",
+            "typed" : "o"
+          },
+          {
+            "count" : 10,
+            "expected" : "p",
+            "typed" : "p"
+          }
+        ],
+        "tips" : [
+          "Fallas «P» el 50% de las veces: escribes «O», la tecla de al lado. La mano derecha se te va hacia la izquierda; recoloca los índices en F y J."
+        ],
+        "weakKeys" : [
+          "p"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 16,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      },
+      {
+        "fingers" : [
+          0.554545,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.5
+        ],
+        "hands" : [
+          0.554545,
+          0.5
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0.554545
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "s"
+          }
+        ],
+        "tips" : [
+
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "pair graduates",
+    "rounds" : [
+      {
+        "fingers" : [
+          0.028302,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.028302,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "q" : {
+            "miss" : 0.096774
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 300,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 100,
+            "expected" : "q",
+            "previous" : "u",
+            "typed" : "q"
+          },
+          {
+            "count" : 12,
+            "expected" : "q",
+            "previous" : "e",
+            "typed" : "w"
+          },
+          {
+            "count" : 12,
+            "expected" : "q",
+            "previous" : "e",
+            "typed" : "q"
+          }
+        ],
+        "tips" : [
+          "Fallas «Q» el 10% de las veces: escribes «W», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J.",
+          "Fallas «Q» sobre todo después de «E» (el 50% de las veces). Las dos van con la mano izquierda: al pulsar «E» la mano se mueve y pierde su sitio. Vuelve a la fila central antes de «Q»."
+        ],
+        "weakKeys" : [
+          "q"
+        ],
+        "weakPairs" : [
+          "eq"
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 11
+        }
+      },
+      {
+        "fingers" : [
+          0.018921,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.018921,
+          null
+        ],
+        "keys" : {
+          "q" : {
+            "miss" : 0.036576
+          }
+        },
+        "progress" : "«Q» después de «E» ya no es un par débil.",
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "q",
+            "previous" : "e",
+            "typed" : "q"
+          }
+        ],
+        "tips" : [
+          "Fallas «Q» el 4% de las veces: escribes «W», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J."
+        ],
+        "weakKeys" : [
+          "q"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 11
+        }
+      }
+    ]
+  },
+  {
+    "name" : "key before pair",
+    "rounds" : [
+      {
+        "fingers" : [
+          0.051282,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.5
+        ],
+        "hands" : [
+          0.051282,
+          0.5
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0.04
+          },
+          "p" : {
+            "miss" : 0.5
+          },
+          "q" : {
+            "miss" : 0.096774
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 180,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "a",
+            "typed" : "s"
+          },
+          {
+            "count" : 10,
+            "expected" : "p",
+            "typed" : "o"
+          },
+          {
+            "count" : 10,
+            "expected" : "p",
+            "typed" : "p"
+          },
+          {
+            "count" : 300,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 100,
+            "expected" : "q",
+            "previous" : "u",
+            "typed" : "q"
+          },
+          {
+            "count" : 12,
+            "expected" : "q",
+            "previous" : "e",
+            "typed" : "w"
+          },
+          {
+            "count" : 12,
+            "expected" : "q",
+            "previous" : "e",
+            "typed" : "q"
+          }
+        ],
+        "tips" : [
+          "Fallas «P» el 50% de las veces: escribes «O», la tecla de al lado. La mano derecha se te va hacia la izquierda; recoloca los índices en F y J.",
+          "Fallas «Q» sobre todo después de «E» (el 50% de las veces). Las dos van con la mano izquierda: al pulsar «E» la mano se mueve y pierde su sitio. Vuelve a la fila central antes de «Q»."
+        ],
+        "weakKeys" : [
+          "p"
+        ],
+        "weakPairs" : [
+          "eq"
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 16,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 6
+        }
+      },
+      {
+        "fingers" : [
+          0.03866,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.044627
+        ],
+        "hands" : [
+          0.03866,
+          0.044627
+        ],
+        "keys" : {
+          "p" : {
+            "miss" : 0.044627
+          },
+          "q" : {
+            "miss" : 0.036576
+          }
+        },
+        "progress" : "«P» ya no es una tecla débil.",
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "q",
+            "previous" : "e",
+            "typed" : "q"
+          },
+          {
+            "count" : 200,
+            "expected" : "p",
+            "typed" : "p"
+          }
+        ],
+        "tips" : [
+
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "fingers",
+    "rounds" : [
+      {
+        "fingers" : [
+          null,
+          null,
+          null,
+          0.25,
+          null,
+          null,
+          null,
+          0
+        ],
+        "hands" : [
+          0.5,
+          0
+        ],
+        "keys" : {
+          " " : {
+            "miss" : 1
+          },
+          "f" : {
+
+          },
+          "g" : {
+
+          },
+          "j" : {
+
+          },
+          "p" : {
+            "miss" : 0
+          },
+          "á" : {
+
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 15,
+            "expected" : "f",
+            "typed" : "f"
+          },
+          {
+            "count" : 5,
+            "expected" : "g",
+            "typed" : "h"
+          },
+          {
+            "count" : 10,
+            "expected" : "á",
+            "typed" : "a"
+          },
+          {
+            "count" : 19,
+            "expected" : "j",
+            "typed" : "j"
+          },
+          {
+            "count" : 30,
+            "expected" : "p",
+            "typed" : "p"
+          },
+          {
+            "count" : 30,
+            "expected" : " ",
+            "typed" : "x"
+          }
+        ],
+        "tips" : [
+          "Fallas «espacio» el 100% de las veces: sueles escribir «X». Practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          " "
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 4.75,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 8.5,
+          "que eq" : 6
+        }
+      }
+    ]
+  },
+  {
+    "name" : "19 timed",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          0,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0,
+            "slow" : -0.087156
+          },
+          "b" : {
+            "miss" : 0
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 180,
+            "expected" : "a",
+            "time" : 0.1,
+            "typed" : "a"
+          },
+          {
+            "count" : 19,
+            "expected" : "b",
+            "time" : 0.2,
+            "typed" : "b"
+          },
+          {
+            "count" : 1,
+            "expected" : "b",
+            "typed" : "b"
+          }
+        ],
+        "tips" : [
+
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "uneven",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          0,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0,
+            "slow" : -0.017857
+          },
+          "b" : {
+            "miss" : 0,
+            "slow" : 0.178571
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "time" : 0.25,
+            "typed" : "a"
+          },
+          {
+            "count" : 10,
+            "expected" : "b",
+            "time" : 0.05,
+            "typed" : "b"
+          },
+          {
+            "count" : 10,
+            "expected" : "b",
+            "time" : 0.55,
+            "typed" : "b"
+          }
+        ],
+        "tips" : [
+
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak and slow",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          0,
+          null,
+          null,
+          null,
+          0.5
+        ],
+        "hands" : [
+          0,
+          0.5
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0,
+            "slow" : -0.086957
+          },
+          "b" : {
+            "miss" : 0,
+            "slow" : 0.826087
+          },
+          "p" : {
+            "miss" : 0.5
+          }
+        },
+        "slowKeys" : [
+          "b"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 180,
+            "expected" : "a",
+            "time" : 0.1,
+            "typed" : "a"
+          },
+          {
+            "count" : 10,
+            "expected" : "p",
+            "typed" : "o"
+          },
+          {
+            "count" : 10,
+            "expected" : "p",
+            "time" : 0.1,
+            "typed" : "p"
+          },
+          {
+            "count" : 20,
+            "expected" : "b",
+            "time" : 0.2,
+            "typed" : "b"
+          }
+        ],
+        "tips" : [
+          "Fallas «P» el 50% de las veces: escribes «O», la tecla de al lado. La mano derecha se te va hacia la izquierda; recoloca los índices en F y J.",
+          "Dudas en «B»: tardas un 83% más que en el resto. Es un estiramiento del índice izquierdo: alarga el dedo sin mover la mano y vuelve a la F."
+        ],
+        "weakKeys" : [
+          "p"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 16,
+          "abab" : 16,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "simulated 7",
+    "rounds" : [
+      {
+        "fingers" : [
+          0.585366,
+          null,
+          null,
+          0.552632,
+          0,
+          null,
+          0,
+          0.6
+        ],
+        "hands" : [
+          0.420561,
+          0.137931
+        ],
+        "keys" : {
+          " " : {
+
+          },
+          "," : {
+
+          },
+          "a" : {
+            "miss" : 0.857143,
+            "slow" : -0.126949
+          },
+          "e" : {
+
+          },
+          "l" : {
+
+          },
+          "n" : {
+            "miss" : 0,
+            "slow" : 0.300979
+          },
+          "o" : {
+
+          },
+          "p" : {
+
+          },
+          "r" : {
+
+          },
+          "s" : {
+
+          },
+          "t" : {
+            "miss" : 0.608696
+          },
+          "á" : {
+
+          },
+          "ñ" : {
+
+          }
+        },
+        "slowKeys" : [
+          "n"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 10,
+            "expected" : "o",
+            "next" : "T",
+            "previous" : "a",
+            "time" : 0.244,
+            "typed" : "o"
+          },
+          {
+            "count" : 8,
+            "expected" : "n",
+            "next" : "r",
+            "previous" : "o",
+            "time" : 0.242,
+            "typed" : "n"
+          },
+          {
+            "count" : 1,
+            "expected" : "s",
+            "next" : ",",
+            "previous" : "e",
+            "time" : 0.178,
+            "typed" : "s"
+          },
+          {
+            "count" : 9,
+            "expected" : "n",
+            "next" : "a",
+            "previous" : "s",
+            "time" : 0.397,
+            "typed" : "n"
+          },
+          {
+            "count" : 12,
+            "expected" : "a",
+            "next" : "r",
+            "previous" : "o",
+            "time" : 0.125,
+            "typed" : "n"
+          },
+          {
+            "count" : 3,
+            "expected" : "n",
+            "next" : "a",
+            "time" : 0.384,
+            "typed" : "n"
+          },
+          {
+            "count" : 7,
+            "expected" : "r",
+            "next" : "T",
+            "previous" : "s",
+            "time" : 0.288,
+            "typed" : ","
+          },
+          {
+            "count" : 8,
+            "expected" : "r",
+            "next" : "s",
+            "previous" : "s",
+            "typed" : "r"
+          },
+          {
+            "count" : 12,
+            "expected" : ",",
+            "next" : "a",
+            "time" : 0.278,
+            "typed" : "á"
+          },
+          {
+            "count" : 5,
+            "expected" : "e",
+            "next" : "o",
+            "previous" : "s",
+            "typed" : "e"
+          },
+          {
+            "count" : 12,
+            "expected" : "á",
+            "next" : "p",
+            "time" : 0.479,
+            "typed" : "á"
+          },
+          {
+            "count" : 12,
+            "expected" : "n",
+            "next" : "e",
+            "previous" : "a",
+            "time" : 0.434,
+            "typed" : "n"
+          },
+          {
+            "count" : 12,
+            "expected" : "e",
+            "next" : "p",
+            "time" : 0.096,
+            "typed" : "e"
+          },
+          {
+            "count" : 8,
+            "expected" : "T",
+            "next" : "s",
+            "previous" : "a",
+            "time" : 0.151,
+            "typed" : "a"
+          },
+          {
+            "count" : 1,
+            "expected" : "á",
+            "next" : "s",
+            "time" : 0.162,
+            "typed" : "á"
+          },
+          {
+            "count" : 12,
+            "expected" : "ñ",
+            "next" : " ",
+            "previous" : "s",
+            "typed" : " "
+          },
+          {
+            "count" : 3,
+            "expected" : "n",
+            "next" : "l",
+            "previous" : "s",
+            "time" : 0.423,
+            "typed" : "n"
+          },
+          {
+            "count" : 6,
+            "expected" : "T",
+            "next" : "ñ",
+            "previous" : "r",
+            "typed" : "r"
+          },
+          {
+            "count" : 4,
+            "expected" : " ",
+            "next" : "l",
+            "previous" : "s",
+            "time" : 0.337,
+            "typed" : " "
+          },
+          {
+            "count" : 11,
+            "expected" : "l",
+            "next" : "r",
+            "previous" : "s",
+            "time" : 0.419,
+            "typed" : "l"
+          },
+          {
+            "count" : 3,
+            "expected" : "o",
+            "next" : "o",
+            "previous" : "a",
+            "time" : 0.261,
+            "typed" : "o"
+          },
+          {
+            "count" : 7,
+            "expected" : "n",
+            "next" : "o",
+            "previous" : "s",
+            "time" : 0.458,
+            "typed" : "n"
+          },
+          {
+            "count" : 10,
+            "expected" : "s",
+            "next" : "ñ",
+            "previous" : "o",
+            "time" : 0.104,
+            "typed" : "s"
+          },
+          {
+            "count" : 2,
+            "expected" : "p",
+            "next" : "n",
+            "previous" : "o",
+            "time" : 0.309,
+            "typed" : "p"
+          },
+          {
+            "count" : 1,
+            "expected" : "o",
+            "next" : " ",
+            "time" : 0.247,
+            "typed" : "o"
+          },
+          {
+            "count" : 3,
+            "expected" : ",",
+            "next" : "á",
+            "previous" : "s",
+            "time" : 0.08,
+            "typed" : ","
+          },
+          {
+            "count" : 4,
+            "expected" : "a",
+            "next" : "ñ",
+            "time" : 0.43,
+            "typed" : "a"
+          },
+          {
+            "count" : 12,
+            "expected" : "a",
+            "next" : "ñ",
+            "time" : 0.341,
+            "typed" : ","
+          },
+          {
+            "count" : 9,
+            "expected" : "T",
+            "next" : "p",
+            "previous" : "e",
+            "time" : 0.414,
+            "typed" : "T"
+          },
+          {
+            "count" : 6,
+            "expected" : "p",
+            "next" : "n",
+            "previous" : "r",
+            "time" : 0.322,
+            "typed" : "p"
+          }
+        ],
+        "tips" : [
+          "Fallas «A» el 86% de las veces: sueles escribir «N». «A» va con el meñique izquierdo; practícala despacio hasta que salga sola.",
+          "Fallas «T» el 61% de las veces: sueles escribir «A». «T» va con el índice izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «N»: tardas un 30% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J."
+        ],
+        "weakKeys" : [
+          "a",
+          "t"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 5.6875,
+          "Papa" : 16,
+          "abab" : 16,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      },
+      {
+        "fingers" : [
+          0.545079,
+          null,
+          0.291088,
+          0.461655,
+          0,
+          null,
+          0.218487,
+          0.252361
+        ],
+        "hands" : [
+          0.42598,
+          0.158454
+        ],
+        "keys" : {
+          " " : {
+
+          },
+          "," : {
+
+          },
+          "a" : {
+            "miss" : 0.718447,
+            "slow" : -0.01591
+          },
+          "e" : {
+            "miss" : 0.291088,
+            "slow" : -0.306663
+          },
+          "l" : {
+            "miss" : 0
+          },
+          "n" : {
+            "miss" : 0,
+            "slow" : 0.4634
+          },
+          "o" : {
+            "miss" : 0.385528,
+            "slow" : -0.337595
+          },
+          "p" : {
+
+          },
+          "r" : {
+            "miss" : 0.256929
+          },
+          "s" : {
+
+          },
+          "t" : {
+            "miss" : 0.599899,
+            "slow" : -0.210981
+          },
+          "á" : {
+            "miss" : 0.317965,
+            "slow" : 0.229391
+          },
+          "ñ" : {
+            "miss" : 0.33832
+          }
+        },
+        "slowKeys" : [
+          "n",
+          "á"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 2,
+            "expected" : "a",
+            "next" : "r",
+            "previous" : "a",
+            "time" : 0.144,
+            "typed" : "a"
+          },
+          {
+            "count" : 9,
+            "expected" : "á",
+            "next" : "p",
+            "previous" : "o",
+            "time" : 0.136,
+            "typed" : ","
+          },
+          {
+            "count" : 1,
+            "expected" : ",",
+            "next" : "o",
+            "previous" : "a",
+            "time" : 0.094,
+            "typed" : ","
+          },
+          {
+            "count" : 12,
+            "expected" : "ñ",
+            "next" : "e",
+            "typed" : "ñ"
+          },
+          {
+            "count" : 3,
+            "expected" : "o",
+            "next" : "T",
+            "previous" : "o",
+            "time" : 0.097,
+            "typed" : "p"
+          },
+          {
+            "count" : 8,
+            "expected" : "l",
+            "next" : "ñ",
+            "previous" : "a",
+            "typed" : "l"
+          },
+          {
+            "count" : 9,
+            "expected" : "n",
+            "next" : "s",
+            "previous" : "e",
+            "typed" : "n"
+          },
+          {
+            "count" : 7,
+            "expected" : "l",
+            "next" : "e",
+            "time" : 0.145,
+            "typed" : "l"
+          },
+          {
+            "count" : 3,
+            "expected" : "s",
+            "next" : "o",
+            "time" : 0.435,
+            "typed" : "s"
+          },
+          {
+            "count" : 10,
+            "expected" : "T",
+            "next" : "T",
+            "time" : 0.159,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 12,
+            "expected" : "r",
+            "next" : "n",
+            "previous" : "r",
+            "time" : 0.183,
+            "typed" : "r"
+          },
+          {
+            "count" : 7,
+            "expected" : "e",
+            "next" : "ñ",
+            "previous" : "s",
+            "time" : 0.097,
+            "typed" : "e"
+          },
+          {
+            "count" : 4,
+            "expected" : "á",
+            "next" : "r",
+            "previous" : "a",
+            "time" : 0.401,
+            "typed" : "á"
+          },
+          {
+            "count" : 11,
+            "expected" : "ñ",
+            "next" : "r",
+            "previous" : "r",
+            "typed" : "ñ"
+          },
+          {
+            "count" : 6,
+            "expected" : "e",
+            "next" : "ñ",
+            "previous" : "o",
+            "time" : 0.364,
+            "typed" : ","
+          },
+          {
+            "count" : 8,
+            "expected" : "á",
+            "next" : "e",
+            "previous" : "r",
+            "time" : 0.342,
+            "typed" : "á"
+          },
+          {
+            "count" : 7,
+            "expected" : "T",
+            "next" : "a",
+            "previous" : "o",
+            "time" : 0.091,
+            "typed" : "T"
+          },
+          {
+            "count" : 7,
+            "expected" : "o",
+            "next" : ",",
+            "time" : 0.144,
+            "typed" : "o"
+          },
+          {
+            "count" : 7,
+            "expected" : "e",
+            "next" : "e",
+            "typed" : "n"
+          },
+          {
+            "count" : 4,
+            "expected" : " ",
+            "next" : ",",
+            "time" : 0.428,
+            "typed" : "e"
+          },
+          {
+            "count" : 12,
+            "expected" : "a",
+            "next" : "r",
+            "previous" : "a",
+            "time" : 0.33,
+            "typed" : "s"
+          },
+          {
+            "count" : 2,
+            "expected" : "s",
+            "next" : "r",
+            "previous" : "e",
+            "time" : 0.454,
+            "typed" : "s"
+          },
+          {
+            "count" : 1,
+            "expected" : "á",
+            "next" : "r",
+            "previous" : "r",
+            "time" : 0.232,
+            "typed" : "á"
+          },
+          {
+            "count" : 8,
+            "expected" : "e",
+            "next" : "ñ",
+            "time" : 0.256,
+            "typed" : "e"
+          },
+          {
+            "count" : 10,
+            "expected" : "o",
+            "next" : "á",
+            "previous" : "r",
+            "time" : 0.124,
+            "typed" : ","
+          },
+          {
+            "count" : 3,
+            "expected" : "á",
+            "next" : "T",
+            "previous" : "r",
+            "time" : 0.25,
+            "typed" : "l"
+          },
+          {
+            "count" : 1,
+            "expected" : "a",
+            "next" : "s",
+            "previous" : "e",
+            "time" : 0.159,
+            "typed" : "a"
+          },
+          {
+            "count" : 4,
+            "expected" : "p",
+            "next" : "s",
+            "previous" : "a",
+            "time" : 0.284,
+            "typed" : "p"
+          },
+          {
+            "count" : 7,
+            "expected" : "a",
+            "next" : "s",
+            "previous" : "r",
+            "time" : 0.195,
+            "typed" : "a"
+          },
+          {
+            "count" : 3,
+            "expected" : ",",
+            "next" : " ",
+            "previous" : "e",
+            "time" : 0.404,
+            "typed" : "á"
+          }
+        ],
+        "tips" : [
+          "Fallas «A» el 72% de las veces: escribes «S», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J.",
+          "Fallas «T» el 60% de las veces: sueles escribir «Ñ». «T» va con el índice izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «N»: tardas un 46% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J.",
+          "Dudas en «Á»: tardas un 23% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          "a",
+          "t"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 5.6875,
+          "Papa" : 16,
+          "abab" : 16,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      },
+      {
+        "fingers" : [
+          0.493132,
+          0.222418,
+          0.325611,
+          0.505382,
+          0,
+          null,
+          0.254835,
+          0.253554
+        ],
+        "hands" : [
+          0.422405,
+          0.191251
+        ],
+        "keys" : {
+          " " : {
+            "miss" : 0.249141,
+            "slow" : 0.375148
+          },
+          "a" : {
+            "miss" : 0.651241,
+            "slow" : -0.083112
+          },
+          "e" : {
+            "miss" : 0.325611,
+            "slow" : -0.271519
+          },
+          "l" : {
+            "miss" : 0.186473,
+            "slow" : -0.036354
+          },
+          "n" : {
+            "miss" : 0,
+            "slow" : 0.402884
+          },
+          "o" : {
+            "miss" : 0.3439,
+            "slow" : -0.376021
+          },
+          "p" : {
+            "miss" : 0.068802,
+            "slow" : 0.196838
+          },
+          "r" : {
+            "miss" : 0.490562,
+            "slow" : 0.083006
+          },
+          "s" : {
+            "miss" : 0.222418,
+            "slow" : 0.19128
+          },
+          "t" : {
+            "miss" : 0.515348,
+            "slow" : -0.239272
+          },
+          "á" : {
+            "miss" : 0.286933,
+            "slow" : 0.162452
+          },
+          "ñ" : {
+            "miss" : 0.394723
+          }
+        },
+        "slowKeys" : [
+          "n",
+          " ",
+          "p",
+          "s",
+          "á"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 12,
+            "expected" : "r",
+            "next" : ",",
+            "previous" : "s",
+            "time" : 0.433,
+            "typed" : "o"
+          },
+          {
+            "count" : 9,
+            "expected" : "e",
+            "next" : "r",
+            "previous" : "e",
+            "time" : 0.278,
+            "typed" : "l"
+          },
+          {
+            "count" : 3,
+            "expected" : "a",
+            "next" : "l",
+            "time" : 0.196,
+            "typed" : "a"
+          },
+          {
+            "count" : 11,
+            "expected" : "p",
+            "next" : "e",
+            "previous" : "e",
+            "time" : 0.418,
+            "typed" : "p"
+          },
+          {
+            "count" : 3,
+            "expected" : "n",
+            "next" : "l",
+            "previous" : "o",
+            "time" : 0.467,
+            "typed" : "n"
+          },
+          {
+            "count" : 10,
+            "expected" : "s",
+            "next" : "r",
+            "time" : 0.414,
+            "typed" : "s"
+          },
+          {
+            "count" : 10,
+            "expected" : "l",
+            "next" : "n",
+            "previous" : "s",
+            "typed" : "l"
+          },
+          {
+            "count" : 9,
+            "expected" : "l",
+            "next" : "p",
+            "time" : 0.178,
+            "typed" : " "
+          },
+          {
+            "count" : 2,
+            "expected" : "l",
+            "next" : "p",
+            "previous" : "o",
+            "time" : 0.271,
+            "typed" : "l"
+          },
+          {
+            "count" : 6,
+            "expected" : "T",
+            "next" : "l",
+            "time" : 0.084,
+            "typed" : "s"
+          },
+          {
+            "count" : 2,
+            "expected" : " ",
+            "next" : "p",
+            "time" : 0.458,
+            "typed" : "p"
+          },
+          {
+            "count" : 2,
+            "expected" : "l",
+            "next" : "o",
+            "time" : 0.34,
+            "typed" : "l"
+          },
+          {
+            "count" : 9,
+            "expected" : "n",
+            "next" : "p",
+            "previous" : "a",
+            "typed" : "n"
+          },
+          {
+            "count" : 7,
+            "expected" : "e",
+            "next" : "n",
+            "previous" : "e",
+            "typed" : "e"
+          },
+          {
+            "count" : 7,
+            "expected" : "p",
+            "next" : "p",
+            "previous" : "a",
+            "time" : 0.372,
+            "typed" : "p"
+          },
+          {
+            "count" : 3,
+            "expected" : "T",
+            "next" : "a",
+            "previous" : "s",
+            "time" : 0.33,
+            "typed" : "T"
+          },
+          {
+            "count" : 7,
+            "expected" : "e",
+            "next" : "r",
+            "previous" : "a",
+            "typed" : "e"
+          },
+          {
+            "count" : 4,
+            "expected" : "o",
+            "next" : " ",
+            "previous" : "a",
+            "time" : 0.17,
+            "typed" : "o"
+          },
+          {
+            "count" : 6,
+            "expected" : "p",
+            "next" : "l",
+            "previous" : "a",
+            "time" : 0.301,
+            "typed" : "p"
+          },
+          {
+            "count" : 9,
+            "expected" : "T",
+            "next" : "n",
+            "previous" : "s",
+            "time" : 0.277,
+            "typed" : "T"
+          },
+          {
+            "count" : 11,
+            "expected" : " ",
+            "next" : "l",
+            "previous" : "s",
+            "time" : 0.426,
+            "typed" : " "
+          },
+          {
+            "count" : 2,
+            "expected" : "a",
+            "next" : "r",
+            "typed" : "a"
+          },
+          {
+            "count" : 11,
+            "expected" : "ñ",
+            "next" : "p",
+            "previous" : "o",
+            "typed" : "l"
+          },
+          {
+            "count" : 5,
+            "expected" : "p",
+            "next" : "ñ",
+            "typed" : "p"
+          },
+          {
+            "count" : 4,
+            "expected" : "á",
+            "next" : ",",
+            "previous" : "a",
+            "typed" : "á"
+          },
+          {
+            "count" : 9,
+            "expected" : "s",
+            "next" : "e",
+            "time" : 0.422,
+            "typed" : "o"
+          },
+          {
+            "count" : 6,
+            "expected" : "s",
+            "next" : "ñ",
+            "time" : 0.38,
+            "typed" : "s"
+          },
+          {
+            "count" : 12,
+            "expected" : "ñ",
+            "next" : "r",
+            "time" : 0.141,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 3,
+            "expected" : "p",
+            "next" : "a",
+            "previous" : "r",
+            "time" : 0.141,
+            "typed" : "n"
+          },
+          {
+            "count" : 3,
+            "expected" : " ",
+            "next" : "r",
+            "time" : 0.205,
+            "typed" : " "
+          }
+        ],
+        "tips" : [
+          "Fallas «A» el 65% de las veces: escribes «S», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J.",
+          "Fallas «T» el 52% de las veces: sueles escribir «Ñ». «T» va con el índice izquierdo; practícala despacio hasta que salga sola.",
+          "Fallas «R» el 49% de las veces: sueles escribir «O». «R» va con el índice izquierdo; practícala despacio hasta que salga sola.",
+          "Fallas «R» sobre todo después de «S» (el 71% de las veces). Las dos van con la mano izquierda: al pulsar «S» la mano se mueve y pierde su sitio. Vuelve a la fila central antes de «R».",
+          "Dudas en «N»: tardas un 40% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J.",
+          "Dudas en «espacio»: tardas un 38% más que en el resto.",
+          "Dudas en «P»: tardas un 20% más que en el resto. Está en la fila superior: mueve solo el meñique derecho y vuelve a la fila central.",
+          "Dudas en «S»: tardas un 19% más que en el resto. Va con el anular izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «Á»: tardas un 16% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          "a",
+          "t",
+          "r"
+        ],
+        "weakPairs" : [
+          "sr"
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 11.3125,
+          "Papa" : 31,
+          "abab" : 16,
+          "de e" : 8.5,
+          "que eq" : 6
+        }
+      },
+      {
+        "fingers" : [
+          0.430959,
+          0.202038,
+          0.252337,
+          0.389549,
+          0,
+          null,
+          0.213899,
+          0.241829
+        ],
+        "hands" : [
+          0.354383,
+          0.17277
+        ],
+        "keys" : {
+          " " : {
+            "miss" : 0.198099,
+            "slow" : 0.29233
+          },
+          "a" : {
+            "miss" : 0.50532,
+            "slow" : -0.009547
+          },
+          "e" : {
+            "miss" : 0.252337,
+            "slow" : -0.318299
+          },
+          "l" : {
+            "miss" : 0.143885,
+            "slow" : -0.118412
+          },
+          "n" : {
+            "miss" : 0,
+            "slow" : 0.24246
+          },
+          "o" : {
+            "miss" : 0.325944,
+            "slow" : -0.328457
+          },
+          "p" : {
+            "miss" : 0.18735,
+            "slow" : 0.072404
+          },
+          "r" : {
+            "miss" : 0.494432,
+            "slow" : 0.133756
+          },
+          "s" : {
+            "miss" : 0.202038,
+            "slow" : 0.162757
+          },
+          "t" : {
+            "miss" : 0.328324,
+            "slow" : -0.088289
+          },
+          "ñ" : {
+            "miss" : 0.286964,
+            "slow" : -0.080669
+          }
+        },
+        "progress" : "«T» ya no es una tecla débil.",
+        "slowKeys" : [
+          " ",
+          "n",
+          "s",
+          "r",
+          "á"
+        ],
+        "slowPairs" : [
+          "sn",
+          "aa"
+        ],
+        "strokes" : [
+          {
+            "count" : 9,
+            "expected" : "p",
+            "next" : "a",
+            "previous" : "s",
+            "typed" : " "
+          },
+          {
+            "count" : 12,
+            "expected" : "e",
+            "next" : "p",
+            "previous" : "a",
+            "typed" : "e"
+          },
+          {
+            "count" : 6,
+            "expected" : "r",
+            "next" : "r",
+            "previous" : "r",
+            "typed" : "s"
+          },
+          {
+            "count" : 3,
+            "expected" : "r",
+            "next" : "e",
+            "previous" : "o",
+            "typed" : "r"
+          },
+          {
+            "count" : 2,
+            "expected" : "o",
+            "next" : "á",
+            "previous" : "a",
+            "time" : 0.454,
+            "typed" : "o"
+          },
+          {
+            "count" : 9,
+            "expected" : "ñ",
+            "next" : "l",
+            "time" : 0.39,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 10,
+            "expected" : "T",
+            "next" : "T",
+            "previous" : "s",
+            "time" : 0.199,
+            "typed" : "T"
+          },
+          {
+            "count" : 6,
+            "expected" : "a",
+            "next" : ",",
+            "previous" : "r",
+            "time" : 0.268,
+            "typed" : "á"
+          },
+          {
+            "count" : 10,
+            "expected" : "T",
+            "next" : "a",
+            "previous" : "o",
+            "time" : 0.263,
+            "typed" : "T"
+          },
+          {
+            "count" : 6,
+            "expected" : "ñ",
+            "next" : "T",
+            "time" : 0.445,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 3,
+            "expected" : "l",
+            "next" : "p",
+            "previous" : "a",
+            "time" : 0.124,
+            "typed" : "l"
+          },
+          {
+            "count" : 12,
+            "expected" : "p",
+            "next" : "l",
+            "previous" : "a",
+            "time" : 0.199,
+            "typed" : "p"
+          },
+          {
+            "count" : 12,
+            "expected" : "a",
+            "next" : "n",
+            "previous" : "a",
+            "time" : 0.431,
+            "typed" : "a"
+          },
+          {
+            "count" : 10,
+            "expected" : "r",
+            "next" : "r",
+            "time" : 0.47,
+            "typed" : "r"
+          },
+          {
+            "count" : 6,
+            "expected" : "ñ",
+            "next" : "T",
+            "previous" : "a",
+            "time" : 0.114,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 4,
+            "expected" : "T",
+            "next" : "T",
+            "time" : 0.388,
+            "typed" : "T"
+          },
+          {
+            "count" : 11,
+            "expected" : "n",
+            "next" : "n",
+            "previous" : "s",
+            "time" : 0.352,
+            "typed" : "n"
+          },
+          {
+            "count" : 7,
+            "expected" : "e",
+            "next" : "á",
+            "time" : 0.124,
+            "typed" : "e"
+          },
+          {
+            "count" : 8,
+            "expected" : "l",
+            "next" : ",",
+            "previous" : "o",
+            "time" : 0.213,
+            "typed" : "l"
+          },
+          {
+            "count" : 2,
+            "expected" : "s",
+            "next" : "á",
+            "previous" : "e",
+            "time" : 0.21,
+            "typed" : "s"
+          },
+          {
+            "count" : 3,
+            "expected" : "n",
+            "next" : "a",
+            "previous" : "e",
+            "time" : 0.281,
+            "typed" : "n"
+          },
+          {
+            "count" : 7,
+            "expected" : "r",
+            "next" : "n",
+            "time" : 0.177,
+            "typed" : "l"
+          },
+          {
+            "count" : 9,
+            "expected" : "a",
+            "next" : "á",
+            "previous" : "o",
+            "time" : 0.213,
+            "typed" : "a"
+          },
+          {
+            "count" : 2,
+            "expected" : "s",
+            "next" : "l",
+            "typed" : "s"
+          },
+          {
+            "count" : 7,
+            "expected" : "T",
+            "next" : "p",
+            "time" : 0.318,
+            "typed" : " "
+          },
+          {
+            "count" : 12,
+            "expected" : "T",
+            "next" : ",",
+            "previous" : "o",
+            "time" : 0.408,
+            "typed" : "T"
+          },
+          {
+            "count" : 6,
+            "expected" : " ",
+            "next" : "p",
+            "previous" : "e",
+            "time" : 0.284,
+            "typed" : " "
+          },
+          {
+            "count" : 3,
+            "expected" : "l",
+            "next" : "a",
+            "previous" : "e",
+            "time" : 0.258,
+            "typed" : "l"
+          },
+          {
+            "count" : 10,
+            "expected" : "T",
+            "next" : "ñ",
+            "previous" : "a",
+            "typed" : "T"
+          },
+          {
+            "count" : 6,
+            "expected" : "n",
+            "next" : "á",
+            "previous" : "r",
+            "time" : 0.082,
+            "typed" : "n"
+          }
+        ],
+        "tips" : [
+          "Fallas «A» el 51% de las veces: escribes «S», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J.",
+          "Fallas «R» el 49% de las veces: sueles escribir «O». «R» va con el índice izquierdo; practícala despacio hasta que salga sola.",
+          "Fallas «R» sobre todo después de «S» (el 71% de las veces). Las dos van con la mano izquierda: al pulsar «S» la mano se mueve y pierde su sitio. Vuelve a la fila central antes de «R».",
+          "Dudas en «espacio»: tardas un 29% más que en el resto.",
+          "Dudas en «N»: tardas un 24% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J.",
+          "Dudas en «S»: tardas un 16% más que en el resto. Va con el anular izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «R»: tardas un 13% más que en el resto. Está en la fila superior: mueve solo el índice izquierdo y vuelve a la fila central.",
+          "Dudas en «Á»: tardas un 16% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «N» después de «S»: tardas un 13% más que en otras «N». Van con manos distintas: prepara la segunda mano mientras pulsas la primera.",
+          "Dudas en «A» después de «A»: tardas un 30% más que en otras «A». Es una letra doble: pulsa dos veces seguidas sin levantar la mano."
+        ],
+        "weakKeys" : [
+          "a",
+          "r"
+        ],
+        "weakPairs" : [
+          "sr"
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 10.375,
+          "Papa" : 16,
+          "abab" : 16,
+          "de e" : 8.5,
+          "que eq" : 6
+        }
+      }
+    ]
+  },
+  {
+    "name" : "simulated 42",
+    "rounds" : [
+      {
+        "fingers" : [
+          null,
+          0.44,
+          null,
+          0,
+          null,
+          null,
+          0,
+          0.090909
+        ],
+        "hands" : [
+          0.151899,
+          0.026316
+        ],
+        "keys" : {
+          " " : {
+            "miss" : 0,
+            "slow" : -0.448786
+          },
+          "," : {
+
+          },
+          "a" : {
+
+          },
+          "e" : {
+
+          },
+          "l" : {
+
+          },
+          "n" : {
+
+          },
+          "o" : {
+            "miss" : 0,
+            "slow" : 0.048222
+          },
+          "p" : {
+
+          },
+          "r" : {
+
+          },
+          "s" : {
+            "miss" : 0.44,
+            "slow" : -0.165414
+          },
+          "t" : {
+
+          },
+          "á" : {
+
+          },
+          "ñ" : {
+            "miss" : 0,
+            "slow" : 0.247033
+          }
+        },
+        "slowKeys" : [
+          "ñ"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 11,
+            "expected" : "o",
+            "next" : "s",
+            "previous" : "r",
+            "time" : 0.39,
+            "typed" : "o"
+          },
+          {
+            "count" : 3,
+            "expected" : "p",
+            "next" : "o",
+            "previous" : "r",
+            "time" : 0.29,
+            "typed" : "o"
+          },
+          {
+            "count" : 5,
+            "expected" : "p",
+            "next" : "l",
+            "previous" : "s",
+            "typed" : "p"
+          },
+          {
+            "count" : 11,
+            "expected" : "o",
+            "next" : "p",
+            "previous" : "o",
+            "time" : 0.306,
+            "typed" : "o"
+          },
+          {
+            "count" : 7,
+            "expected" : "l",
+            "next" : " ",
+            "typed" : "l"
+          },
+          {
+            "count" : 7,
+            "expected" : "n",
+            "next" : "s",
+            "previous" : "a",
+            "time" : 0.085,
+            "typed" : "n"
+          },
+          {
+            "count" : 11,
+            "expected" : "e",
+            "next" : "ñ",
+            "previous" : "e",
+            "typed" : "e"
+          },
+          {
+            "count" : 8,
+            "expected" : "T",
+            "next" : "r",
+            "previous" : "s",
+            "time" : 0.475,
+            "typed" : "T"
+          },
+          {
+            "count" : 7,
+            "expected" : "ñ",
+            "next" : "o",
+            "previous" : "a",
+            "time" : 0.412,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 9,
+            "expected" : "o",
+            "next" : " ",
+            "time" : 0.1,
+            "typed" : "o"
+          },
+          {
+            "count" : 12,
+            "expected" : "n",
+            "next" : "s",
+            "previous" : "a",
+            "typed" : "n"
+          },
+          {
+            "count" : 6,
+            "expected" : "ñ",
+            "next" : "a",
+            "previous" : "s",
+            "time" : 0.114,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 1,
+            "expected" : "á",
+            "next" : "l",
+            "previous" : "a",
+            "time" : 0.473,
+            "typed" : "o"
+          },
+          {
+            "count" : 5,
+            "expected" : "s",
+            "next" : "n",
+            "time" : 0.275,
+            "typed" : "s"
+          },
+          {
+            "count" : 12,
+            "expected" : "ñ",
+            "next" : "p",
+            "time" : 0.389,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 9,
+            "expected" : "o",
+            "next" : "á",
+            "time" : 0.114,
+            "typed" : "o"
+          },
+          {
+            "count" : 6,
+            "expected" : "e",
+            "next" : "l",
+            "previous" : "r",
+            "time" : 0.439,
+            "typed" : "e"
+          },
+          {
+            "count" : 6,
+            "expected" : "o",
+            "next" : "n",
+            "previous" : "o",
+            "typed" : "o"
+          },
+          {
+            "count" : 9,
+            "expected" : "o",
+            "next" : "n",
+            "time" : 0.443,
+            "typed" : "o"
+          },
+          {
+            "count" : 11,
+            "expected" : "s",
+            "next" : "a",
+            "time" : 0.139,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 10,
+            "expected" : " ",
+            "next" : "n",
+            "previous" : "o",
+            "time" : 0.209,
+            "typed" : " "
+          },
+          {
+            "count" : 5,
+            "expected" : "a",
+            "next" : "e",
+            "time" : 0.174,
+            "typed" : "a"
+          },
+          {
+            "count" : 11,
+            "expected" : "r",
+            "next" : "n",
+            "previous" : "e",
+            "typed" : "r"
+          },
+          {
+            "count" : 6,
+            "expected" : "r",
+            "next" : "s",
+            "previous" : "o",
+            "typed" : "r"
+          },
+          {
+            "count" : 11,
+            "expected" : " ",
+            "next" : "o",
+            "previous" : "a",
+            "time" : 0.088,
+            "typed" : " "
+          },
+          {
+            "count" : 5,
+            "expected" : "s",
+            "next" : "ñ",
+            "previous" : "a",
+            "time" : 0.432,
+            "typed" : "s"
+          },
+          {
+            "count" : 6,
+            "expected" : "T",
+            "next" : "o",
+            "previous" : "r",
+            "time" : 0.12,
+            "typed" : "T"
+          },
+          {
+            "count" : 6,
+            "expected" : ",",
+            "next" : "l",
+            "time" : 0.41,
+            "typed" : "r"
+          },
+          {
+            "count" : 4,
+            "expected" : "s",
+            "next" : "p",
+            "previous" : "o",
+            "time" : 0.112,
+            "typed" : "s"
+          },
+          {
+            "count" : 1,
+            "expected" : " ",
+            "next" : "r",
+            "previous" : "r",
+            "typed" : " "
+          }
+        ],
+        "tips" : [
+          "Fallas «S» el 44% de las veces: sueles escribir «Ñ». «S» va con el anular izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «Ñ»: tardas un 25% más que en el resto. Va con el meñique derecho; practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          "s"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      },
+      {
+        "fingers" : [
+          0.208438,
+          0.266173,
+          0,
+          0.110181,
+          0.240269,
+          null,
+          0.025075,
+          0.258385
+        ],
+        "hands" : [
+          0.150274,
+          0.140117
+        ],
+        "keys" : {
+          " " : {
+            "miss" : 0,
+            "slow" : -0.10647
+          },
+          "," : {
+
+          },
+          "a" : {
+            "miss" : 0.376569,
+            "slow" : -0.010128
+          },
+          "e" : {
+            "miss" : 0
+          },
+          "l" : {
+
+          },
+          "n" : {
+            "miss" : 0.240269
+          },
+          "o" : {
+            "miss" : 0.031797,
+            "slow" : -0.024667
+          },
+          "p" : {
+
+          },
+          "r" : {
+            "miss" : 0.220653
+          },
+          "s" : {
+            "miss" : 0.266173,
+            "slow" : -0.174318
+          },
+          "t" : {
+            "miss" : 0,
+            "slow" : 0.01915
+          },
+          "á" : {
+            "miss" : 0.040867,
+            "slow" : 0.426777
+          },
+          "ñ" : {
+            "miss" : 0,
+            "slow" : 0.179649
+          }
+        },
+        "slowKeys" : [
+          "á",
+          "ñ"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 5,
+            "expected" : "r",
+            "next" : "e",
+            "previous" : "e",
+            "time" : 0.281,
+            "typed" : "o"
+          },
+          {
+            "count" : 4,
+            "expected" : "á",
+            "next" : "a",
+            "time" : 0.284,
+            "typed" : "á"
+          },
+          {
+            "count" : 4,
+            "expected" : "a",
+            "next" : "n",
+            "previous" : "a",
+            "time" : 0.259,
+            "typed" : "a"
+          },
+          {
+            "count" : 6,
+            "expected" : "a",
+            "next" : " ",
+            "previous" : "e",
+            "time" : 0.36,
+            "typed" : "a"
+          },
+          {
+            "count" : 8,
+            "expected" : " ",
+            "next" : "á",
+            "time" : 0.471,
+            "typed" : " "
+          },
+          {
+            "count" : 7,
+            "expected" : "á",
+            "next" : "e",
+            "previous" : "o",
+            "time" : 0.462,
+            "typed" : "á"
+          },
+          {
+            "count" : 9,
+            "expected" : ",",
+            "next" : "ñ",
+            "previous" : "e",
+            "time" : 0.333,
+            "typed" : ","
+          },
+          {
+            "count" : 2,
+            "expected" : "s",
+            "next" : "p",
+            "typed" : "s"
+          },
+          {
+            "count" : 2,
+            "expected" : "o",
+            "next" : "a",
+            "time" : 0.098,
+            "typed" : "o"
+          },
+          {
+            "count" : 6,
+            "expected" : "p",
+            "next" : "r",
+            "time" : 0.189,
+            "typed" : "o"
+          },
+          {
+            "count" : 6,
+            "expected" : "e",
+            "next" : " ",
+            "typed" : "e"
+          },
+          {
+            "count" : 9,
+            "expected" : "a",
+            "next" : "o",
+            "previous" : "r",
+            "time" : 0.282,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 8,
+            "expected" : "l",
+            "next" : "á",
+            "previous" : "e",
+            "time" : 0.238,
+            "typed" : "l"
+          },
+          {
+            "count" : 4,
+            "expected" : "e",
+            "next" : "p",
+            "previous" : "s",
+            "time" : 0.121,
+            "typed" : "e"
+          },
+          {
+            "count" : 2,
+            "expected" : "p",
+            "next" : "s",
+            "typed" : "á"
+          },
+          {
+            "count" : 3,
+            "expected" : "n",
+            "next" : "r",
+            "previous" : "r",
+            "time" : 0.282,
+            "typed" : "n"
+          },
+          {
+            "count" : 10,
+            "expected" : "n",
+            "next" : ",",
+            "typed" : "o"
+          },
+          {
+            "count" : 1,
+            "expected" : "r",
+            "next" : "T",
+            "previous" : "e",
+            "time" : 0.101,
+            "typed" : "r"
+          },
+          {
+            "count" : 2,
+            "expected" : "ñ",
+            "next" : " ",
+            "previous" : "o",
+            "time" : 0.316,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 5,
+            "expected" : "T",
+            "next" : "á",
+            "time" : 0.101,
+            "typed" : "T"
+          },
+          {
+            "count" : 2,
+            "expected" : "s",
+            "next" : "r",
+            "previous" : "e",
+            "time" : 0.345,
+            "typed" : "s"
+          },
+          {
+            "count" : 12,
+            "expected" : "s",
+            "next" : " ",
+            "typed" : "s"
+          },
+          {
+            "count" : 12,
+            "expected" : "á",
+            "next" : " ",
+            "previous" : "s",
+            "time" : 0.391,
+            "typed" : "á"
+          },
+          {
+            "count" : 4,
+            "expected" : " ",
+            "next" : ",",
+            "previous" : "a",
+            "time" : 0.335,
+            "typed" : " "
+          },
+          {
+            "count" : 2,
+            "expected" : "l",
+            "next" : "r",
+            "previous" : "o",
+            "time" : 0.454,
+            "typed" : "l"
+          },
+          {
+            "count" : 2,
+            "expected" : "o",
+            "next" : "l",
+            "time" : 0.316,
+            "typed" : "e"
+          },
+          {
+            "count" : 5,
+            "expected" : "o",
+            "next" : "n",
+            "previous" : "e",
+            "typed" : "o"
+          },
+          {
+            "count" : 11,
+            "expected" : "e",
+            "next" : "e",
+            "previous" : "s",
+            "typed" : "e"
+          },
+          {
+            "count" : 4,
+            "expected" : "T",
+            "next" : "ñ",
+            "previous" : "a",
+            "time" : 0.378,
+            "typed" : "T"
+          },
+          {
+            "count" : 10,
+            "expected" : "n",
+            "next" : "s",
+            "time" : 0.154,
+            "typed" : "n"
+          }
+        ],
+        "tips" : [
+          "Fallas «A» el 38% de las veces: escribes «Ñ», la misma posición en la otra mano. «A» va con el meñique izquierdo.",
+          "Fallas «S» el 27% de las veces: sueles escribir «Ñ». «S» va con el anular izquierdo; practícala despacio hasta que salga sola.",
+          "Fallas «N» el 24% de las veces: sueles escribir «O». «N» va con el índice derecho; practícala despacio hasta que salga sola.",
+          "Dudas en «Á»: tardas un 43% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «Ñ»: tardas un 18% más que en el resto. Va con el meñique derecho; practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          "a",
+          "s",
+          "n"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 6.625,
+          "Papa" : 16,
+          "abab" : 16,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      },
+      {
+        "fingers" : [
+          0.222502,
+          0.266173,
+          0,
+          0.212303,
+          0.134638,
+          null,
+          0.021038,
+          0.27976
+        ],
+        "hands" : [
+          0.182417,
+          0.133144
+        ],
+        "keys" : {
+          " " : {
+            "miss" : 0,
+            "slow" : -0.146728
+          },
+          "," : {
+            "miss" : 0.089226,
+            "slow" : 0.125672
+          },
+          "a" : {
+            "miss" : 0.471644,
+            "slow" : -0.140823
+          },
+          "e" : {
+            "miss" : 0
+          },
+          "l" : {
+            "miss" : 0,
+            "slow" : 0.089315
+          },
+          "n" : {
+            "miss" : 0.134638,
+            "slow" : -0.052918
+          },
+          "o" : {
+            "miss" : 0.029859,
+            "slow" : -0.068611
+          },
+          "p" : {
+            "miss" : 0.319814
+          },
+          "r" : {
+            "miss" : 0.157017
+          },
+          "t" : {
+            "miss" : 0.262654,
+            "slow" : 0.141411
+          },
+          "á" : {
+            "miss" : 0.024314,
+            "slow" : 0.201705
+          },
+          "ñ" : {
+            "miss" : 0.243441,
+            "slow" : -0.009298
+          }
+        },
+        "progress" : "«N» ya no es una tecla débil.",
+        "slowKeys" : [
+          "á",
+          ",",
+          "l"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 9,
+            "expected" : "n",
+            "next" : "á",
+            "previous" : "e",
+            "typed" : "n"
+          },
+          {
+            "count" : 3,
+            "expected" : "ñ",
+            "next" : ",",
+            "previous" : "a",
+            "time" : 0.157,
+            "typed" : " "
+          },
+          {
+            "count" : 9,
+            "expected" : "T",
+            "next" : "r",
+            "previous" : "s",
+            "time" : 0.431,
+            "typed" : "e"
+          },
+          {
+            "count" : 4,
+            "expected" : "r",
+            "next" : "ñ",
+            "time" : 0.31,
+            "typed" : "r"
+          },
+          {
+            "count" : 5,
+            "expected" : ",",
+            "next" : "s",
+            "previous" : "o",
+            "time" : 0.431,
+            "typed" : ","
+          },
+          {
+            "count" : 7,
+            "expected" : "p",
+            "next" : "l",
+            "previous" : "o",
+            "time" : 0.352,
+            "typed" : "p"
+          },
+          {
+            "count" : 11,
+            "expected" : "l",
+            "next" : "e",
+            "previous" : "e",
+            "time" : 0.35,
+            "typed" : "l"
+          },
+          {
+            "count" : 6,
+            "expected" : "e",
+            "next" : "e",
+            "time" : 0.138,
+            "typed" : "e"
+          },
+          {
+            "count" : 8,
+            "expected" : "n",
+            "next" : "e",
+            "time" : 0.375,
+            "typed" : "n"
+          },
+          {
+            "count" : 1,
+            "expected" : " ",
+            "next" : "s",
+            "typed" : " "
+          },
+          {
+            "count" : 12,
+            "expected" : ",",
+            "next" : "ñ",
+            "previous" : "a",
+            "time" : 0.194,
+            "typed" : ","
+          },
+          {
+            "count" : 5,
+            "expected" : "n",
+            "next" : "s",
+            "previous" : "o",
+            "time" : 0.349,
+            "typed" : "n"
+          },
+          {
+            "count" : 8,
+            "expected" : "á",
+            "next" : "p",
+            "previous" : "o",
+            "time" : 0.147,
+            "typed" : "á"
+          },
+          {
+            "count" : 10,
+            "expected" : "n",
+            "next" : "o",
+            "previous" : "r",
+            "time" : 0.407,
+            "typed" : "n"
+          },
+          {
+            "count" : 11,
+            "expected" : "p",
+            "next" : "s",
+            "typed" : "p"
+          },
+          {
+            "count" : 9,
+            "expected" : ",",
+            "next" : ",",
+            "time" : 0.377,
+            "typed" : ","
+          },
+          {
+            "count" : 9,
+            "expected" : ",",
+            "next" : "T",
+            "time" : 0.33,
+            "typed" : ","
+          },
+          {
+            "count" : 5,
+            "expected" : "r",
+            "next" : "l",
+            "previous" : "a",
+            "time" : 0.378,
+            "typed" : "r"
+          },
+          {
+            "count" : 11,
+            "expected" : " ",
+            "next" : ",",
+            "previous" : "a",
+            "typed" : " "
+          },
+          {
+            "count" : 2,
+            "expected" : "e",
+            "next" : ",",
+            "previous" : "e",
+            "time" : 0.459,
+            "typed" : "e"
+          },
+          {
+            "count" : 4,
+            "expected" : "o",
+            "next" : ",",
+            "previous" : "s",
+            "typed" : "o"
+          },
+          {
+            "count" : 8,
+            "expected" : "á",
+            "next" : "s",
+            "previous" : "s",
+            "time" : 0.416,
+            "typed" : "á"
+          },
+          {
+            "count" : 6,
+            "expected" : "a",
+            "next" : "n",
+            "previous" : "o",
+            "time" : 0.101,
+            "typed" : "e"
+          },
+          {
+            "count" : 1,
+            "expected" : ",",
+            "next" : "T",
+            "previous" : "r",
+            "typed" : ","
+          },
+          {
+            "count" : 2,
+            "expected" : "ñ",
+            "next" : "p",
+            "time" : 0.146,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 2,
+            "expected" : "a",
+            "next" : "ñ",
+            "time" : 0.405,
+            "typed" : "a"
+          },
+          {
+            "count" : 3,
+            "expected" : "T",
+            "next" : "s",
+            "previous" : "s",
+            "time" : 0.402,
+            "typed" : "T"
+          },
+          {
+            "count" : 6,
+            "expected" : ",",
+            "next" : "r",
+            "previous" : "o",
+            "typed" : ","
+          },
+          {
+            "count" : 8,
+            "expected" : ",",
+            "next" : " ",
+            "previous" : "s",
+            "time" : 0.344,
+            "typed" : ","
+          },
+          {
+            "count" : 6,
+            "expected" : "ñ",
+            "next" : "á",
+            "previous" : "e",
+            "time" : 0.231,
+            "typed" : ","
+          }
+        ],
+        "tips" : [
+          "Fallas «A» el 47% de las veces: escribes «Ñ», la misma posición en la otra mano. «A» va con el meñique izquierdo.",
+          "Fallas «P» el 32% de las veces: escribes «O», la tecla de al lado. La mano derecha se te va hacia la izquierda; recoloca los índices en F y J.",
+          "Fallas «S» el 27% de las veces: sueles escribir «Ñ». «S» va con el anular izquierdo; practícala despacio hasta que salga sola.",
+          "Fallas «T» el 26% de las veces: sueles escribir «E». «T» va con el índice izquierdo; practícala despacio hasta que salga sola.",
+          "Fallas «Ñ» el 24% de las veces: sueles escribir «,». Practícala despacio hasta que salga sola.",
+          "Dudas en «Á»: tardas un 20% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «,»: tardas un 13% más que en el resto.",
+          "Dudas en «L»: tardas un 9% más que en el resto. Va con el anular derecho; practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          "a",
+          "p",
+          "s",
+          "t",
+          "ñ"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 7.5625,
+          "Papa" : 31,
+          "abab" : 16,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      },
+      {
+        "fingers" : [
+          0.229365,
+          0.1897,
+          0,
+          0.164607,
+          0.121061,
+          null,
+          0.016516,
+          0.266405
+        ],
+        "hands" : [
+          0.155157,
+          0.133626
+        ],
+        "keys" : {
+          " " : {
+            "miss" : 0.076934,
+            "slow" : -0.099152
+          },
+          "," : {
+            "miss" : 0.152839,
+            "slow" : 0.056599
+          },
+          "a" : {
+            "miss" : 0.518549,
+            "slow" : -0.124696
+          },
+          "e" : {
+            "miss" : 0,
+            "slow" : -0.07996
+          },
+          "l" : {
+            "miss" : 0,
+            "slow" : -0.039904
+          },
+          "n" : {
+            "miss" : 0.121061,
+            "slow" : 0.034097
+          },
+          "o" : {
+            "miss" : 0.024839,
+            "slow" : -0.13727
+          },
+          "p" : {
+            "miss" : 0.306746,
+            "slow" : 0.081166
+          },
+          "r" : {
+            "miss" : 0.096848,
+            "slow" : -0.059378
+          },
+          "s" : {
+            "miss" : 0.1897,
+            "slow" : -0.19672
+          },
+          "á" : {
+            "miss" : 0.02015,
+            "slow" : 0.187721
+          },
+          "ñ" : {
+            "miss" : 0.204022,
+            "slow" : 0.111804
+          }
+        },
+        "progress" : "«S» ya no es una tecla débil.",
+        "slowKeys" : [
+          "á",
+          "t",
+          "p",
+          "ñ"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 7,
+            "expected" : "ñ",
+            "next" : "a",
+            "time" : 0.47,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 6,
+            "expected" : "s",
+            "next" : "s",
+            "previous" : "r",
+            "typed" : "s"
+          },
+          {
+            "count" : 1,
+            "expected" : "á",
+            "next" : "e",
+            "time" : 0.13,
+            "typed" : "á"
+          },
+          {
+            "count" : 11,
+            "expected" : "p",
+            "next" : "l",
+            "previous" : "r",
+            "time" : 0.235,
+            "typed" : "p"
+          },
+          {
+            "count" : 6,
+            "expected" : "á",
+            "next" : ",",
+            "previous" : "a",
+            "typed" : "á"
+          },
+          {
+            "count" : 1,
+            "expected" : "r",
+            "next" : "T",
+            "previous" : "e",
+            "time" : 0.418,
+            "typed" : "r"
+          },
+          {
+            "count" : 2,
+            "expected" : "e",
+            "next" : "a",
+            "previous" : "e",
+            "time" : 0.126,
+            "typed" : "e"
+          },
+          {
+            "count" : 5,
+            "expected" : " ",
+            "next" : "p",
+            "previous" : "r",
+            "time" : 0.47,
+            "typed" : "s"
+          },
+          {
+            "count" : 8,
+            "expected" : " ",
+            "next" : "a",
+            "previous" : "s",
+            "typed" : " "
+          },
+          {
+            "count" : 3,
+            "expected" : "o",
+            "next" : "l",
+            "previous" : "r",
+            "time" : 0.096,
+            "typed" : "o"
+          },
+          {
+            "count" : 8,
+            "expected" : "n",
+            "next" : "p",
+            "time" : 0.399,
+            "typed" : "n"
+          },
+          {
+            "count" : 3,
+            "expected" : "r",
+            "next" : "s",
+            "previous" : "r",
+            "time" : 0.253,
+            "typed" : "r"
+          },
+          {
+            "count" : 1,
+            "expected" : "p",
+            "next" : "ñ",
+            "previous" : "a",
+            "time" : 0.473,
+            "typed" : "p"
+          },
+          {
+            "count" : 1,
+            "expected" : " ",
+            "next" : "o",
+            "previous" : "a",
+            "time" : 0.241,
+            "typed" : " "
+          },
+          {
+            "count" : 3,
+            "expected" : "e",
+            "next" : "á",
+            "previous" : "a",
+            "time" : 0.376,
+            "typed" : "e"
+          },
+          {
+            "count" : 1,
+            "expected" : "á",
+            "next" : "s",
+            "previous" : "o",
+            "time" : 0.145,
+            "typed" : "á"
+          },
+          {
+            "count" : 7,
+            "expected" : " ",
+            "next" : "o",
+            "previous" : "o",
+            "time" : 0.149,
+            "typed" : " "
+          },
+          {
+            "count" : 5,
+            "expected" : ",",
+            "next" : "á",
+            "previous" : "e",
+            "time" : 0.327,
+            "typed" : "T"
+          },
+          {
+            "count" : 3,
+            "expected" : "a",
+            "next" : ",",
+            "previous" : "o",
+            "typed" : "p"
+          },
+          {
+            "count" : 6,
+            "expected" : ",",
+            "next" : "e",
+            "previous" : "s",
+            "time" : 0.423,
+            "typed" : ","
+          },
+          {
+            "count" : 3,
+            "expected" : ",",
+            "next" : "l",
+            "time" : 0.304,
+            "typed" : "ñ"
+          },
+          {
+            "count" : 12,
+            "expected" : ",",
+            "next" : "p",
+            "time" : 0.11,
+            "typed" : ","
+          },
+          {
+            "count" : 10,
+            "expected" : "s",
+            "next" : "e",
+            "previous" : "a",
+            "typed" : "s"
+          },
+          {
+            "count" : 7,
+            "expected" : "r",
+            "next" : "e",
+            "previous" : "o",
+            "time" : 0.187,
+            "typed" : "r"
+          },
+          {
+            "count" : 8,
+            "expected" : "r",
+            "next" : "n",
+            "time" : 0.255,
+            "typed" : "r"
+          },
+          {
+            "count" : 12,
+            "expected" : "p",
+            "next" : " ",
+            "previous" : "r",
+            "time" : 0.402,
+            "typed" : "p"
+          },
+          {
+            "count" : 10,
+            "expected" : "o",
+            "next" : "n",
+            "time" : 0.169,
+            "typed" : "o"
+          },
+          {
+            "count" : 10,
+            "expected" : "p",
+            "next" : "a",
+            "previous" : "r",
+            "typed" : "T"
+          },
+          {
+            "count" : 12,
+            "expected" : "l",
+            "next" : ",",
+            "previous" : "r",
+            "time" : 0.202,
+            "typed" : "l"
+          },
+          {
+            "count" : 7,
+            "expected" : "e",
+            "next" : "l",
+            "time" : 0.241,
+            "typed" : "e"
+          }
+        ],
+        "tips" : [
+          "Fallas «A» el 52% de las veces: escribes «Ñ», la misma posición en la otra mano. «A» va con el meñique izquierdo.",
+          "Fallas «P» el 31% de las veces: sueles escribir «T». «P» va con el meñique derecho; practícala despacio hasta que salga sola.",
+          "Fallas «T» el 26% de las veces: sueles escribir «E». «T» va con el índice izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «Á»: tardas un 19% más que en el resto. Va con el meñique izquierdo; practícala despacio hasta que salga sola.",
+          "Dudas en «T»: tardas un 16% más que en el resto. Es un estiramiento del índice izquierdo: alarga el dedo sin mover la mano y vuelve a la F.",
+          "Dudas en «P»: tardas un 8% más que en el resto. Está en la fila superior: mueve solo el meñique derecho y vuelve a la fila central.",
+          "Dudas en «Ñ»: tardas un 11% más que en el resto. Va con el meñique derecho; practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          "a",
+          "p",
+          "t"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 4.75,
+          "Papa" : 31,
+          "abab" : 16,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak o as l",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null
+        ],
+        "hands" : [
+          0,
+          1
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "o" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "o",
+            "next" : "l",
+            "typed" : "l"
+          }
+        ],
+        "tips" : [
+          "Fallas «O» el 100% de las veces: te la saltas y escribes la letra siguiente. Tus dedos van por delante; baja el ritmo en esa letra."
+        ],
+        "weakKeys" : [
+          "o"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 2.875,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak P as p",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1
+        ],
+        "hands" : [
+          0,
+          1
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "p" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "P",
+            "typed" : "p"
+          }
+        ],
+        "tips" : [
+          "Fallas «P» el 100% de las veces por la mayúscula. Mantén Shift con el meñique de la otra mano hasta soltar la letra."
+        ],
+        "weakKeys" : [
+          "p"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 16,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak á as a",
+    "rounds" : [
+      {
+        "fingers" : [
+          0.090909,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.090909,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "á" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "á",
+            "typed" : "a"
+          }
+        ],
+        "tips" : [
+          "Fallas «Á» el 100% de las veces por el acento. Pulsa primero el acento y después la vocal, sin correr entre las dos."
+        ],
+        "weakKeys" : [
+          "á"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak o as l",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null
+        ],
+        "hands" : [
+          0,
+          1
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "o" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "o",
+            "typed" : "l"
+          }
+        ],
+        "tips" : [
+          "Fallas «O» el 100% de las veces: escribes «L», el mismo dedo en otra fila. Mueve solo el anular derecho hasta la fila superior, sin desplazar la mano."
+        ],
+        "weakKeys" : [
+          "o"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 2.875,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak p as q",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1
+        ],
+        "hands" : [
+          0,
+          1
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "p" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "p",
+            "typed" : "q"
+          }
+        ],
+        "tips" : [
+          "Fallas «P» el 100% de las veces: escribes «Q», la misma posición en la otra mano. «P» va con el meñique derecho."
+        ],
+        "weakKeys" : [
+          "p"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 16,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak p as P",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1
+        ],
+        "hands" : [
+          0,
+          1
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "p" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "p",
+            "typed" : "P"
+          }
+        ],
+        "tips" : [
+          "Fallas «P» el 100% de las veces por una mayúscula de más. Suelta Shift antes de pulsar la letra."
+        ],
+        "weakKeys" : [
+          "p"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 16,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak e as é",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          1,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.090909,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "e" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "e",
+            "typed" : "é"
+          }
+        ],
+        "tips" : [
+          "Fallas «E» el 100% de las veces por un acento de más. Mira si la palabra lo lleva antes de pulsar el acento."
+        ],
+        "weakKeys" : [
+          "e"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 16,
+          "que eq" : 11
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak b as v",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.090909,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "b" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "b",
+            "typed" : "v"
+          }
+        ],
+        "tips" : [
+          "Fallas «B» el 100% de las veces: escribes «V», la tecla de al lado. Las dos van con el índice izquierdo: estira solo el dedo hasta «B» y devuélvelo a su sitio."
+        ],
+        "weakKeys" : [
+          "b"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 16,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak , as .",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "," : {
+            "miss" : 1
+          },
+          "a" : {
+            "miss" : 0
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : ",",
+            "typed" : "."
+          }
+        ],
+        "tips" : [
+          "Fallas «,» el 100% de las veces: sueles escribir «.». Practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          ","
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak p as o",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1
+        ],
+        "hands" : [
+          0,
+          1
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "p" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "p",
+            "typed" : "o"
+          }
+        ],
+        "tips" : [
+          "Fallas «P» el 100% de las veces: escribes «O», la tecla de al lado. La mano derecha se te va hacia la izquierda; recoloca los índices en F y J."
+        ],
+        "weakKeys" : [
+          "p"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 16,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak t as y",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.090909,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "t" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "t",
+            "typed" : "y"
+          }
+        ],
+        "tips" : [
+          "Fallas «T» el 100% de las veces: escribes «Y», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J."
+        ],
+        "weakKeys" : [
+          "t"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak s as a",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          1,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.090909,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "s" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "s",
+            "typed" : "a"
+          }
+        ],
+        "tips" : [
+          "Fallas «S» el 100% de las veces: escribes «A», la tecla de al lado. La mano izquierda se te va hacia la izquierda; recoloca los índices en F y J."
+        ],
+        "weakKeys" : [
+          "s"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak ñ as n",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1
+        ],
+        "hands" : [
+          0,
+          1
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "ñ" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "ñ",
+            "typed" : "n"
+          }
+        ],
+        "tips" : [
+          "Fallas «Ñ» el 100% de las veces: sueles escribir «N». «Ñ» va con el meñique derecho; practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          "ñ"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak n as ñ",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          1
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "n" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "n",
+            "typed" : "ñ"
+          }
+        ],
+        "tips" : [
+          "Fallas «N» el 100% de las veces: sueles escribir «Ñ». «N» va con el índice derecho; practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          "n"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 3.8125,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak k as x",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          1
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "k" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "k",
+            "typed" : "x"
+          }
+        ],
+        "tips" : [
+          "Fallas «K» el 100% de las veces: sueles escribir «X». «K» va con el corazón derecho; practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          "k"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak   as n",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          " " : {
+            "miss" : 1
+          },
+          "a" : {
+            "miss" : 0
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : " ",
+            "typed" : "n"
+          }
+        ],
+        "tips" : [
+          "Fallas «espacio» el 100% de las veces: sueles escribir «N». Practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          " "
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 4.75,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 8.5,
+          "que eq" : 6
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak e as  ",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          1,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.090909,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "e" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "e",
+            "typed" : " "
+          }
+        ],
+        "tips" : [
+          "Fallas «E» el 100% de las veces: sueles escribir «espacio». Practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+          "e"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 16,
+          "que eq" : 11
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak ü as u",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          1
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "ü" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "ü",
+            "typed" : "u"
+          }
+        ],
+        "tips" : [
+          "Fallas «Ü» el 100% de las veces por el acento. Pulsa primero el acento y después la vocal, sin correr entre las dos."
+        ],
+        "weakKeys" : [
+          "ü"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak É as e",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          1,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.090909,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "é" : {
+            "miss" : 1
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 200,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "É",
+            "typed" : "e"
+          }
+        ],
+        "tips" : [
+          "Fallas «É» el 100% de las veces por el acento. Pulsa primero el acento y después la vocal, sin correr entre las dos."
+        ],
+        "weakKeys" : [
+          "é"
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak ee",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          0.096774,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.028302,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "e" : {
+            "miss" : 0.096774
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 300,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 100,
+            "expected" : "e",
+            "typed" : "e"
+          },
+          {
+            "count" : 12,
+            "expected" : "e",
+            "previous" : "e",
+            "typed" : "r"
+          },
+          {
+            "count" : 12,
+            "expected" : "e",
+            "previous" : "e",
+            "typed" : "e"
+          }
+        ],
+        "tips" : [
+          "Fallas «E» el 10% de las veces: escribes «R», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J.",
+          "Fallas «E» sobre todo después de «E» (el 50% de las veces). Es una letra doble: pulsa dos veces con calma, sin rebotar el dedo."
+        ],
+        "weakKeys" : [
+          "e"
+        ],
+        "weakPairs" : [
+          "ee"
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 16,
+          "que eq" : 11
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak de",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          0.096774,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.028302,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "e" : {
+            "miss" : 0.096774
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 300,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 100,
+            "expected" : "e",
+            "typed" : "e"
+          },
+          {
+            "count" : 12,
+            "expected" : "e",
+            "previous" : "d",
+            "typed" : "r"
+          },
+          {
+            "count" : 12,
+            "expected" : "e",
+            "previous" : "d",
+            "typed" : "e"
+          }
+        ],
+        "tips" : [
+          "Fallas «E» el 10% de las veces: escribes «R», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J.",
+          "Fallas «E» sobre todo después de «D» (el 50% de las veces). Las dos van con el corazón izquierdo: ese salto es lento, baja el ritmo ahí."
+        ],
+        "weakKeys" : [
+          "e"
+        ],
+        "weakPairs" : [
+          "de"
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 16,
+          "que eq" : 11
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak se",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          0.096774,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.028302,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "e" : {
+            "miss" : 0.096774
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 300,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 100,
+            "expected" : "e",
+            "typed" : "e"
+          },
+          {
+            "count" : 12,
+            "expected" : "e",
+            "previous" : "s",
+            "typed" : "r"
+          },
+          {
+            "count" : 12,
+            "expected" : "e",
+            "previous" : "s",
+            "typed" : "e"
+          }
+        ],
+        "tips" : [
+          "Fallas «E» el 10% de las veces: escribes «R», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J.",
+          "Fallas «E» sobre todo después de «S» (el 50% de las veces). Las dos van con la mano izquierda: al pulsar «S» la mano se mueve y pierde su sitio. Vuelve a la fila central antes de «E»."
+        ],
+        "weakKeys" : [
+          "e"
+        ],
+        "weakPairs" : [
+          "se"
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 16,
+          "que eq" : 11
+        }
+      }
+    ]
+  },
+  {
+    "name" : "weak je",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          0.096774,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0.028302,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0
+          },
+          "e" : {
+            "miss" : 0.096774
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 300,
+            "expected" : "a",
+            "typed" : "a"
+          },
+          {
+            "count" : 100,
+            "expected" : "e",
+            "typed" : "e"
+          },
+          {
+            "count" : 12,
+            "expected" : "e",
+            "previous" : "j",
+            "typed" : "r"
+          },
+          {
+            "count" : 12,
+            "expected" : "e",
+            "previous" : "j",
+            "typed" : "e"
+          }
+        ],
+        "tips" : [
+          "Fallas «E» el 10% de las veces: escribes «R», la tecla de al lado. La mano izquierda se te va hacia la derecha; recoloca los índices en F y J.",
+          "Fallas «E» sobre todo después de «J» (el 50% de las veces). Van con manos distintas: no cambies de mano con prisa y mantén los índices en F y J."
+        ],
+        "weakKeys" : [
+          "e"
+        ],
+        "weakPairs" : [
+          "je"
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 16,
+          "que eq" : 11
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow p",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0
+        ],
+        "hands" : [
+          0,
+          0
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0,
+            "slow" : -0.142857
+          },
+          "p" : {
+            "miss" : 0,
+            "slow" : 0.714286
+          }
+        },
+        "slowKeys" : [
+          "p"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "a",
+            "time" : 0.1,
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "p",
+            "time" : 0.2,
+            "typed" : "p"
+          }
+        ],
+        "tips" : [
+          "Dudas en «P»: tardas un 71% más que en el resto. Está en la fila superior: mueve solo el meñique derecho y vuelve a la fila central."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 16,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow s",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0,
+            "slow" : -0.142857
+          },
+          "s" : {
+            "miss" : 0,
+            "slow" : 0.714286
+          }
+        },
+        "slowKeys" : [
+          "s"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "a",
+            "time" : 0.1,
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "s",
+            "time" : 0.2,
+            "typed" : "s"
+          }
+        ],
+        "tips" : [
+          "Dudas en «S»: tardas un 71% más que en el resto. Va con el anular izquierdo; practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow h",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          0,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          0
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0,
+            "slow" : -0.142857
+          },
+          "h" : {
+            "miss" : 0,
+            "slow" : 0.714286
+          }
+        },
+        "slowKeys" : [
+          "h"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "a",
+            "time" : 0.1,
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "h",
+            "time" : 0.2,
+            "typed" : "h"
+          }
+        ],
+        "tips" : [
+          "Dudas en «H»: tardas un 71% más que en el resto. Es un estiramiento del índice derecho: alarga el dedo sin mover la mano y vuelve a la J."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow g",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          0,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0,
+            "slow" : -0.142857
+          },
+          "g" : {
+            "miss" : 0,
+            "slow" : 0.714286
+          }
+        },
+        "slowKeys" : [
+          "g"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "a",
+            "time" : 0.1,
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "g",
+            "time" : 0.2,
+            "typed" : "g"
+          }
+        ],
+        "tips" : [
+          "Dudas en «G»: tardas un 71% más que en el resto. Es un estiramiento del índice izquierdo: alarga el dedo sin mover la mano y vuelve a la F."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 2.875,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow ,",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "," : {
+            "miss" : 0,
+            "slow" : 0.714286
+          },
+          "a" : {
+            "miss" : 0,
+            "slow" : -0.142857
+          }
+        },
+        "slowKeys" : [
+          ","
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "a",
+            "time" : 0.1,
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : ",",
+            "time" : 0.2,
+            "typed" : ","
+          }
+        ],
+        "tips" : [
+          "Dudas en «,»: tardas un 71% más que en el resto."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow  ",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          " " : {
+            "miss" : 0,
+            "slow" : 0.714286
+          },
+          "a" : {
+            "miss" : 0,
+            "slow" : -0.142857
+          }
+        },
+        "slowKeys" : [
+          " "
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "a",
+            "time" : 0.1,
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : " ",
+            "time" : 0.2,
+            "typed" : " "
+          }
+        ],
+        "tips" : [
+          "Dudas en «espacio»: tardas un 71% más que en el resto."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 4.75,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 8.5,
+          "que eq" : 6
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow ñ",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0
+        ],
+        "hands" : [
+          0,
+          0
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0,
+            "slow" : -0.142857
+          },
+          "ñ" : {
+            "miss" : 0,
+            "slow" : 0.714286
+          }
+        },
+        "slowKeys" : [
+          "ñ"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "a",
+            "time" : 0.1,
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "ñ",
+            "time" : 0.2,
+            "typed" : "ñ"
+          }
+        ],
+        "tips" : [
+          "Dudas en «Ñ»: tardas un 71% más que en el resto. Va con el meñique derecho; practícala despacio hasta que salga sola."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1.9375,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow b",
+    "rounds" : [
+      {
+        "fingers" : [
+          0,
+          null,
+          null,
+          0,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "a" : {
+            "miss" : 0,
+            "slow" : -0.142857
+          },
+          "b" : {
+            "miss" : 0,
+            "slow" : 0.714286
+          }
+        },
+        "slowKeys" : [
+          "b"
+        ],
+        "slowPairs" : [
+
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "a",
+            "time" : 0.1,
+            "typed" : "a"
+          },
+          {
+            "count" : 20,
+            "expected" : "b",
+            "time" : 0.2,
+            "typed" : "b"
+          }
+        ],
+        "tips" : [
+          "Dudas en «B»: tardas un 71% más que en el resto. Es un estiramiento del índice izquierdo: alarga el dedo sin mover la mano y vuelve a la F."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 16,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow de",
+    "rounds" : [
+      {
+        "fingers" : [
+          null,
+          null,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "e" : {
+            "miss" : 0,
+            "slow" : 0
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+          "de"
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "e",
+            "time" : 0.1,
+            "typed" : "e"
+          },
+          {
+            "count" : 20,
+            "expected" : "e",
+            "previous" : "d",
+            "time" : 0.2,
+            "typed" : "e"
+          }
+        ],
+        "tips" : [
+          "Dudas en «E» después de «D»: tardas un 71% más que en otras «E». Las dos van con el corazón izquierdo: mueve el dedo directo de una a otra, sin volver a la fila central."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 8.5,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow ee",
+    "rounds" : [
+      {
+        "fingers" : [
+          null,
+          null,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "e" : {
+            "miss" : 0,
+            "slow" : 0
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+          "ee"
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "e",
+            "time" : 0.1,
+            "typed" : "e"
+          },
+          {
+            "count" : 20,
+            "expected" : "e",
+            "previous" : "e",
+            "time" : 0.2,
+            "typed" : "e"
+          }
+        ],
+        "tips" : [
+          "Dudas en «E» después de «E»: tardas un 71% más que en otras «E». Es una letra doble: pulsa dos veces seguidas sin levantar la mano."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow se",
+    "rounds" : [
+      {
+        "fingers" : [
+          null,
+          null,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "e" : {
+            "miss" : 0,
+            "slow" : 0
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+          "se"
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "e",
+            "time" : 0.1,
+            "typed" : "e"
+          },
+          {
+            "count" : 20,
+            "expected" : "e",
+            "previous" : "s",
+            "time" : 0.2,
+            "typed" : "e"
+          }
+        ],
+        "tips" : [
+          "Dudas en «E» después de «S»: tardas un 71% más que en otras «E». Cambias de fila con la mano izquierda: deja la muñeca quieta y mueve solo los dedos."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow we",
+    "rounds" : [
+      {
+        "fingers" : [
+          null,
+          null,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "e" : {
+            "miss" : 0,
+            "slow" : 0
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+          "we"
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "e",
+            "time" : 0.1,
+            "typed" : "e"
+          },
+          {
+            "count" : 20,
+            "expected" : "e",
+            "previous" : "w",
+            "time" : 0.2,
+            "typed" : "e"
+          }
+        ],
+        "tips" : [
+          "Dudas en «E» después de «W»: tardas un 71% más que en otras «E». Las dos van con la mano izquierda: encadénalas como un solo gesto."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow je",
+    "rounds" : [
+      {
+        "fingers" : [
+          null,
+          null,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          0,
+          null
+        ],
+        "keys" : {
+          "e" : {
+            "miss" : 0,
+            "slow" : 0
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+          "je"
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "e",
+            "time" : 0.1,
+            "typed" : "e"
+          },
+          {
+            "count" : 20,
+            "expected" : "e",
+            "previous" : "j",
+            "time" : 0.2,
+            "typed" : "e"
+          }
+        ],
+        "tips" : [
+          "Dudas en «E» después de «J»: tardas un 71% más que en otras «E». Van con manos distintas: prepara la segunda mano mientras pulsas la primera."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow ny",
+    "rounds" : [
+      {
+        "fingers" : [
+          null,
+          null,
+          null,
+          null,
+          0,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          null,
+          0
+        ],
+        "keys" : {
+          "y" : {
+            "miss" : 0,
+            "slow" : 0
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+          "ny"
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : "y",
+            "time" : 0.1,
+            "typed" : "y"
+          },
+          {
+            "count" : 20,
+            "expected" : "y",
+            "previous" : "n",
+            "time" : 0.2,
+            "typed" : "y"
+          }
+        ],
+        "tips" : [
+          "Dudas en «Y» después de «N»: tardas un 71% más que en otras «Y». Las dos van con el índice derecho: mueve el dedo directo de una a otra, sin volver a la fila central."
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  },
+  {
+    "name" : "slow a,",
+    "rounds" : [
+      {
+        "fingers" : [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "hands" : [
+          null,
+          null
+        ],
+        "keys" : {
+          "," : {
+            "miss" : 0,
+            "slow" : 0
+          }
+        },
+        "slowKeys" : [
+
+        ],
+        "slowPairs" : [
+          "a,"
+        ],
+        "strokes" : [
+          {
+            "count" : 100,
+            "expected" : ",",
+            "time" : 0.1,
+            "typed" : ","
+          },
+          {
+            "count" : 20,
+            "expected" : ",",
+            "previous" : "a",
+            "time" : 0.2,
+            "typed" : ","
+          }
+        ],
+        "tips" : [
+
+        ],
+        "weakKeys" : [
+
+        ],
+        "weakPairs" : [
+
+        ],
+        "weights" : {
+          "" : 1,
+          "El murciélago, ÑANDÚ y pingüino." : 1,
+          "Papa" : 1,
+          "abab" : 1,
+          "de e" : 1,
+          "que eq" : 1
+        }
+      }
+    ]
+  }
+]
