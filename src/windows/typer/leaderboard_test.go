@@ -109,6 +109,33 @@ func TestRankingNameWriteFails(t *testing.T) {
 	}
 }
 
+// The first score waits for a round whose device id reaches the disk: a lost id would be a second participant.
+func TestRankingDeviceWriteFails(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "settings.json")
+	s := NewSession(NewHistory(filepath.Join(dir, "history.json")), dir, LoadSettings(path))
+	if err := s.SetRankingName("Ana"); err != nil {
+		t.Fatal(err)
+	}
+	var sent []RankingScore
+	s.SendScore = func(r RankingScore) { sent = append(sent, r) }
+	round := func() {
+		s.Choose(General)
+		s.Type(string(s.Round.Target[:1]), t0)
+		s.Type(string(s.Round.Target), t0.Add(30*time.Second))
+	}
+	s.settings.path = filepath.Join(path, "settings.json") // inside a file: it cannot be written
+	round()
+	if len(sent) != 0 || s.RankingDevice() != "" {
+		t.Errorf("sent %v under the unsaved id %q", sent, s.RankingDevice())
+	}
+	s.settings.path = path
+	round()
+	if device := LoadSettings(path).RankingDevice; len(sent) != 1 || device == "" || sent[0].Device != device {
+		t.Errorf("after the retry: sent %v, id on disk %q", sent, device)
+	}
+}
+
 func TestRankingNotSentWhenNotSaved(t *testing.T) {
 	s := newSession(t)
 	s.SetRankingName("Aitor")

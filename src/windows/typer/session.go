@@ -365,7 +365,12 @@ func (s *Session) sendScore(r RoundResult) {
 	}
 	if s.settings.RankingDevice == "" { // created with the first score sent
 		s.settings.RankingDevice = device
-		s.save()
+		// An id lost at the next start would leave this score on the server as someone else's: send nothing, and let the
+		// next round try again.
+		if s.settings.Save() != nil {
+			s.settings.RankingDevice = ""
+			return
+		}
 	}
 	s.SendScore(score)
 }
