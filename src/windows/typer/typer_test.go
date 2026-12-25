@@ -44,18 +44,18 @@ func ids(cs []Collection) []string {
 
 func TestPickQuotes(t *testing.T) {
 	four := []Quote{{Text: "aaaa"}, {Text: "bbbb"}, {Text: "cccc"}}
-	if got := strings.Join(texts(PickQuotes(four, 6, 1<<30)), " "); len(got) != 9 {
+	if got := strings.Join(texts(PickQuotes(four, 6, 1<<30, nil)), " "); len(got) != 9 {
 		t.Errorf("picked %q", got)
 	}
 	long := strings.Repeat("x", 20)
 	for range 50 {
-		capped := texts(PickQuotes(append(four, Quote{Text: long}), 12, 14))
+		capped := texts(PickQuotes(append(four, Quote{Text: long}), 12, 14, nil))
 		slices.Sort(capped)
 		if !slices.Equal(capped, []string{"aaaa", "bbbb", "cccc"}) {
 			t.Fatalf("capped %v", capped)
 		}
 	}
-	if got := texts(PickQuotes([]Quote{{Text: long}}, 12, 14)); !slices.Equal(got, []string{long}) {
+	if got := texts(PickQuotes([]Quote{{Text: long}}, 12, 14, nil)); !slices.Equal(got, []string{long}) {
 		t.Errorf("only long %v", got)
 	}
 }

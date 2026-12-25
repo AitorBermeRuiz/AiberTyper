@@ -56,7 +56,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 - **Citas que merece la pena escribir.** Seis colecciones incluidas, en español e inglés, y cada cita temática con su fuente.
 - **Tu historial.** Cada ronda terminada se guarda en tu Mac; la pantalla de resultados muestra si la ronda es un récord en su idioma, cómo vas frente a tu media, tus últimas 15 rondas, la velocidad de la ronda a lo largo del tiempo con su regularidad (`Regularidad: 82%`) y los logros que haya ganado.
 - **Un hábito diario.** Los resultados muestran tu racha de días seguidos y las rondas de hoy frente a un objetivo de 3, y un punto en el icono de la barra de menús o de la bandeja te lo recuerda mientras hoy no tengas ninguna ronda.
-- **Aprende tus teclas débiles (macOS).** La app cuenta en qué teclas y pares de teclas fallas o dudas, te dice por qué en un consejo corto, te avisa cuando una deja de ser débil, muestra tus fallos por dedo y por mano, y elige citas que las practican.
+- **Aprende tus teclas débiles.** La app cuenta en qué teclas y pares de teclas fallas o dudas, te dice por qué en un consejo corto, te avisa cuando una deja de ser débil y elige citas que las practican. En macOS también muestra tus fallos por dedo y por mano.
 - **Tus propios textos.** Importa cualquier colección en JSON y marca tus favoritas.
 - **Ranking en línea (macOS).** Desde tu primera ronda, tu mejor ronda en cada idioma y colección integrada entra en un ranking público con un nombre aleatorio como `RandomUser-3F9A1C2B`. Cámbialo en **Ajustes → Ranking**; el nombre nuevo aparece con tu siguiente ronda que cuente. Sin cuenta: la app envía el nombre y un identificador aleatorio de este Mac. Vacía el nombre y nada sale de tu ordenador.
 
@@ -74,7 +74,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 <td width="50%"><img alt="Pestaña Análisis con un mapa de calor de las teclas, barras de fallos por dedo y el primero de cuatro consejos en una tarjeta con borde rosa y flechas de navegación" src="docs/assets/analysis.png" /></td>
 </tr>
 <tr>
-<td align="center"><sub><strong>Aprende.</strong> Un consejo sobre lo que más fallas, bajo los resultados (macOS).</sub></td>
+<td align="center"><sub><strong>Aprende.</strong> Un consejo sobre lo que más fallas, bajo los resultados.</sub></td>
 <td align="center"><sub><strong>Analiza.</strong> Cuánto fallas cada tecla de letra y por qué (macOS).</sub></td>
 </tr>
 </table>
@@ -182,9 +182,9 @@ Después, pulsa <kbd>Alt+Shift+T</kbd>. La app vive en el área de notificación
 | **Racha** | Los días seguidos con al menos una ronda, contados hacia atrás desde hoy (desde ayer mientras hoy no tengas ninguna, para que no marque 0 cada mañana). Los resultados muestran <code>Racha: 12 días</code> a partir de 2 días; **Ajustes → Historial** (macOS) también muestra tu mejor racha. Mientras hoy no tengas ninguna ronda, el icono de la barra de menús o de la bandeja lleva un pequeño punto. |
 | **Objetivo diario** | 3 rondas al día, fijo. Los resultados muestran <code>Hoy: 2 de 3</code>, y <code>Objetivo de hoy cumplido</code> a partir de la tercera. Basta una ronda al día para mantener la racha. |
 | **Ranking** | macOS: la mejor ronda de cada persona en cada idioma y colección integrada (12 rankings), los 20 primeros. Solo cuentan las rondas con al menos un 95 % de precisión; tus propias colecciones nunca. Participas desde tu primera ronda, con un nombre aleatorio `RandomUser-` hasta que lo cambies; vacía el nombre para salir. |
-| **Tecla débil** | macOS: una tecla que fallas más que tus teclas en conjunto, cuando ya tiene al menos 20 pulsaciones. Un par débil es una tecla que fallas más justo después de otra concreta. Las pulsaciones recientes de una tecla cuentan más que las antiguas, así que deja de ser débil cuando mejoras; una tecla que dejas de escribir conserva su consejo hasta que la practicas otra vez. Una **tecla lenta** es lo mismo con el tiempo: una tecla en la que tardas más que en tus teclas en conjunto, cuando ya tiene 20 pulsaciones con tiempo (el tiempo desde la pulsación anterior; las pausas de más de 2 s no cuentan). Un par lento es una tecla en la que tardas más justo después de otra concreta. |
-| **Consejo** | macOS: una frase por cada tecla o par débil, según lo que escribiste en su lugar: la tecla de al lado, el mismo dedo en otra fila, la otra mano, un estiramiento del índice, una letra saltada, un Shift o un acento que falta o que sobra. Después, una por cada tecla o par lento, según dónde están los dedos (`Dudas en «B»: tardas un 41% más que en el resto.`): un estiramiento del índice, una tecla fuera de la fila central, el mismo dedo dos veces, un cambio de fila, una letra doble. El peor aparece bajo los resultados, salvo en la ronda que saca una tecla o un par de la lista al bajar su propio porcentaje de fallos: esa ronda muestra **Progreso** en su lugar (`«P» ya no es una tecla débil.`). **Ajustes → Análisis** tiene el mapa del teclado, el porcentaje de fallos de cada dedo y de cada mano, y el resto. |
-| **Práctica adaptativa** | macOS: las citas con más teclas y pares débiles o lentos tuyos tienen más probabilidad de salir en la siguiente ronda. |
+| **Tecla débil** | Una tecla que fallas más que tus teclas en conjunto, cuando ya tiene al menos 20 pulsaciones. Un par débil es una tecla que fallas más justo después de otra concreta. Las pulsaciones recientes de una tecla cuentan más que las antiguas, así que deja de ser débil cuando mejoras; una tecla que dejas de escribir conserva su consejo hasta que la practicas otra vez. Una **tecla lenta** es lo mismo con el tiempo: una tecla en la que tardas más que en tus teclas en conjunto, cuando ya tiene 20 pulsaciones con tiempo (el tiempo desde la pulsación anterior; las pausas de más de 2 s y las letras que piden pulsar antes el acento, como la á, no cuentan). Un par lento es una tecla en la que tardas más justo después de otra concreta. |
+| **Consejo** | Una frase por cada tecla o par débil, según lo que escribiste en su lugar: la tecla de al lado, el mismo dedo en otra fila, la otra mano, un estiramiento del índice, una letra saltada, un Shift o un acento que falta o que sobra. Después, una por cada tecla o par lento, según dónde están los dedos (`Dudas en «B»: tardas un 41% más que en el resto.`): un estiramiento del índice, una tecla fuera de la fila central, el mismo dedo dos veces, un cambio de fila, una letra doble. El peor aparece bajo los resultados, salvo en la ronda que saca una tecla o un par de la lista al bajar su propio porcentaje de fallos: esa ronda muestra **Progreso** en su lugar (`«P» ya no es una tecla débil.`). **Ajustes → Análisis** (macOS) tiene el mapa del teclado, el porcentaje de fallos de cada dedo y de cada mano, y el resto. |
+| **Práctica adaptativa** | Las citas con más teclas y pares débiles o lentos tuyos tienen más probabilidad de salir en la siguiente ronda. |
 
 La interfaz está en español. Las citas, en español o en inglés: <kbd>Tab</kbd> cambia de idioma.
 
@@ -268,13 +268,13 @@ En Windows, todo se queda en tu ordenador. En macOS, tras cada ronda que cuenta,
 | Qué | Dónde |
 |---|---|
 | Rondas terminadas | `~/Library/Application Support/AiberTyper/history.json` |
-| Aciertos, fallos y tiempo por tecla (macOS; totales por tecla, incluida la tecla que pulsaste en su lugar y el tiempo sumado; sin registro de lo que escribiste. Una versión anterior que lea este archivo descarta los tiempos) | `~/Library/Application Support/AiberTyper/stats.json` |
+| Aciertos, fallos y tiempo por tecla (totales por tecla, incluida la tecla que pulsaste en su lugar y el tiempo sumado; sin registro de lo que escribiste. Una versión anterior que lea este archivo descarta los tiempos) | `~/Library/Application Support/AiberTyper/stats.json` |
 | Tus colecciones | `~/Library/Application Support/AiberTyper/Colecciones/` |
 | Idioma, colección, favoritas, atajo | `defaults read com.aiber.AiberTyper` |
 
 `brew uninstall --zap aibertyper` lo borra todo. Sin Homebrew, borra la app y las rutas de arriba.
 
-En Windows los mismos archivos viven en `%APPDATA%\AiberTyper`: `history.json`, `Colecciones\` y `settings.json` (idioma, colección, favoritas, atajo). `history.json` tiene el mismo formato en los dos sistemas, así que puedes copiarlo de un ordenador a otro. Desinstalar conserva esta carpeta; bórrala para eliminar tus datos.
+En Windows los mismos archivos viven en `%APPDATA%\AiberTyper`: `history.json`, `stats.json`, `Colecciones\` y `settings.json` (idioma, colección, favoritas, atajo). `history.json` y `stats.json` tienen el mismo formato en los dos sistemas, así que puedes copiarlos de un ordenador a otro. Desinstalar conserva esta carpeta; bórrala para eliminar tus datos.
 
 ## Compilar desde el código
 

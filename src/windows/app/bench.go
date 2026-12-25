@@ -69,6 +69,16 @@ func newBench() *bench {
 	if err != nil {
 		panic(err)
 	}
+	// Key stats with one weak key, so the results show a tip and the quotes are weighed, as for a user with some rounds.
+	stats := typer.NewKeyStats()
+	for r := 'a'; r <= 'z'; r++ {
+		stats.Keys[string(r)] = typer.Tally{Hits: 400, Misses: 4}
+	}
+	stats.Keys["p"] = typer.Tally{Hits: 164, Misses: 36}
+	stats.Slips["p"] = map[string]float64{"o": 36}
+	if err := stats.Save(filepath.Join(dir, "stats.json")); err != nil {
+		panic(err)
+	}
 	return &bench{dir: dir, out: bufio.NewWriter(os.Stdout), cyclesPerMS: cycleRate()}
 }
 
