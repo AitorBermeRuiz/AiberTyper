@@ -251,7 +251,7 @@ func (w *settingsWindow) tipCard(v *view, tip string, card tipCard, x, y, width,
 	const radius = 13
 	// The neon glow under the card, fading out.
 	for i := float32(9); i >= 1; i -= 2 {
-		v.fillRound(x-i, y-i+3, width+2*i, h+2*i, radius+i, gNeon.times(0.05*card.light))
+		v.fillRound(x-i, y-i+3, width+2*i, h+2*i, radius+i, gNeon.times(0.05*card.light*card.light))
 	}
 	v.fillRound(x, y, width, h, radius, gBg)
 	ox, oy := v.ox+x, v.oy+y

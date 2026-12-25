@@ -55,6 +55,16 @@ func newBench() *bench {
 	}
 	stats.Keys["p"] = typer.Tally{Hits: 164, Misses: 36}
 	stats.Slips["p"] = map[string]float64{"o": 36}
+	// Less weak ones and a slow one, for the tip deck and both measures of Análisis.
+	stats.Keys["y"], stats.Slips["y"] = typer.Tally{Hits: 170, Misses: 30}, map[string]float64{"t": 30}
+	stats.Keys["b"], stats.Slips["b"] = typer.Tally{Hits: 182, Misses: 18}, map[string]float64{"v": 18}
+	for i, r := range "qwertyuiopasdfghjklzxcvbnm" {
+		mean := 0.15 + 0.01*float64(i*7%11-5)
+		if r == 'z' {
+			mean = 0.26
+		}
+		stats.KeyTimes[string(r)] = typer.Timing{Count: 200, Sum: 200 * mean, Squares: 200 * (mean*mean + 0.0004)}
+	}
 	if err := stats.Save(filepath.Join(dir, "stats.json")); err != nil {
 		panic(err)
 	}
