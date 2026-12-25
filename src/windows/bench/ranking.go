@@ -90,6 +90,7 @@ func rankingSteps(a *app, s *rankingServer, shots string, check func(bool, strin
 		return false
 	}
 	a.send("settings ranking")
+	time.Sleep(500 * time.Millisecond) // its first frame sets what can be clicked
 	a.send("settings-shot " + filepath.Join(shots, "settings-ranking-off.png"))
 	gets, posts := s.seen()
 	check(gets == 0 && posts == 0, fmt.Sprintf("without a name the app makes no request: %d GET, %d POST", gets, posts))
@@ -112,6 +113,7 @@ func rankingSteps(a *app, s *rankingServer, shots string, check func(bool, strin
 
 	time.Sleep(300 * time.Millisecond) // the app reads the server's answer
 	a.send("settings ranking")
+	time.Sleep(500 * time.Millisecond)
 	check(wait(2, 1), "opening the tab after a round reads the ranking again")
 	time.Sleep(300 * time.Millisecond)
 	a.send("settings-shot " + filepath.Join(shots, "settings-ranking.png"))
@@ -119,7 +121,7 @@ func rankingSteps(a *app, s *rankingServer, shots string, check func(bool, strin
 	measure("Ranking on screen", idleCPUBudget, func() { time.Sleep(5 * time.Second) })
 	memory := a.stat("private_kb") / 1024
 
-	a.clickOn("ranking-name")
+	check(a.clickOn("ranking-name"), "the ranking name field is clickable again")
 	press(0x11, 'A') // Ctrl+A, Delete
 	press(0x2E)
 	a.send("settings-close")
