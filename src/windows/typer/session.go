@@ -20,6 +20,8 @@ type Settings struct {
 	Favorites      []string `json:"favorites,omitempty"`
 	HotKey         *HotKey  `json:"hotKey,omitempty"`
 	HideImportHelp bool     `json:"hideImportHelp,omitempty"`
+	// Welcomed: the first-launch welcome was shown.
+	Welcomed bool `json:"welcomed,omitempty"`
 	// Ghost is the ghost switch; on unless turned off.
 	Ghost bool `json:"ghost"`
 	// SmoothCaret is the sliding caret switch; on unless turned off.
@@ -41,6 +43,7 @@ func LoadSettings(path string) *Settings {
 		setting(keys, "favorites", &s.Favorites)
 		setting(keys, "hotKey", &s.HotKey)
 		setting(keys, "hideImportHelp", &s.HideImportHelp)
+		setting(keys, "welcomed", &s.Welcomed)
 		setting(keys, "ghost", &s.Ghost)
 		setting(keys, "smoothCaret", &s.SmoothCaret)
 		setting(keys, "rankingName", &s.RankingName)
@@ -110,6 +113,8 @@ type Session struct {
 	SendScore func(RankingScore)
 	// rankingUnsaved: the last write of the ranking name failed.
 	rankingUnsaved bool
+	// Welcome: the first-launch welcome line is showing; EndWelcome turns it off for good.
+	Welcome bool
 
 	// Collection picker: a filterable list opened with Shift+Tab.
 	Picking   bool
@@ -143,7 +148,30 @@ func NewSession(history *History, folder string, settings *Settings) *Session {
 	if s.RoundNumber == 0 {
 		s.NewRound()
 	}
+	// First launch only: no rounds yet and the welcome never saved (an update keeps its rounds). An existing history that
+	// cannot be read has rounds too, so it gets no welcome either.
+	s.Welcome = len(history.Rounds) == 0 && history.writable && !settings.Welcomed
 	return s
+}
+
+// WelcomeText is the welcome line: the shortcut the app really holds, or the one to change while another app owns it
+// (active false).
+func WelcomeText(shortcut string, active bool) string {
+	const lives = "Aiber Typer vive en la bandeja, junto al reloj o tras la flecha ^. "
+	if !active {
+		return lives + shortcut + " está ocupado por otra app: elige otro en Ajustes…, en el menú de su icono."
+	}
+	return lives + "Pulsa " + shortcut + " desde cualquier app para abrir este panel."
+}
+
+// EndWelcome saves that the welcome will not come back; ending one that is not showing changes nothing.
+func (s *Session) EndWelcome() {
+	if !s.Welcome {
+		return
+	}
+	s.Welcome = false
+	s.settings.Welcomed = true
+	s.save()
 }
 
 func (s *Session) save() { s.settings.Save() } // like UserDefaults, a failed write is not reported
@@ -308,6 +336,9 @@ func (s *Session) ChooseMatch(index int) {
 
 // Type types into the round and, on the keystroke that completes it, saves the result to the history.
 func (s *Session) Type(text string, now time.Time) {
+	if text != "" {
+		s.EndWelcome()
+	}
 	score, done := s.Round.Type(text, now)
 	if !done {
 		return

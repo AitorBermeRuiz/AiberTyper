@@ -188,19 +188,16 @@ type row struct {
 	render string // per-frame time, for the phases that draw
 }
 
-func main() {
-	exe, shots := os.Args[1], os.Args[2]
-	os.MkdirAll(shots, 0o755)
-	ranking := startRankingServer()
-	cmd := exec.Command(exe, "--bench")
-	cmd.Env = append(os.Environ(), "AIBER_RANKING_URL="+ranking.url)
-	in, _ := cmd.StdinPipe()
+// launch starts the app under the harness and waits until it is ready; dir is its temporary folder.
+func launch(exe string, args ...string) (a *app, cmd *exec.Cmd, in io.WriteCloser, dir string) {
+	cmd = exec.Command(exe, args...)
+	in, _ = cmd.StdinPipe()
 	outPipe, _ := cmd.StdoutPipe()
 	if err := cmd.Start(); err != nil {
 		fail("start: %v", err)
 	}
 	child = cmd
-	a := &app{in: in, lines: make(chan string)}
+	a = &app{in: in, lines: make(chan string)}
 	go func() {
 		out := bufio.NewScanner(outPipe)
 		for out.Scan() {
@@ -212,7 +209,15 @@ func main() {
 	if !strings.HasPrefix(ready, "ready ") {
 		fail("app did not start: %s", ready)
 	}
-	dir := strings.TrimPrefix(ready, "ready ")
+	return a, cmd, in, strings.TrimPrefix(ready, "ready ")
+}
+
+func main() {
+	exe, shots := os.Args[1], os.Args[2]
+	os.MkdirAll(shots, 0o755)
+	ranking := startRankingServer()
+	os.Setenv("AIBER_RANKING_URL", ranking.url) // the app inherits it
+	a, cmd, in, dir := launch(exe, "--bench")
 	seedHistory(filepath.Join(dir, "history.json"))
 
 	var rows []row
@@ -374,6 +379,8 @@ func main() {
 	}
 	_, err := os.Stat(dir)
 	check(os.IsNotExist(err), "the temporary folder is deleted")
+
+	checkFirstLaunch(exe, shots, check)
 
 	fmt.Println("| Phase | CPU | Budget | Render |")
 	fmt.Println("|---|---:|---:|---|")

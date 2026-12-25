@@ -13,7 +13,7 @@ Known limits and work planned for later. Nothing here is scheduled.
 - Windows: a ranking name with emoji shows boxes for them, because GDI+ has no font fallback.
 - Tips assume QWERTY letter positions (Spanish and US keyboards). Dvorak or AZERTY users get wrong finger names; reading the keyboard layout would fix it.
 - Windows: code signing. Unsigned, SmartScreen warns on browser downloads and Smart App Control (Windows 11) blocks the app. `release.yml` signs through SignPath once the project is accepted (README "Code signing policy").
-- Windows: a start-at-sign-in option, a native arm64 build (needs GDI+ calls without float arguments), winget.
+- Windows: a native arm64 build (needs GDI+ calls without float arguments), winget.
 - Windows: the panel and the settings window are drawn by hand and expose nothing to screen readers (the Mac app labels every element for VoiceOver); they need a UI Automation provider.
 - Windows: the UI is checked through the CI `windows` job (`SendInput`, screenshots and `src/windows/bench`), not on a physical Windows PC.
 - Windows: the settings window reads the contrast theme at launch, like the panel.

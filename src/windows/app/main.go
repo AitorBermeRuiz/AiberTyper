@@ -33,6 +33,7 @@ type app struct {
 	taskbarMsg uintptr
 	trayIcon   uintptr
 	trayDot    bool
+	trayTries  int // failed attempts to put the icon in the tray
 	bench      *bench
 	ranking    *rankingTab
 	// inDialog: an import or shortcut dialog is open; the shortcut and the tray wait, so the panel never covers it.
@@ -51,6 +52,7 @@ func supportDir() string {
 
 func main() {
 	benchMode := len(os.Args) > 1 && os.Args[1] == "--bench"
+	atLogin := len(os.Args) > 1 && os.Args[1] == loginFlag
 	if r, _, _ := pSetProcessDpiAwarenessContext.Call(^uintptr(3)); r == 0 { // per-monitor v2; the manifest says so too
 		user32.NewProc("SetProcessDPIAware").Call()
 	}
@@ -58,7 +60,7 @@ func main() {
 		// One instance: launching it again shows the panel of the running one.
 		_, _, err := pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(wstr("AiberTyper.SingleInstance"))))
 		if err == syscall.Errno(errorAlreadyExists) {
-			if w, _, _ := pFindWindowW.Call(uintptr(unsafe.Pointer(wstr("AiberTyperOwner"))), 0); w != 0 {
+			if w, _, _ := pFindWindowW.Call(uintptr(unsafe.Pointer(wstr("AiberTyperOwner"))), 0); w != 0 && !atLogin {
 				pPostMessageW.Call(w, wmAppShow, 0, 0)
 			}
 			return
@@ -80,6 +82,9 @@ func main() {
 		dir = a.bench.dir
 	}
 	a.settings = typer.LoadSettings(filepath.Join(dir, "settings.json"))
+	if benchMode && arg(os.Args, 2, "") != "first-launch" {
+		a.settings.Welcomed = true // a benchmark run gets no welcome
+	}
 	a.session = typer.NewSession(typer.NewHistory(filepath.Join(dir, "history.json")), filepath.Join(dir, "Colecciones"), a.settings)
 	a.createOwner()
 	a.startRanking()
@@ -89,9 +94,14 @@ func main() {
 	a.setTray(true)
 	a.armMidnight()
 	a.apply(a.settings.SavedHotKey())
+	// The first launch opens the panel with the welcome line; later ones say where the app is. A start at sign-in does
+	// neither: the welcome waits for the first time the panel opens.
+	if a.session.Welcome && !atLogin {
+		a.show()
+	}
 	if a.bench != nil {
 		a.bench.start(a)
-	} else {
+	} else if !a.session.Welcome && !atLogin {
 		a.notify("Aiber Typer está en la bandeja", fmt.Sprintf("Pulsa %s para practicar.", a.hotKey.Label()))
 	}
 
@@ -176,7 +186,12 @@ func (a *app) ownerProc(hwnd, m, wparam, lparam uintptr) uintptr {
 		a.setTray(false)
 		a.armMidnight()
 		return 0
+	case m == wmTimer && wparam == trayTimer:
+		pKillTimer.Call(a.owner, trayTimer)
+		a.setTray(true)
+		return 0
 	case m == a.taskbarMsg && m != 0:
+		a.trayTries = 0
 		a.setTray(true) // Explorer restarted
 		return 0
 	}
@@ -237,6 +252,9 @@ func focus(hwnd uintptr) {
 
 // hide takes the panel off screen; restore gives the keyboard back to the window that had it (Esc, Cerrar).
 func (a *app) hide(restore bool) {
+	if a.session.Visible {
+		a.session.EndWelcome() // every way the panel leaves the screen comes through here
+	}
 	a.session.Visible = false
 	pShowWindow.Call(a.panel.hwnd, swHide)
 	a.panel.hover = ""
@@ -309,6 +327,7 @@ func (a *app) showMenu() {
 	case cmd == cmdSettings:
 		a.showSettings()
 	case cmd == cmdQuit:
+		s.EndWelcome() // quitting must not bring it back on the next launch
 		pPostQuitMessage.Call(0)
 	case cmd >= cmdCollection && int(cmd-cmdCollection) < len(sorted):
 		s.Choose(sorted[cmd-cmdCollection])
@@ -357,10 +376,18 @@ func (a *app) setTray(add bool) {
 	d.CallbackMessage = wmAppTray
 	d.Icon = a.trayIcon
 	copy(d.Tip[:127], syscall.StringToUTF16(tip))
-	pShellNotifyIconW.Call(op, uintptr(unsafe.Pointer(&d)))
+	r, _, _ := pShellNotifyIconW.Call(op, uintptr(unsafe.Pointer(&d)))
+	// At sign-in the taskbar can be there but too busy to answer: try again a few times, or the app would have no icon.
+	if add && r == 0 && a.trayTries < 5 {
+		a.trayTries++
+		pSetTimer.Call(a.owner, trayTimer, 2000, 0)
+	}
 }
 
-const midnightTimer = 2
+const (
+	midnightTimer = 2
+	trayTimer     = 3
+)
 
 // armMidnight sets the one-shot timer that redraws the dot when the local day changes; it is re-armed when it fires.
 func (a *app) armMidnight() {
