@@ -84,7 +84,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 Aiber Typer waits in your menu bar all day, so it is built to cost almost nothing while it waits and little while you type.
 
 - **Native, no dependencies.** Swift and AppKit on macOS, Go and Win32 on Windows: no Electron, no web view, no runtime to install, no network requests except the online ranking on macOS.
-- **Small.** The macOS app is 6 MB (a 1.9 MB download, Apple silicon and Intel in one); the Windows app is a single 2.6 MB `.exe` (a 1.1 MB download).
+- **Small.** The macOS app is 6 MB (a 1.9 MB download, Apple silicon and Intel in one); the Windows app is a single 3.7 MB `.exe` (a 1.6 MB download).
 - **Nothing built until you need it.** The panel is created the first time you open it, so an app started at login is just its menu bar icon: about 12 MB.
 - **No timers at rest.** The live stats tick twice a second only while the panel is on screen and a round has started; the streak dot updates when the day changes, not on a timer.
 - **Cheap keystrokes.** A keystroke goes to a small input view of the app's own instead of a hidden text field, and the caret, the progress bar and the ghost are slid by Core Animation: about 6 ms of CPU per key on an M2.
@@ -161,7 +161,7 @@ Then press <kbd>Alt+Shift+T</kbd>. The app lives in the notification area (the t
 - Uninstall (your history and collections stay): `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.ps1))) -Uninstall`
 - To open it when you sign in, put a shortcut to `%LOCALAPPDATA%\Programs\AiberTyper\AiberTyper.exe` in `shell:startup`.
 - By hand: download `AiberTyper-<version>-windows-x64.zip` from [Releases](https://github.com/AitorBermeRuiz/AiberTyper/releases), unzip it anywhere and run `AiberTyper.exe`. It is not signed yet, so SmartScreen may warn about a file from a browser: **More info** → **Run anyway**. Smart App Control (Windows 11) blocks unsigned apps with no way to run them anyway.
-- It is a 64-bit (x64) app of about 3 MB with nothing else to install. Windows 11 on ARM runs it through its x64 emulation.
+- It is a 64-bit (x64) app of about 4 MB with nothing else to install. Windows 11 on ARM runs it through its x64 emulation.
 
 </details>
 
