@@ -29,6 +29,8 @@ type rankingTab struct {
 	// shown is the ranking board belongs to, or is loading for.
 	shown           string
 	loading, failed bool
+	// unsaved: the name could not be written to settings.json; opening the tab or editing the name tries again.
+	unsaved bool
 	// stale: a round reached the server after the board was read.
 	stale bool
 	// readAt is when the board shown was asked for: opening the tab reads it again once it is boardAge old.
@@ -38,6 +40,7 @@ type rankingTab struct {
 }
 
 const (
+	rankingTitle  = "Ranking"
 	rankingNameID = "ranking-name"
 	// boardAge: other people's rounds show up, and switching between windows does not ask the server each time.
 	boardAge = time.Minute
@@ -65,10 +68,25 @@ func (a *app) startRanking() {
 		}
 		go func() {
 			if _, err := request("POST", server+"/scores", body); err == nil {
-				a.post(func() { a.ranking.stale = true })
+				a.post(a.ranking.sent)
 			}
 		}()
 	}
+}
+
+// sent runs once the server has a new round: the ranking on screen is read again, even with an older read on its way.
+// With the tab closed it waits for the next opening.
+func (t *rankingTab) sent() {
+	t.stale = true
+	if t.onScreen() {
+		t.refresh(false)
+		t.a.settingsWin.invalidate()
+	}
+}
+
+func (t *rankingTab) onScreen() bool {
+	w := t.a.settingsWin
+	return w.hwnd != 0 && t.a.settingsPages()[w.page].title == rankingTitle
 }
 
 // posted holds the functions other goroutines hand to the main thread.
@@ -108,8 +126,24 @@ func (t *rankingTab) choice() (typer.Lang, string) {
 	return lang, pack
 }
 
+// The language and the collection are picked apart: the one not picked keeps following the session's.
+func (t *rankingTab) pickLang(lang typer.Lang) {
+	t.lang = lang
+	t.refresh(true)
+}
+
+func (t *rankingTab) pickPack(pack string) {
+	t.pack = pack
+	t.refresh(true)
+}
+
 // open runs when the tab appears and when the window becomes active again: a round may have ended meanwhile.
-func (t *rankingTab) open() { t.refresh(true) }
+func (t *rankingTab) open() {
+	t.save()
+	t.refresh(true)
+}
+
+func (t *rankingTab) save() { t.unsaved = t.a.session.SetRankingName(string(t.name.Text)) != nil }
 
 // refresh loads the ranking chosen when it is not the one shown, or a newer round is in it; opened also after a failure
 // and when the one shown is old. Typing the name passes false, so a letter never asks again.
@@ -154,7 +188,7 @@ func (t *rankingTab) refresh(opened bool) {
 // edit changes the name; every change is saved, as in the Mac app.
 func (t *rankingTab) edit(change func(*typer.NameField)) {
 	change(&t.name)
-	t.a.session.SetRankingName(string(t.name.Text))
+	t.save()
 	t.refresh(false)
 	t.a.settingsWin.invalidate()
 }
@@ -213,17 +247,17 @@ func (t *rankingTab) draw(v *view, x, y, w float32) float32 {
 	h := 10 + title.height + 2 + v.paragraph("Vacío: no participas y la app no usa la red. Cuentan las rondas de "+
 		"colecciones integradas con al menos un 95 % de precisión.", detail, x, y+12+title.height, w-fieldW-24, muted()) + 10
 	t.nameField(v, x+w-fieldW, y+h/2, fieldW)
+	if t.unsaved {
+		h += v.paragraph("No se pudo guardar el nombre: al reiniciar la app volverá el anterior. Vuelve a abrir esta pestaña para reintentarlo.",
+			detail, x, y+h, w, gNeon) + 10
+	}
 	v.rule(x, y+h, w)
 	y += h + 1
 
 	lang, pack := t.choice()
-	pick := func(lang typer.Lang, pack string) {
-		t.lang, t.pack = lang, pack
-		t.refresh(true)
-	}
 	headH := v.section("Mejores rondas", x, y)
 	v.choice("ranking-", []string{typer.ES.Label(), typer.EN.Label()}, langIndex(lang), x+w, y+headH-16, func(i int) {
-		pick([]typer.Lang{typer.ES, typer.EN}[i], pack)
+		t.pickLang([]typer.Lang{typer.ES, typer.EN}[i])
 	})
 	y += headH + 8
 
@@ -238,7 +272,7 @@ func (t *rankingTab) draw(v *view, x, y, w float32) float32 {
 			px = x
 			y += pillH + 6
 		}
-		px += v.pill("ranking-"+c.ID, c.Name, c.ID == pack, px, y+pillH/2, func() { pick(lang, c.ID) }) + 14
+		px += v.pill("ranking-"+c.ID, c.Name, c.ID == pack, px, y+pillH/2, func() { t.pickPack(c.ID) }) + 14
 	}
 	y += pillH + 12
 

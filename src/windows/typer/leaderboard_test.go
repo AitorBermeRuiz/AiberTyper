@@ -89,6 +89,26 @@ func TestRankingSession(t *testing.T) {
 	}
 }
 
+func TestRankingNameWriteFails(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "settings.json")
+	s := NewSession(NewHistory(filepath.Join(dir, "history.json")), dir, LoadSettings(path))
+	if err := s.SetRankingName("Ana"); err != nil {
+		t.Fatal(err)
+	}
+	s.settings.path = filepath.Join(path, "settings.json") // inside a file: it cannot be written
+	if s.SetRankingName("") == nil || s.InRanking() {
+		t.Error("a name that could not be emptied on disk is not reported, or still takes part")
+	}
+	if s.SetRankingName("") == nil {
+		t.Error("the same name again does not retry the write")
+	}
+	s.settings.path = path
+	if err := s.SetRankingName(""); err != nil || LoadSettings(path).RankingName != "" {
+		t.Errorf("the retry left %q on disk, %v", LoadSettings(path).RankingName, err)
+	}
+}
+
 func TestRankingNotSentWhenNotSaved(t *testing.T) {
 	s := newSession(t)
 	s.SetRankingName("Aitor")

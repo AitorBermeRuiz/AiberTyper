@@ -108,6 +108,8 @@ type Session struct {
 	Visible bool
 	// SendScore sends a round that counts to the online ranking; nil sends nothing.
 	SendScore func(RankingScore)
+	// rankingUnsaved: the last write of the ranking name failed.
+	rankingUnsaved bool
 
 	// Collection picker: a filterable list opened with Shift+Tab.
 	Picking   bool
@@ -374,11 +376,16 @@ func (s *Session) RankingName() string { return s.settings.RankingName }
 // InRanking: the user has typed a name. Without one the app makes no network request at all.
 func (s *Session) InRanking() bool { return strings.TrimSpace(s.settings.RankingName) != "" }
 
-func (s *Session) SetRankingName(name string) {
-	if name != s.settings.RankingName {
-		s.settings.RankingName = name
-		s.save()
+// SetRankingName changes the name and saves it. Unlike the other settings a failed write is reported: an emptied name
+// still in the file would take part again after a restart. Calling it again with the same name retries that write.
+func (s *Session) SetRankingName(name string) error {
+	if name == s.settings.RankingName && !s.rankingUnsaved {
+		return nil
 	}
+	s.settings.RankingName = name
+	err := s.settings.Save()
+	s.rankingUnsaved = err != nil
+	return err
 }
 
 // RankingDevice is this PC's id in the ranking, empty until the first score is sent.
