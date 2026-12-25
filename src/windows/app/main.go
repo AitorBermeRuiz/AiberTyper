@@ -130,7 +130,7 @@ func animationsOn() bool {
 	return on != 0
 }
 
-// motion tells whether the panel animates. A bench run always does: Windows Server, which CI runs on, turns the
+// motion tells whether the panel and the tip cards animate. A bench run always does: Windows Server, which CI runs on, turns the
 // animations off, and the numbers would leave out what they cost.
 func (a *app) motion() bool { return a.bench != nil || animationsOn() }
 
