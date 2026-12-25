@@ -44,11 +44,20 @@ type panel struct {
 	caretFrom, caretTo float32
 	caretAt            time.Time
 	frames             bool
-	highSurrogate      uint16
-	dirty              bool
+	// The ghost: its place in the last full frame, the frame's rows there without it (from row ghostTop on), the pixels
+	// it covers now, and whether its own timer runs. See slideGhost.
+	ghostTrack    rectF
+	ghostTop      int
+	ghostUnder    []byte
+	ghostAt       rect
+	sliding       bool
+	highSurrogate uint16
+	dirty         bool
 	// Render timing, reported and reset by the bench's "stats".
 	renderN              int
 	renderSum, renderMax time.Duration
+	slideN               int
+	slideSum             time.Duration
 }
 
 var now = time.Now
@@ -120,6 +129,9 @@ func (p *panel) render() {
 	v.draw()
 	p.hits = v.hits
 	gdip("GdipFlush", p.frame.g, 1)
+	p.ghostTrack = v.ghostTrack
+	p.keepUnderGhost()
+	p.drawGhost(start)
 	p.present()
 	p.updateTimer()
 	d := now().Sub(start)
@@ -155,6 +167,76 @@ func (p *panel) present() {
 		uintptr(unsafe.Pointer(&src)), 0, uintptr(unsafe.Pointer(&blend)), ulwAlpha)
 }
 
+// pixels is the frame's rows from top on, n bytes.
+func (p *panel) pixels(top, n int) []byte {
+	return unsafe.Slice((*byte)(unsafe.Add(p.bits, top*p.w*4)), n)
+}
+
+// keepUnderGhost copies the rows of the finished frame that the ghost moves over, still without it.
+func (p *panel) keepUnderGhost() {
+	p.ghostUnder, p.ghostAt = p.ghostUnder[:0], rect{}
+	if p.ghostTrack.W == 0 {
+		return
+	}
+	p.ghostTop = int(p.ghostTrack.Y * p.scale)
+	bottom := min(p.h, int((p.ghostTrack.Y+p.ghostTrack.H)*p.scale)+1)
+	p.ghostUnder = append(p.ghostUnder, p.pixels(p.ghostTop, (bottom-p.ghostTop)*p.w*4)...)
+}
+
+// drawGhost draws the ghost on the frame where the recent pace would be at t. Without animations it stands where Ghost
+// says and moves on the 500 ms stats tick.
+func (p *panel) drawGhost(t time.Time) {
+	place := p.app.session.GhostSliding
+	if !p.app.motion() {
+		place = p.app.session.Ghost
+	}
+	ghost, ok := place(t)
+	if !ok || len(p.ghostUnder) == 0 {
+		return
+	}
+	x := p.ghostTrack.X + (p.ghostTrack.W-2)*float32(ghost)
+	p.frame.fillRound(x, p.ghostTrack.Y, 2, p.ghostTrack.H, 1, gFg.times(0.5))
+	gdip("GdipFlush", p.frame.g, 1)
+	rows := len(p.ghostUnder) / (p.w * 4)
+	p.ghostAt = rect{int32(x * p.scale), int32(p.ghostTop), int32((x+2)*p.scale) + 1, int32(p.ghostTop + rows)}
+}
+
+// slideGhost moves the ghost alone: it puts back the pixels it covered, draws it at its new place and gives the window
+// only the pixels in between. The Mac app leaves the slide to the window server; a full frame for each step would cost
+// about twenty times this.
+func (p *panel) slideGhost() {
+	if p.dirty || len(p.ghostUnder) == 0 {
+		return // a full frame is on its way, or the screen has no ghost
+	}
+	start := now()
+	old := p.ghostAt
+	from, n := int(old.Left)*4, int(old.Right-old.Left)*4
+	frame := p.pixels(p.ghostTop, len(p.ghostUnder))
+	for row := 0; row < len(frame); row += p.w * 4 {
+		copy(frame[row+from:row+from+n], p.ghostUnder[row+from:])
+	}
+	p.drawGhost(start)
+	changed := p.ghostAt
+	if n > 0 {
+		changed.Left, changed.Right = min(old.Left, changed.Left), max(old.Right, changed.Right)
+	}
+	p.presentPart(changed)
+	p.slideN++
+	p.slideSum += now().Sub(start)
+}
+
+// presentPart puts only the pixels in r of the frame on screen.
+func (p *panel) presentPart(r rect) {
+	sz := size{int32(p.w), int32(p.h)}
+	src := point{}
+	blend := blendFunction{AlphaFormat: 1, SourceConstantAlpha: 255} // AC_SRC_ALPHA
+	info := updateLayeredWindowInfo{SizeOf: &sz, SrcDC: p.dc, Src: &src, Blend: &blend, Flags: ulwAlpha, Dirty: &r}
+	info.Size = uint32(unsafe.Sizeof(info))
+	if ok, _, _ := pUpdateLayeredWindowIndirect.Call(p.hwnd, uintptr(unsafe.Pointer(&info))); ok == 0 {
+		p.present()
+	}
+}
+
 // center places the window on the monitor under the mouse, a little above the middle like NSWindow.center().
 func (p *panel) center() {
 	var pt point
@@ -174,6 +256,9 @@ const (
 	caretMove    = 80 * time.Millisecond
 	resultMotion = 1200 * time.Millisecond
 )
+
+// ghostTimer is the timer of slideGhost; every other one draws a full frame.
+const ghostTimer = 3
 
 // track starts the animations a change calls for: the results appearing, the progress bar moving to a new width.
 // With client-area animations off in Windows, everything shows at once.
@@ -239,7 +324,7 @@ func (p *panel) settle() {
 }
 
 // updateTimer ticks twice a second only while the stats can change on screen: visible, round started, not finished.
-// A second timer draws frames only while an animation runs.
+// A second timer draws frames only while an animation runs, and a third one slides the ghost until it reaches the end.
 func (p *panel) updateTimer() {
 	s := p.app.session
 	t := now()
@@ -252,6 +337,15 @@ func (p *panel) updateTimer() {
 		pKillTimer.Call(p.hwnd, 1)
 	}
 	p.timer = want
+	ghost, shown := s.GhostSliding(t)
+	sliding := want && shown && ghost < 1 && p.app.motion()
+	switch {
+	case sliding && !p.sliding:
+		pSetTimer.Call(p.hwnd, ghostTimer, 30, 0) // two ticks of the system clock: 32 steps a second, under a pixel each
+	case !sliding && p.sliding:
+		pKillTimer.Call(p.hwnd, ghostTimer)
+	}
+	p.sliding = sliding
 	frames := s.Visible && (p.resultAge(t) < resultMotion || p.barFrom != p.barTo && t.Sub(p.barAt) < barMove ||
 		p.caretFrom != p.caretTo && t.Sub(p.caretAt) < caretMove)
 	switch {
@@ -293,7 +387,11 @@ func (p *panel) wndProc(hwnd, m, wparam, lparam uintptr) uintptr {
 		}
 		return 0
 	case wmTimer:
-		p.render()
+		if wparam == ghostTimer {
+			p.slideGhost()
+		} else {
+			p.render()
+		}
 		return 0
 	case wmNCHitTest:
 		if _, ok := p.hitAt(lparam, true); ok {

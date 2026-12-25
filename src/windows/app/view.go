@@ -151,6 +151,9 @@ type view struct {
 	// progress bar drawn, which moves to the typed fraction.
 	age time.Duration
 	bar float32
+	// ghostTrack is where typing laid out the ghost: the progress bar's width, as high as the ghost. Empty without a bar.
+	// The panel draws the ghost over the finished frame, because it moves between frames.
+	ghostTrack rectF
 	// caret is the column of the sliding caret on the cursor's line, which moves to the cursor's column.
 	caret float32
 }
@@ -497,10 +500,7 @@ func (v *view) typing() float32 {
 		v.c.fillRoundBrush(v.ox+pad, v.oy+y, fw, 4, 2, b)
 		deleteBrush(b)
 	}
-	// The ghost: where the recent pace would be, moved on the 500 ms stats tick.
-	if ghost, ok := s.Ghost(now()); ok {
-		v.fillRound(pad+(barW-2)*float32(ghost), y-4, 2, 12, 1, gFg.times(0.5))
-	}
+	v.ghostTrack = rectF{v.ox + pad, v.oy + y - 4, barW, 12}
 	y += 4 + gap
 
 	// Footer: key hints on the left, the round actions on the right.
@@ -807,8 +807,24 @@ func (v *view) results(r typer.RoundResult) float32 {
 	v.cell(fmt.Sprint(s.Round.Errors), "errores", 30, gNeon, gx+colW+40, gy+cellH+22)
 	y += topH + gap
 
-	if wpms := s.RecentWPMs(); len(wpms) > 1 {
-		y = v.historyChart(wpms, pad, y, contentW) + gap
+	// History and this round's curve share one row; either takes it alone when the other has nothing to show.
+	wpms, speeds := s.RecentWPMs(), s.Round.Speeds()
+	wpms = wpms[max(0, len(wpms)-15):]
+	if history, curve := len(wpms) > 1, len(speeds) > 1; history || curve {
+		v.fillRound(pad, y, contentW, 1, 0, border())
+		y += 14
+		w := contentW
+		if history && curve {
+			w = (contentW - 28) / 2
+		}
+		bottom := y
+		if history {
+			bottom = v.historyChart(wpms, curve, pad, y, w)
+		}
+		if curve {
+			bottom = max(bottom, v.roundCurve(speeds, r.Seconds, contentW+pad-w, y, w))
+		}
+		y = bottom + gap
 	}
 
 	// The coach's line: the key or pair this round took off the weak list, or else the first tip.
@@ -865,13 +881,15 @@ func (v *view) streakAndGoal(x, cy, maxW float32) {
 	}
 }
 
-// historyChart draws bars for recent rounds; the last one (this round) is highlighted.
-func (v *view) historyChart(wpms []float64, x, y, w float32) float32 {
-	v.fillRound(x, y, w, 1, 0, border())
-	y += 14
+// historyChart draws bars for recent rounds; the last one (this round) is highlighted. Beside the round's curve it has
+// half the row and the bars narrow to fit it.
+func (v *view) historyChart(wpms []float64, beside bool, x, y, w float32) float32 {
 	v.text("HISTORIAL", label(), x, y, gPink)
 	f := ui(12, regular)
 	caption := fmt.Sprintf("últimas %d rondas", len(wpms))
+	if beside {
+		caption = fmt.Sprintf("%d rondas", len(wpms))
+	}
 	v.text(caption, f, x+w-v.width(caption, f), y+(label().height-f.height)/2, muted())
 	y += label().height + 10
 	top, low := wpms[0], wpms[0]
@@ -879,21 +897,84 @@ func (v *view) historyChart(wpms []float64, x, y, w float32) float32 {
 		top, low = max(top, w), min(low, w)
 	}
 	low *= 0.7
+	barW := min(22, (w-5*float32(len(wpms)-1))/float32(len(wpms)))
 	for i, wpm := range wpms {
 		h := float32(48)
 		if top > low {
 			h = float32(6 + 42*(wpm-low)/(top-low))
 		}
-		bx, by := x+float32(i)*(22+5), y+48-h
+		bx, by := x+float32(i)*(barW+5), y+48-h
 		if i < len(wpms)-1 {
-			v.fillRound(bx, by, 22, h, 3, gPink.times(0.3))
+			v.fillRound(bx, by, barW, h, 3, gPink.times(0.3))
 		} else if !v.dry {
 			b := linear(pointF{0, v.oy + by - 1}, pointF{0, v.oy + by + h + 1}, gPink, gNeon)
-			v.c.fillRoundBrush(v.ox+bx, v.oy+by, 22, h, 3, b)
+			v.c.fillRoundBrush(v.ox+bx, v.oy+by, barW, h, 3, b)
 			deleteBrush(b)
 		}
 	}
 	return y + 48
+}
+
+// roundCurve draws this round's speed per window (Round.Speeds) with its mean, the slowest window and the consistency.
+func (v *view) roundCurve(speeds []float64, seconds float64, x, y, w float32) float32 {
+	const plot, height = 46, 62 // the 16 under the plot hold the labels
+	v.text("ESTA RONDA", label(), x, y, gPink)
+	if consistency, ok := v.s.Round.Consistency(); ok {
+		caption, value := "Regularidad: ", fmt.Sprintf("%d%%", int(math.Round(consistency*100)))
+		f, strong := ui(12, regular), ui(12, semibold)
+		vx, ty := x+w-v.width(value, strong), y+(label().height-f.height)/2
+		v.text(value, strong, vx, ty, gFg)
+		v.text(caption, f, vx-v.width(caption, f), ty, muted())
+	}
+	y += label().height + 10
+
+	// The plot spans the slowest to the fastest window, and its points span the round.
+	lo, hi, dip := speeds[0], speeds[0], 0
+	for i, s := range speeds {
+		if s < lo {
+			lo, dip = s, i
+		}
+		hi = max(hi, s)
+	}
+	share := func(i int) float64 { return float64(i) / float64(len(speeds)-1) }
+	py := func(s float64) float32 {
+		if hi == lo {
+			return y + 2 + (plot-2)/2
+		}
+		return y + 2 + float32(1-(s-lo)/(hi-lo))*(plot-2)
+	}
+	dipX := x + float32(share(dip))*w
+	if !v.dry {
+		points := make([]pointF, len(speeds))
+		for i, s := range speeds {
+			points[i] = pointF{v.ox + x + float32(share(i))*w, v.oy + py(s)}
+		}
+		left, right, bottom := v.ox+x, v.ox+x+w, v.oy+y+plot
+		// The gradient starts a little above the area: GDI+ repeats it past its ends.
+		b := linear(pointF{0, v.oy + y - 1}, pointF{0, bottom + 1}, gPink.times(0.32), gPink.times(0))
+		v.c.fillPolygon(append(append([]pointF{}, points...), pointF{right, bottom}, pointF{left, bottom}), b)
+		deleteBrush(b)
+		mean := v.oy + py(typer.Mean(speeds))
+		v.c.lines([]pointF{{left, mean}, {right, mean}}, 1, opaque|0x7C5E66, 3, 4)
+		v.c.lines(points, 2, gPink)
+		v.fillRound(dipX-3.5, py(lo)-3.5, 7, 7, 3.5, gNeon)
+	}
+
+	// The dip's label stays inside the chart and hides an end label it would cover.
+	f := mono(10, false)
+	ty := y + height - f.height
+	text := fmt.Sprintf("%d s · %d ppm", int(math.Round(share(dip)*seconds)), int(math.Round(lo)))
+	first, last := "0 s", fmt.Sprintf("%d s", int(math.Round(seconds)))
+	tw := v.width(text, f)
+	tx := min(max(dipX-tw/2, x), x+w-tw)
+	v.text(text, f, tx, ty, gNeon)
+	if tx > x+v.width(first, f)+6 {
+		v.text(first, f, x, ty, muted())
+	}
+	if lx := x + w - v.width(last, f); tx+tw < lx-6 {
+		v.text(last, f, lx, ty, muted())
+	}
+	return y + height
 }
 
 // burst draws the record's particles around (cx, cy) at t, from 0 to 1, fading out as they fly: Burst in TyperView.
