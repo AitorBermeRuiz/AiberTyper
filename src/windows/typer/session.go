@@ -119,7 +119,7 @@ type Advice struct{ Heading, Text string }
 func NewSession(history *History, folder string, settings *Settings) *Session {
 	s := &Session{Collections: BuiltIn, Favorites: map[string]bool{}, Folder: folder, history: history, settings: settings, Lang: ES}
 	s.statsPath = filepath.Join(filepath.Dir(history.Path), "stats.json")
-	s.Stats = LoadKeyStats(s.statsPath)
+	s.Stats, _ = LoadKeyStats(s.statsPath) // read again when a round ends
 	for _, id := range settings.Favorites {
 		s.Favorites[id] = true
 	}
@@ -317,6 +317,12 @@ func (s *Session) Type(text string, now time.Time) {
 			}
 		}
 	}
+	// Read again first, like History.Add: another instance may have learned a round, or the user copied a file in. A file
+	// that cannot be read now is left alone, and this round is learned in memory only.
+	saved, unreadable := LoadKeyStats(s.statsPath)
+	if unreadable == nil {
+		s.Stats = saved
+	}
 	before := s.Stats.tallies()
 	s.Stats.Learn(s.Round.Strokes())
 	if progress := s.Stats.Progress(&before); progress != "" {
@@ -324,8 +330,9 @@ func (s *Session) Type(text string, now time.Time) {
 	} else if tips := s.Stats.Tips(); len(tips) > 0 {
 		s.Coach = Advice{"Consejo", tips[0]}
 	}
-	// shortcut: the last instance to finish a round wins, re-read and merge like History.Add if two instances ever matter.
-	s.Stats.Save(s.statsPath) // like the Mac app, a failed write is not reported
+	if unreadable == nil {
+		s.Stats.Save(s.statsPath) // like the Mac app, a failed write is not reported
+	}
 	s.Result = &result
 }
 
