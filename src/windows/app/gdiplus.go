@@ -35,6 +35,7 @@ func gdipAvailable(name string) bool { return gdiplus.NewProc(name).Find() == ni
 const (
 	pixelFormat32bppARGB  = 0x26200A
 	pixelFormat32bppPARGB = 0xE200B
+	unitWorld             = 0 // for pens: a width in unitPixel ignores the canvas scale
 	unitPixel             = 2
 	fontRegular           = 0
 	fontBold              = 1
@@ -168,7 +169,7 @@ func (c *canvas) strokeRound(x, y, w, h, r, width float32, col color) {
 	}
 	p := roundRect(x+width/2, y+width/2, w-width, h-width, r-width/2)
 	var pen uintptr
-	gdip("GdipCreatePen1", uintptr(col), f32(width), unitPixel, uintptr(unsafe.Pointer(&pen)))
+	gdip("GdipCreatePen1", uintptr(col), f32(width), unitWorld, uintptr(unsafe.Pointer(&pen)))
 	gdip("GdipDrawPath", c.g, pen, p)
 	gdip("GdipDeletePen", pen)
 	deletePath(p)
@@ -177,7 +178,7 @@ func (c *canvas) strokeRound(x, y, w, h, r, width float32, col color) {
 // lines draws connected lines with round ends and corners, or with butt ends and the dash and gap lengths, in line widths.
 func (c *canvas) lines(points []pointF, width float32, col color, dash ...float32) {
 	var pen uintptr
-	gdip("GdipCreatePen1", uintptr(col), f32(width), unitPixel, uintptr(unsafe.Pointer(&pen)))
+	gdip("GdipCreatePen1", uintptr(col), f32(width), unitWorld, uintptr(unsafe.Pointer(&pen)))
 	if len(dash) > 0 {
 		gdip("GdipSetPenDashArray", pen, uintptr(unsafe.Pointer(&dash[0])), uintptr(len(dash)))
 	} else {
