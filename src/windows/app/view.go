@@ -811,6 +811,13 @@ func (v *view) results(r typer.RoundResult) float32 {
 		y = v.historyChart(wpms, pad, y, contentW) + gap
 	}
 
+	// The coach's line: the key or pair this round took off the weak list, or else the first tip.
+	if s.Coach.Text != "" {
+		v.text(strings.ToUpper(s.Coach.Heading), label(), pad, y, gPink)
+		y += label().height + 6
+		y += v.paragraph(s.Coach.Text, ui(13, regular), pad, y, contentW, gFg) + gap
+	}
+
 	// The note gets its own line above the row, which holds the streak and the daily goal.
 	if s.Note != "" {
 		y += v.paragraph(s.Note, ui(12, regular), pad, y, contentW, gNeon) + gap
