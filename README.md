@@ -56,7 +56,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 - **Quotes worth typing.** Six built-in collections in Spanish and English, every themed quote with its source.
 - **Your history.** Each finished round is saved locally; the results screen shows whether the round is a record in its language, how you compare to your average, your last 15 rounds, the round's speed over time with its consistency (`Regularidad: 82%`) and any achievement it earned.
 - **A daily habit.** The results show your streak of days in a row and today's rounds against a goal of 3, and a dot on the menu bar or tray icon reminds you while today has no round yet.
-- **Learns your weak keys.** The app counts which keys and key pairs you miss or hesitate on, tells you why in a short tip, tells you when one stops being weak, and picks quotes that practise them. On macOS it also shows your misses by finger and hand.
+- **Learns your weak keys.** The app counts which keys and key pairs you miss or hesitate on, tells you why in a short tip, tells you when one stops being weak, and picks quotes that practise them. It also shows your misses by finger and hand.
 - **Bring your own texts.** Import any JSON collection and star your favorites.
 - **Online ranking (macOS).** From your first round, your best round in each language and built-in collection joins a public ranking under a random name such as `RandomUser-3F9A1C2B`. Change it in **Ajustes → Ranking**; the new name shows up with your next round that counts. No account: the app sends the name and a random id of this Mac. Empty the name and nothing leaves your computer.
 
@@ -75,7 +75,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 </tr>
 <tr>
 <td align="center"><sub><strong>Learn.</strong> A tip on what you miss most, under the results.</sub></td>
-<td align="center"><sub><strong>Analyze.</strong> Your miss rate on each letter key, and why (macOS).</sub></td>
+<td align="center"><sub><strong>Analyze.</strong> Your miss rate on each letter key, and why.</sub></td>
 </tr>
 </table>
 
@@ -254,6 +254,8 @@ Files live in `~/Library/Application Support/AiberTyper/Colecciones`. In **Ajust
 
 - **Importar…** (also in the picker) first explains the format (with a "No volver a mostrar este mensaje nunca más" checkbox), then checks the files you pick and copies the valid ones into that folder. An existing file with the same name is moved to the Trash before the new one is written; re-importing a file from the folder itself is safe.
 - **Abrir carpeta** opens the folder, to edit or delete files by hand. Changes show up the next time you open the picker or Ajustes.
+
+<img width="100%" alt="The settings window on Windows, its four tabs side by side: Ajustes with the shortcut, the language and the options; Colecciones with the collections and their stars; Historial with the streak, the activity calendar and the achievements; Análisis with the key heat map, the fingers and a tip" src="docs/assets/windows-settings.png" />
 
 **Ajustes → Ajustes** also holds the language, the "Mostrar tu marca en la barra de progreso" checkbox (the ghost, under **Panel**), the "Cursor que se desliza" checkbox (under **Panel**: the caret slides from one letter to the next instead of jumping, never with Reduce Motion or, on Windows, with animation effects off), the "Abrir al iniciar sesión" checkbox (macOS; under **Inicio**, read from System Settings every time the tab opens) and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your current and best streak and an activity calendar of the last weeks (one cell per day, darker the more rounds; hover or click a day to see how many), then under **Logros** every achievement, the earned ones with the date of the round that earned them and the rest dimmed with their rule, then under **Velocidad** your average, the record of each language you have practised, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key (or, with **Velocidad** next to **Teclas**, how much slower or faster than your mean each one is), each finger (eight bars, thumbs left out) and each hand, and your tips; **Ajustes → Ranking** (macOS) holds the name you take part with (empty: you do not take part) and shows the top 20 of the language and collection you pick, your row in pink.
 

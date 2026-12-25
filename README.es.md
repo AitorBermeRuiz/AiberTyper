@@ -56,7 +56,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 - **Citas que merece la pena escribir.** Seis colecciones incluidas, en español e inglés, y cada cita temática con su fuente.
 - **Tu historial.** Cada ronda terminada se guarda en tu Mac; la pantalla de resultados muestra si la ronda es un récord en su idioma, cómo vas frente a tu media, tus últimas 15 rondas, la velocidad de la ronda a lo largo del tiempo con su regularidad (`Regularidad: 82%`) y los logros que haya ganado.
 - **Un hábito diario.** Los resultados muestran tu racha de días seguidos y las rondas de hoy frente a un objetivo de 3, y un punto en el icono de la barra de menús o de la bandeja te lo recuerda mientras hoy no tengas ninguna ronda.
-- **Aprende tus teclas débiles.** La app cuenta en qué teclas y pares de teclas fallas o dudas, te dice por qué en un consejo corto, te avisa cuando una deja de ser débil y elige citas que las practican. En macOS también muestra tus fallos por dedo y por mano.
+- **Aprende tus teclas débiles.** La app cuenta en qué teclas y pares de teclas fallas o dudas, te dice por qué en un consejo corto, te avisa cuando una deja de ser débil y elige citas que las practican. También muestra tus fallos por dedo y por mano.
 - **Tus propios textos.** Importa cualquier colección en JSON y marca tus favoritas.
 - **Ranking en línea (macOS).** Desde tu primera ronda, tu mejor ronda en cada idioma y colección integrada entra en un ranking público con un nombre aleatorio como `RandomUser-3F9A1C2B`. Cámbialo en **Ajustes → Ranking**; el nombre nuevo aparece con tu siguiente ronda que cuente. Sin cuenta: la app envía el nombre y un identificador aleatorio de este Mac. Vacía el nombre y nada sale de tu ordenador.
 
@@ -75,7 +75,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 </tr>
 <tr>
 <td align="center"><sub><strong>Aprende.</strong> Un consejo sobre lo que más fallas, bajo los resultados.</sub></td>
-<td align="center"><sub><strong>Analiza.</strong> Cuánto fallas cada tecla de letra y por qué (macOS).</sub></td>
+<td align="center"><sub><strong>Analiza.</strong> Cuánto fallas cada tecla de letra y por qué.</sub></td>
 </tr>
 </table>
 
@@ -254,6 +254,8 @@ Los archivos viven en `~/Library/Application Support/AiberTyper/Colecciones`. En
 
 - **Importar…** (también en el selector) explica primero el formato (con la casilla "No volver a mostrar este mensaje nunca más"), luego comprueba los archivos que elijas y copia los válidos en esa carpeta. Si ya existe un archivo con el mismo nombre, se mueve a la Papelera antes de escribir el nuevo; reimportar un archivo de la propia carpeta es seguro.
 - **Abrir carpeta** abre la carpeta para editar o borrar archivos a mano. Los cambios aparecen la próxima vez que abras el selector o Ajustes.
+
+<img width="100%" alt="La ventana de ajustes en Windows, con sus cuatro pestañas una al lado de otra: Ajustes con el atajo, el idioma y las opciones; Colecciones con las colecciones y sus estrellas; Historial con la racha, el calendario de actividad y los logros; Análisis con el mapa de calor de las teclas, los dedos y un consejo" src="docs/assets/windows-settings.png" />
 
 **Ajustes → Ajustes** también tiene el idioma, la casilla "Mostrar tu marca en la barra de progreso" (bajo **Panel**), la casilla "Cursor que se desliza" (bajo **Panel**: el cursor se desliza de una letra a la siguiente en lugar de saltar, nunca con Reducir movimiento o, en Windows, con los efectos de animación desactivados), la casilla "Abrir al iniciar sesión" (macOS; bajo **Inicio**, leída de Ajustes del Sistema cada vez que se abre la pestaña) y la casilla "Mostrar el formato al importar"; **Ajustes → Historial** muestra tu racha actual y tu mejor racha y un calendario de actividad de las últimas semanas (una celda por día, más intensa cuantas más rondas; pasa el puntero o haz clic en un día para ver cuántas), luego, bajo **Logros**, todos los logros, los ganados con la fecha de la ronda que los ganó y el resto atenuados con su regla, y después, bajo **Velocidad**, tu media, el récord de cada idioma que hayas practicado, la precisión media, las últimas 20 rondas (haz clic en una barra para ver la velocidad, la precisión y el tiempo de esa ronda) y las más recientes; **Ajustes → Análisis** muestra cuánto fallas cada tecla de letra (o, con **Velocidad** junto a **Teclas**, cuánto más lenta o más rápida que tu media es cada una), cada dedo (ocho barras, sin los pulgares) y cada mano, y tus consejos; **Ajustes → Ranking** (macOS) tiene el nombre con el que participas (vacío: no participas) y muestra los 20 primeros del idioma y la colección que elijas, con tu fila en rosa.
 
