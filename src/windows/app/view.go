@@ -550,7 +550,7 @@ func (v *view) textLines(x, y float32) float32 {
 	v.layout.lines = map[int]rectF{}
 	draw := func(i int, dimmed bool) {
 		if !dimmed {
-			v.layout.lines[i] = rectF{v.ox + x - 4, v.oy + y - 2, cardWidth - 2*x + 8, f.height + 4}
+			v.layout.lines[i] = rectF{v.ox + x - lineMargin, v.oy + y - 2, cardWidth - 2*x + 2*lineMargin, f.height + 4}
 		}
 		if !v.skip(x-6, y-6, cardWidth-2*x+12, f.height+12) {
 			v.line(target, typed, lines[i], x, y, dimmed)
@@ -573,11 +573,18 @@ func (v *view) textLines(x, y float32) float32 {
 	return y - 8
 }
 
-// line draws one wrapped line: correct text bright, mistakes in crimson, the cursor as a pink block, the rest muted.
 // blurredLines keeps the dimmed lines already blurred: they change only when the focus moves to another line, while
 // each keystroke and stats tick redraws the whole frame.
 var blurredLines = map[string]uintptr{}
 
+func dropBlurredLines() {
+	for k, bmp := range blurredLines {
+		gdip("GdipDisposeImage", bmp)
+		delete(blurredLines, k)
+	}
+}
+
+// line draws one wrapped line: correct text bright, mistakes in crimson, the cursor as a pink block, the rest muted.
 func (v *view) line(target, typed []rune, span typer.Span, x, y float32, dimmed bool) {
 	f := mono(textSize, false)
 	opacity := 1.0
@@ -609,6 +616,9 @@ func (v *view) line(target, typed []rune, span typer.Span, x, y float32, dimmed 
 	for _, run := range runs {
 		rx := ox + float32(run.Span.Lo-span.Lo)*f.advance
 		rw := float32(run.Span.Hi-run.Span.Lo) * f.advance
+		if !dimmed && v.skip(rx-v.ox-f.advance, y, rw+2*f.advance, f.height) { // a cell more: a long run drifts from the grid
+			continue
+		}
 		var fg color
 		switch run.Mark {
 		case typer.Correct:
@@ -631,10 +641,7 @@ func (v *view) line(target, typed []rune, span typer.Span, x, y float32, dimmed 
 		gdip("GdipDeleteGraphics", tmp.g)
 		v.c.image(tmp.bmp, v.ox+x-margin, v.oy+y-margin, pw, ph)
 		if len(blurredLines) >= 4 { // the line before and after the focus, at one or two scales
-			for k, bmp := range blurredLines {
-				gdip("GdipDisposeImage", bmp)
-				delete(blurredLines, k)
-			}
+			dropBlurredLines()
 		}
 		blurredLines[key] = tmp.bmp
 	}
@@ -742,9 +749,9 @@ func (v *view) picker() float32 {
 	return y + rowH + pad
 }
 
-// heroNumber is the WPM of the results as it counts up from 0 (0.6 s).
+// heroNumber is the WPM of the results as it counts up from 0.
 func heroNumber(r *typer.RoundResult, age time.Duration) string {
-	return strconv.Itoa(int(math.Round(r.WPM * easeOut(float64(age)/float64(600*time.Millisecond)))))
+	return strconv.Itoa(int(math.Round(r.WPM * easeOut(float64(age)/float64(countUp)))))
 }
 
 // heroArea is where the results move: the WPM in font big at (x, y) and, on a record, the burst around it and the tag

@@ -3,6 +3,7 @@
 package main
 
 import (
+	"runtime/debug"
 	"syscall"
 	"time"
 	"unicode/utf16"
@@ -53,6 +54,7 @@ type panel struct {
 	slideEvery    uintptr
 	motion        bool // the last full frame was drawn with animations on
 	last          shown
+	noBitmap      uintptr // what dc holds while there is no frame
 	highSurrogate uint16
 	dirty         bool
 	// Render timing, reported and reset by the bench's "stats".
@@ -113,7 +115,9 @@ func (p *panel) render() {
 	v := &view{c: p.frame, app: p.app, s: s, ox: shadowMargin, oy: shadowMargin, hover: p.hover, pressed: p.pressed, at: start,
 		age: p.resultAge(start), bar: p.barShown(start), caret: p.caretShown(start)}
 	areas, partial := p.changes(p.screenKey(start, p.w, p.h), v)
+	settled := v.age >= resultMotion || !s.IsRecord && v.age >= countUp // only a record moves on after the count
 	if partial && len(areas) == 0 {
+		p.last.settled = settled
 		p.updateTimer()
 		return
 	}
@@ -141,7 +145,7 @@ func (p *panel) render() {
 	p.keepUnderGhost()
 	p.drawGhost(start)
 	p.last = shown{key: p.screenKey(start, p.w, p.h), valid: true, typed: append(p.last.typed[:0], s.Round.Typed()...), caret: v.caret, bar: v.bar,
-		settled: v.age >= resultMotion, layout: v.layout}
+		settled: settled, layout: v.layout}
 	if s.Result != nil {
 		p.last.number = heroNumber(s.Result, v.age)
 	} else {
@@ -205,13 +209,30 @@ func (p *panel) resize(w, h int) {
 	old := p.dib
 	var bits unsafe.Pointer
 	p.dib, bits = dibSection(p.dc, w, h)
-	pSelectObject.Call(p.dc, p.dib)
+	before, _, _ := pSelectObject.Call(p.dc, p.dib)
 	if old != 0 {
 		pDeleteObject.Call(old) // only once deselected: DeleteObject refuses a bitmap selected into a DC
+	} else {
+		p.noBitmap = before
 	}
 	p.bits, p.w, p.h = bits, w, h
 	p.frame = newCanvas(newBitmap(w, h, pixelFormat32bppPARGB, bits), p.scale)
 	p.background = nil
+}
+
+// release gives back the frame and what it is made from while the panel is hidden, which is nearly always: about 3 MB,
+// four times that on a monitor at 200 %. The next render makes them again.
+func (p *panel) release() {
+	if p.frame == nil {
+		return
+	}
+	p.frame.close()
+	pSelectObject.Call(p.dc, p.noBitmap)
+	pDeleteObject.Call(p.dib)
+	p.frame, p.dib, p.bits, p.w, p.h = nil, 0, nil, 0, 0
+	p.background, p.ghostUnder, p.last = nil, nil, shown{}
+	dropBlurredLines()
+	debug.FreeOSMemory()
 }
 
 func (p *panel) present() {
@@ -310,6 +331,7 @@ func (p *panel) center() {
 const (
 	barMove      = 80 * time.Millisecond
 	caretMove    = 80 * time.Millisecond
+	countUp      = 600 * time.Millisecond
 	resultMotion = 1200 * time.Millisecond
 )
 
@@ -341,11 +363,9 @@ func (p *panel) track(t time.Time) {
 	// The caret slides along its line and jumps to another line (which is also when the line window scrolls).
 	line, column := -1, float32(0)
 	if s.Result == nil {
-		cursor := len(s.Round.Typed())
-		for _, l := range wrapped(s.Round.Target) {
-			if l.Lo <= cursor && cursor < l.Hi {
-				line, column = l.Lo, float32(cursor-l.Lo)
-			}
+		cursor, lines := len(s.Round.Typed()), wrapped(s.Round.Target)
+		if i := lineAt(lines, cursor); i >= 0 {
+			line, column = lines[i].Lo, float32(cursor-lines[i].Lo)
 		}
 	}
 	if line != p.caretLine || column != p.caretTo {
@@ -359,7 +379,7 @@ func (p *panel) track(t time.Time) {
 
 // caretShown is the column of the sliding caret at t.
 func (p *panel) caretShown(t time.Time) float32 {
-	return p.caretFrom + (p.caretTo-p.caretFrom)*float32(easeOut(float64(t.Sub(p.caretAt))/float64(caretMove)))
+	return p.slide(p.caretFrom, p.caretTo, float64(t.Sub(p.caretAt))/float64(caretMove), mono(textSize, false).advance)
 }
 
 // resultAge is how long the results have been on screen; a still result is past every animation.
@@ -372,7 +392,17 @@ func (p *panel) resultAge(t time.Time) time.Duration {
 
 // barShown is the fraction of the progress bar filled at t.
 func (p *panel) barShown(t time.Time) float32 {
-	return p.barFrom + (p.barTo-p.barFrom)*float32(easeOut(float64(t.Sub(p.barAt))/float64(barMove)))
+	return p.slide(p.barFrom, p.barTo, float64(t.Sub(p.barAt))/float64(barMove), cardWidth-2*28)
+}
+
+// slide is the place at x (0 to 1) of a move from one value to another, a unit being that many DIPs wide. It arrives as
+// soon as less than a fifth of a pixel is left: the last steps of the curve would cost whole frames to show nothing.
+func (p *panel) slide(from, to float32, x float64, unit float32) float32 {
+	left := (to - from) * float32(1-easeOut(x))
+	if max(left, -left)*unit*p.scale < 0.2 {
+		return to
+	}
+	return to - left
 }
 
 // settle ends every animation at once (bench screenshots show the final frame).
@@ -409,8 +439,7 @@ func (p *panel) updateTimer() {
 		pKillTimer.Call(p.hwnd, ghostTimer)
 	}
 	p.slideEvery = every
-	frames := s.Visible && (p.resultAge(t) < resultMotion || p.barFrom != p.barTo && t.Sub(p.barAt) < barMove ||
-		p.caretFrom != p.caretTo && t.Sub(p.caretAt) < caretMove)
+	frames := s.Visible && !(p.last.settled && p.last.bar == p.barTo && p.last.caret == p.caretTo)
 	switch {
 	case frames && !p.frames:
 		pSetTimer.Call(p.hwnd, 2, 15, 0)

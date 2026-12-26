@@ -14,7 +14,7 @@ import (
 // Every frame drawn by areas is, pixel by pixel, the whole frame of the same moment: a round with mistakes and
 // corrections, its caret, stats, bar and ghost, and the results of a record and of a round that is not one.
 func TestPartialFrames(t *testing.T) {
-	for _, scale := range []float32{1, 1.5} {
+	for _, scale := range []float32{1, 1.25, 2} {
 		testPartialFrames(t, scale)
 	}
 }

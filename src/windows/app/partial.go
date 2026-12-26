@@ -88,8 +88,9 @@ func (p *panel) changes(key screenKey, v *view) ([]rect, bool) {
 		return areas, true
 	}
 	typed := v.s.Round.Typed()
-	if !slices.Equal(typed, last.typed) || v.caret != last.caret {
-		// From the first character that differs to the cursor of either frame.
+	if !slices.Equal(typed, last.typed) {
+		// The lines from the first character that differs to the cursor of either frame. Whole: the text after the cursor
+		// is drawn from there on, and from another start its letters move a hair.
 		lo := 0
 		for lo < min(len(typed), len(last.typed)) && typed[lo] == last.typed[lo] {
 			lo++
@@ -99,10 +100,17 @@ func (p *panel) changes(key screenKey, v *view) ([]rect, bool) {
 			if line.Lo <= hi && lo < line.Hi {
 				if r, ok := last.layout.lines[i]; ok {
 					add(r)
-				} else if lo < line.Hi && line.Lo <= lo {
+				} else if line.Lo <= lo {
 					return nil, false // a change on a line that is out of sight
 				}
 			}
+		}
+	} else if v.caret != last.caret {
+		// Only the pixels the caret leaves and takes.
+		if r, ok := last.layout.lines[lineAt(wrapped(v.s.Round.Target), len(typed))]; ok {
+			from, to := min(v.caret, last.caret), max(v.caret, last.caret)+1
+			advance := mono(textSize, false).advance
+			add(rectF{r.X + lineMargin + from*advance - 1, r.Y, (to-from)*advance + 2, r.H})
 		}
 	}
 	if v.statsKey() != last.stats {
@@ -114,6 +122,14 @@ func (p *panel) changes(key screenKey, v *view) ([]rect, bool) {
 	}
 	return areas, true
 }
+
+// lineAt is the index of the line with the character i, -1 past the end.
+func lineAt(lines []typer.Span, i int) int {
+	return slices.IndexFunc(lines, func(l typer.Span) bool { return l.Lo <= i && i < l.Hi })
+}
+
+// lineMargin is what the area of a line of text takes on each side of it, for letters that lean out.
+const lineMargin = 4
 
 // pixelRect is r in whole pixels, inside the window.
 func (p *panel) pixelRect(r rectF) rect {

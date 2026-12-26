@@ -279,6 +279,7 @@ func (a *app) hide(restore bool) {
 	pShowWindow.Call(a.panel.hwnd, swHide)
 	a.panel.hover = ""
 	a.panel.updateTimer()
+	a.panel.release()
 	if ok, _, _ := pIsWindow.Call(a.previous); restore && ok != 0 {
 		pSetForegroundWindow.Call(a.previous)
 	}
