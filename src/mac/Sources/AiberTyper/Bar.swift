@@ -78,6 +78,7 @@ final class BarView: NSView {
     private let bar = CALayer()
     private let gradient = CAGradientLayer()
     private var x = CGFloat.zero, width = CGFloat.zero, radius = CGFloat.zero
+    private var colors: [Color.Resolved] = [], glow: Color.Resolved?
     /// False until the bar has a place: the first one is not a slide.
     private var placed = false
 
@@ -115,6 +116,11 @@ final class BarView: NSView {
 
     func show(x: CGFloat, width: CGFloat, radius: CGFloat, colors: [Color.Resolved], glow: Color.Resolved?, slide: BarSlide?) {
         (self.x, self.width, self.radius) = (x, width, radius)
+        if colors != self.colors || glow != self.glow { (self.colors, self.glow) = (colors, glow); paint() }
+        place(slide: slide)
+    }
+
+    private func paint() {
         if let first = colors.first, let last = colors.last, colors.count > 1 {
             // SwiftUI blends gradients in a perceptual space; eight straight segments follow that curve within a level of color.
             gradient.colors = (0...8).map { first.perceptualMix(last, Float($0) / 8).cgColor }
@@ -127,7 +133,6 @@ final class BarView: NSView {
         bar.shadowOpacity = glow == nil ? 0 : 1
         bar.shadowRadius = Self.glowRadius
         bar.shadowOffset = .zero
-        place(slide: slide)
     }
 
     private func place(slide: BarSlide?) {

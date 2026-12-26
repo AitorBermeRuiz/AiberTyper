@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var panel: NSPanel?
     /// Gets the panel's keystrokes and types them into the round (see `KeyInput`).
     private(set) lazy var input = KeyInput(text: { [session] in session.round.typed }, round: { [session] in session.roundNumber },
-                                            onChange: { [session] in session.type($0) })
+                                            onChange: { [session] in session.type($0); RoundFeed.current?.update() })
     var statusItem: NSStatusItem!
     var previousApp: NSRunningApplication?
     var practice: NSMenuItem!

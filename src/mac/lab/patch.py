@@ -39,12 +39,8 @@ edit('main.swift', [('''        default: print("unknown")
         }
 ''')])
 if len(sys.argv) > 2:  # switches for the look of the text
-    edit('RoundLayers.swift', [('static let value = NSFont.monospacedSystemFont(ofSize: 28, weight: .bold)', '''static let lab = ProcessInfo.processInfo.environment["LABINK"] ?? ""
-    static let value: NSFont = {
-        let plain = NSFont.monospacedSystemFont(ofSize: 28, weight: .regular)
-        if lab.contains("M") { return NSFont.monospacedSystemFont(ofSize: 28, weight: .semibold) }
-        if lab.contains("H") { return NSFont.monospacedSystemFont(ofSize: 28, weight: .heavy) }
-        if lab.contains("T") { return NSFont(descriptor: plain.fontDescriptor.withSymbolicTraits(.bold), size: 28) ?? plain }
-        if lab.contains("C") { return NSFontManager.shared.convert(plain, toHaveTrait: .boldFontMask) }
-        return NSFont.monospacedSystemFont(ofSize: 28, weight: .bold)
-    }()''')])
+    edit('RoundLayers.swift', [
+        ('static func baseline(_ font: NSFont) -> CGFloat { font.ascender.rounded() }', '''static let lab = ProcessInfo.processInfo.environment["LABINK"] ?? ""
+    static func baseline(_ font: NSFont) -> CGFloat { lab.contains("h") ? (font.ascender * 2).rounded() / 2 : lab.contains("r") ? font.ascender : font.ascender.rounded() }'''),
+        ('let scale = max(1, abs(context.userSpaceToDeviceSpaceTransform.a))', '''let scale = lab.contains("p") ? 1 : max(1, abs(context.userSpaceToDeviceSpaceTransform.a))
+        FileHandle.standardError.write(Data("LAB ctm \\(context.ctm.a) \\(context.userSpaceToDeviceSpaceTransform.a) asc \\(typed.ascender) desc \\(typed.descender)\\n".utf8))''')])

@@ -1,6 +1,14 @@
 // Temporary: photographs the card of a build in fixed states. shots <binary> <out prefix>
+import CoreGraphics
 import Foundation
 let args = CommandLine.arguments
+if ProcessInfo.processInfo.environment["LAB2X"] != nil {
+    let modes = CGDisplayCopyAllDisplayModes(CGMainDisplayID(), [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary) as? [CGDisplayMode] ?? []
+    if let mode = modes.filter({ $0.pixelWidth == 2 * $0.width && $0.width >= 800 && $0.height >= 600 }).min(by: { $0.width < $1.width }) {
+        print("LAB 2x mode", mode.width, mode.height, CGDisplaySetDisplayMode(CGMainDisplayID(), mode, nil).rawValue)
+        Thread.sleep(forTimeInterval: 3)
+    } else { print("LAB no 2x mode among", modes.map { "\($0.width)x\($0.height)/\($0.pixelWidth)" }) }
+}
 let app = Process()
 app.executableURL = URL(fileURLWithPath: args[1])
 app.arguments = ["--bench"]

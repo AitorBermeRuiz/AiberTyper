@@ -28,6 +28,7 @@ final class RoundFeed: ObservableObject {
         self.session = session
         read()
         watch()
+        Self.current = self
     }
 
     deinit { timer?.invalidate() }
@@ -42,15 +43,25 @@ final class RoundFeed: ObservableObject {
         return markRuns(target, typed: typed, in: lines[line]).map { TextRun(text: String(target[$0.range]), mark: $0.mark) }
     }
 
-    /// Observation fires once per registration, so it re-arms itself.
+    /// The feed on screen: a keystroke updates it at once, so what it changes reaches the screen in a single commit.
+    private(set) static weak var current: RoundFeed?
+
+    /// Shows a change not shown yet.
+    func update() {
+        guard stale else { return }
+        read()
+        tell(tick: false)
+        watch()
+    }
+
+    private var stale = false
+
+    /// Observation fires once per registration, before the change, so `update` registers again.
     private func watch() {
+        stale = false
         withObservationTracking { _ = (session.round, session.visible, session.smoothCaret, session.showsGhost) } onChange: { [weak self] in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.read()
-                self.tell(tick: false)
-                self.watch()
-            }
+            self?.stale = true
+            DispatchQueue.main.async { self?.update() }
         }
     }
 
@@ -94,7 +105,7 @@ struct TextRun: Equatable {
 /// Text drawn as SwiftUI draws it, on the same pixels.
 enum Ink {
     static let typed = NSFont.monospacedSystemFont(ofSize: G.textSize, weight: .regular)
-    static let value = NSFont.monospacedSystemFont(ofSize: 28, weight: .bold)
+    static let value = NSFont.monospacedSystemFont(ofSize: 28, weight: .semibold) // SwiftUI's `bold()`
     static let small = NSFont.monospacedSystemFont(ofSize: 10, weight: .medium)
     static let caption: NSFont = {
         let font = NSFont.systemFont(ofSize: 12)
@@ -127,8 +138,13 @@ enum Ink {
         CTLineDraw(CTLineCreateWithAttributedString(text), context)
     }
 
+    private static func pixel(_ x: CGFloat, in context: CGContext) -> CGFloat {
+        let scale = max(1, abs(context.userSpaceToDeviceSpaceTransform.a))
+        return (x * scale).rounded() / scale
+    }
+
     /// One line of the round. With `block` the cursor character carries its own pink block: the sliding caret is off.
-    static func draw(_ runs: [TextRun], block: Bool, contrast: ColorSchemeContrast, height: CGFloat, in context: CGContext) {
+    static func draw(_ runs: [TextRun], block: Bool, contrast: ColorSchemeContrast, in context: CGContext) {
         let line = NSMutableAttributedString()
         var column = 0
         for run in runs {
@@ -142,7 +158,8 @@ enum Ink {
             line.append(styled(run.text, typed, ink))
             if let behind {
                 context.setFillColor(color(behind))
-                context.fill(CGRect(x: CGFloat(column) * G.advance, y: 0, width: CGFloat(run.text.count) * G.advance, height: height))
+                let left = pixel(CGFloat(column) * G.advance, in: context), right = pixel(CGFloat(column + run.text.count) * G.advance, in: context)
+                context.fill(CGRect(x: left, y: 0, width: right - left, height: typed.ascender - typed.descender))
             }
             column += run.text.count
         }
@@ -254,7 +271,7 @@ struct LiveLine: View {
                 let runs = feed.runs(line: index), smooth = feed.session.smoothCaret
                 let caret = feed.lines[index].contains(feed.typed.count) ? feed.typed.count - feed.lines[index].lowerBound : nil
                 if smooth, let caret { Bar(x: CGFloat(caret) * G.advance, width: G.advance, radius: 3, colors: [G.pink]) }
-                Drawn { Ink.draw(runs, block: !smooth, contrast: contrast, height: $1.height, in: $0) }
+                Drawn { context, _ in Ink.draw(runs, block: !smooth, contrast: contrast, in: context) }
             } else {
                 Layers(feed: feed, index: index)
             }
@@ -285,7 +302,10 @@ final class LineView: NSView, RoundFollower {
         caret.isHidden = true
         addSubview(caret)
         addSubview(text)
-        text.paint = { [unowned self] in Ink.draw(runs, block: block, contrast: contrast, height: $1.height, in: $0) }
+        text.paint = { [unowned self] context, size in
+            context.clip(to: CGRect(origin: .zero, size: size)) // an accent over the capitals stays in its line, as in a Text
+            Ink.draw(runs, block: block, contrast: contrast, in: context)
+        }
         feed.add(self)
     }
 
