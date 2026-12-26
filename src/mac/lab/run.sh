@@ -15,11 +15,11 @@ bin() { echo /tmp/w-$1/build/AiberTyper.app/Contents/MacOS/AiberTyper; }
 export LABTEXT=1
 $out/shots $(bin old) $out/old; $out/shots $(bin old) $out/old2 > /dev/null
 for s in start typed wrong far result ghost; do $out/compare $out/old-$s.png $out/old2-$s.png; done
-for ink in u n h r uS nS hS rS uQ hQ; do echo "LAB ink $ink"; LABINK=$ink $out/shots $(bin new) $out/new-$ink > $out/log.txt; [ $ink = u ] && cat $out/log.txt; for s in start typed wrong far result ghost; do $out/compare $out/old-$s.png $out/new-$ink-$s.png; done; done
+for ink in u M H T C; do echo "LAB ink $ink"; LABINK=$ink $out/shots $(bin new) $out/new-$ink > $out/log.txt; [ $ink = u ] && cat $out/log.txt; for s in start typed wrong far result ghost; do $out/compare $out/old-$s.png $out/new-$ink-$s.png; done; done
 $out/drive $(bin old) warm > /dev/null; $out/drive $(bin new) warm > /dev/null
-for r in 1 2 3; do $out/drive $(bin old) old; $out/drive $(bin new) new; LABDROP=1 $out/drive $(bin new) new-drop; done
+for r in 1 2 3 4; do $out/drive $(bin old) old; $out/drive $(bin new) new; done
 mkdir -p $out/dump; $out/drive $(bin new) new $out/dump
 f=$out/dump/new-type.txt; echo "=== $f"; sed -n '/Call graph/,/Total number/p' $f | awk '{match($0,/[0-9]+ /); n=substr($0,RSTART,RLENGTH)+0; if (n>=5) print}' | sed 's/^[ +!:|]*//' | cut -c1-130 | head -330
 echo "=== footprint"; head -40 $out/dump/new-footprint.txt
-for f in old-typed old-result new-u-typed new-u-result new-u-ghost; do sips -Z 1300 $out/$f.png --out /tmp/$f.jpg -s format jpeg -s formatOptions 80 > /dev/null 2>&1; echo "IMG $f $(base64 -i /tmp/$f.jpg | tr -d '\n')"; done
+for f in old-typed old-wrong old-far new-u-typed new-u-wrong new-u-far new-u-start old-start new-T-typed; do echo "IMG $f $(base64 -i $out/$f.png | tr -d '\n')"; done
 exit 0

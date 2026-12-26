@@ -101,7 +101,14 @@ enum Ink {
         return font.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: 12) } ?? font
     }()
 
-    static func color(_ color: Color) -> CGColor { color.resolve(in: EnvironmentValues()).cgColor }
+    /// Resolved once: it takes longer than drawing a line.
+    static func color(_ color: Color) -> CGColor {
+        if let known = colors[color] { return known }
+        let resolved = color.resolve(in: EnvironmentValues()).cgColor
+        colors[color] = resolved
+        return resolved
+    }
+    private static var colors: [Color: CGColor] = [:]
 
     static func styled(_ text: String, _ font: NSFont, _ color: Color) -> NSAttributedString {
         NSAttributedString(string: text, attributes: [.font: font, NSAttributedString.Key(kCTForegroundColorAttributeName as String): Self.color(color)])
@@ -111,7 +118,7 @@ enum Ink {
 
     /// Height of a line of text, and its baseline from the top.
     static func height(_ font: NSFont) -> CGFloat { baseline(font) + (-font.descender).rounded(.up) }
-    static func baseline(_ font: NSFont) -> CGFloat { font.ascender.rounded(.up) }
+    static func baseline(_ font: NSFont) -> CGFloat { font.ascender.rounded() }
 
     /// Draws one line with its top-left corner at `origin` of a context with y pointing down.
     static func draw(_ text: NSAttributedString, _ font: NSFont, at origin: CGPoint, in context: CGContext) {
@@ -153,11 +160,13 @@ enum Ink {
     /// Where each cell of the live stats starts: 28 pt after the one before it.
     static func cells(_ values: [String]) -> [(x: CGFloat, value: String, name: String)] {
         var x: CGFloat = 0
-        return zip(values, ["ppm", "precisión"]).map { value, name in
-            defer { x += max(width(value, Self.value), width(name, caption)).rounded(.up) + 28 }
-            return (x, value, name)
+        return zip(values, captions).map { value, name in
+            defer { x += max(CGFloat(value.count) * valueAdvance, name.width).rounded(.up) + 28 }
+            return (x, value, name.text)
         }
     }
+    private static let captions = ["ppm", "precisión"].map { (text: $0, width: width($0, caption)) }
+    private static let valueAdvance = width("0", value)
 }
 
 /// A picture that `paint` draws with Core Graphics, y pointing down. A SwiftUI `Canvas` would draw it on the GPU: the first
@@ -179,7 +188,10 @@ struct Drawn: View {
 
         func makeNSView(context: Context) -> Frame { Frame() }
         func updateNSView(_ view: Frame, context: Context) {
-            view.picture.paint = paint
+            view.picture.paint = { context, size in
+                context.clip(to: CGRect(origin: .zero, size: size)) // as a Canvas does
+                paint(context, size)
+            }
             view.picture.needsDisplay = true
         }
     }
@@ -295,7 +307,7 @@ final class LineView: NSView, RoundFollower {
     }
 
     func follow(tick: Bool) {
-        guard !tick, feed.lines.indices.contains(index) else { return }
+        guard feed.lines.indices.contains(index) else { return }
         let runs = feed.runs(line: index), smooth = feed.session.smoothCaret
         if runs != self.runs || block == smooth {
             (self.runs, block) = (runs, !smooth)

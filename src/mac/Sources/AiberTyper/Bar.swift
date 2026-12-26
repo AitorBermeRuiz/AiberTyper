@@ -67,6 +67,13 @@ private struct BarLayers: NSViewRepresentable {
 final class BarView: NSView {
     static let glowRadius: CGFloat = 6
 
+    /// No implicit animations. Not `setDisableActions` in a transaction of our own: outside of AppKit's, each one is sent to
+    /// the window server by itself, several per keystroke.
+    private static let still: [String: CAAction] = Dictionary(uniqueKeysWithValues: [
+        "position", "bounds", "hidden", "contentsScale", "cornerRadius", "backgroundColor", "colors",
+        "shadowColor", "shadowOpacity", "shadowRadius", "shadowOffset", "shadowPath",
+    ].map { ($0, NSNull()) })
+
     /// Carries the color or the glow; `gradient` fills it when there are two colors.
     private let bar = CALayer()
     private let gradient = CAGradientLayer()
@@ -83,6 +90,7 @@ final class BarView: NSView {
             layer.anchorPoint = .zero
             layer.cornerCurve = .continuous
             layer.allowsEdgeAntialiasing = true
+            layer.actions = Self.still
         }
         gradient.startPoint = CGPoint(x: 0, y: 0.5)
         gradient.endPoint = CGPoint(x: 1, y: 0.5)
@@ -107,8 +115,6 @@ final class BarView: NSView {
 
     func show(x: CGFloat, width: CGFloat, radius: CGFloat, colors: [Color.Resolved], glow: Color.Resolved?, slide: BarSlide?) {
         (self.x, self.width, self.radius) = (x, width, radius)
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
         if let first = colors.first, let last = colors.last, colors.count > 1 {
             // SwiftUI blends gradients in a perceptual space; eight straight segments follow that curve within a level of color.
             gradient.colors = (0...8).map { first.perceptualMix(last, Float($0) / 8).cgColor }
@@ -121,7 +127,6 @@ final class BarView: NSView {
         bar.shadowOpacity = glow == nil ? 0 : 1
         bar.shadowRadius = Self.glowRadius
         bar.shadowOffset = .zero
-        CATransaction.commit()
         place(slide: slide)
     }
 
@@ -132,8 +137,6 @@ final class BarView: NSView {
         let snap = { (edge: CGFloat) in ((origin + edge) * scale).rounded() / scale - origin }
         let frame = CGRect(x: snap(x), y: 0, width: snap(x + width) - snap(x), height: bounds.height)
         let old = bar.frame, outline = bar.shadowPath
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
         bar.frame = frame
         bar.contentsScale = scale
         gradient.frame = bar.bounds
@@ -141,7 +144,6 @@ final class BarView: NSView {
         gradient.cornerRadius = bar.cornerRadius
         // The glow comes from the outline, as SwiftUI's does, not from what the layer draws.
         bar.shadowPath = CGPath(roundedRect: bar.bounds, cornerWidth: bar.cornerRadius, cornerHeight: bar.cornerRadius, transform: nil)
-        CATransaction.commit()
         defer { placed = true }
         guard placed, let slide, old != frame else { return }
         let timing = CAMediaTimingFunction(name: slide.eased ? .easeOut : .linear)

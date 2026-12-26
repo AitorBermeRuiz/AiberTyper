@@ -39,9 +39,12 @@ edit('main.swift', [('''        default: print("unknown")
         }
 ''')])
 if len(sys.argv) > 2:  # switches for the look of the text
-    edit('RoundLayers.swift', [('static func baseline(_ font: NSFont) -> CGFloat { font.ascender.rounded(.up) }',
-'''static let lab = ProcessInfo.processInfo.environment["LABINK"] ?? ""
-    static func baseline(_ font: NSFont) -> CGFloat { lab.contains("n") ? font.ascender.rounded() : lab.contains("h") ? (font.ascender * 2).rounded() / 2 : lab.contains("r") ? font.ascender : font.ascender.rounded(.up) }'''),
-    ('''        context.textMatrix = CGAffineTransform(''', '''        if lab.contains("S") { context.setShouldSmoothFonts(false) }
-        if lab.contains("Q") { context.setShouldSubpixelQuantizeFonts(false) }
-        context.textMatrix = CGAffineTransform(''')])
+    edit('RoundLayers.swift', [('static let value = NSFont.monospacedSystemFont(ofSize: 28, weight: .bold)', '''static let lab = ProcessInfo.processInfo.environment["LABINK"] ?? ""
+    static let value: NSFont = {
+        let plain = NSFont.monospacedSystemFont(ofSize: 28, weight: .regular)
+        if lab.contains("M") { return NSFont.monospacedSystemFont(ofSize: 28, weight: .semibold) }
+        if lab.contains("H") { return NSFont.monospacedSystemFont(ofSize: 28, weight: .heavy) }
+        if lab.contains("T") { return NSFont(descriptor: plain.fontDescriptor.withSymbolicTraits(.bold), size: 28) ?? plain }
+        if lab.contains("C") { return NSFontManager.shared.convert(plain, toHaveTrait: .boldFontMask) }
+        return NSFont.monospacedSystemFont(ofSize: 28, weight: .bold)
+    }()''')])
