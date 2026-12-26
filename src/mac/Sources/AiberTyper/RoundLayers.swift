@@ -258,6 +258,11 @@ final class DrawnView: NSView {
         paint(context, bounds.insetBy(dx: Self.margin, dy: Self.margin).size)
     }
 
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        needsDisplay = true // another screen has another pixel grid
+    }
+
     /// Fills `view`, margins aside.
     func fill(_ view: NSView) {
         let frame = view.bounds.insetBy(dx: -Self.margin, dy: -Self.margin)

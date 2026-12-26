@@ -574,7 +574,7 @@ func (v *view) textLines(x, y float32) float32 {
 }
 
 // blurredLines keeps the dimmed lines already blurred: they change only when the focus moves to another line, while
-// each keystroke and stats tick redraws the whole frame.
+// a new look of a button, for one, redraws the whole frame.
 var blurredLines = map[string]uintptr{}
 
 func dropBlurredLines() {

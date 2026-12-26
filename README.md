@@ -87,7 +87,7 @@ Aiber Typer waits in your menu bar all day, so it is built to cost almost nothin
 - **Small.** The macOS app is 6 MB (a 1.9 MB download, Apple silicon and Intel in one); the Windows app is a single 3.7 MB `.exe` (a 1.6 MB download).
 - **Nothing built until you need it.** The panel is created the first time you open it, so an app started at login is just its menu bar icon: about 12 MB.
 - **No timers at rest.** The live stats tick twice a second only while the panel is on screen and a round has started; the streak dot updates when the day changes, not on a timer.
-- **Cheap keystrokes.** A keystroke goes to a small input view of the app's own instead of a hidden text field, and only the line, the stats and the bar that changed are drawn again, and the caret, the progress bar and the ghost are slid by Core Animation: about 4 ms of CPU per key on macOS and 3 ms on Windows, measured on the CI machines.
+- **Cheap keystrokes.** A keystroke goes to a small input view of the app's own instead of a hidden text field. Only the line, the stats and the bar that changed are drawn again, and the caret, the progress bar and the ghost are slid by Core Animation: about 4 ms of CPU per key on macOS and 3 ms on Windows, measured on the CI machines.
 
 **macOS**, measured with [`src/mac/bench.sh`](src/mac/bench/main.swift) on an M2 with a 120 Hz screen (mean of 4 runs), before and after the v0.6.0 rework of the typing path:
 
