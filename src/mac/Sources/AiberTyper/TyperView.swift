@@ -552,10 +552,11 @@ struct TyperView: View {
                 let dipLabel = "\(dipSeconds) s · \(Int(lo.rounded())) ppm", first = "0 s", last = "\(Int(seconds.rounded())) s"
                 let draw = { (text: String, color: Color, x: CGFloat) in Ink.draw(Ink.styled(text, font, color), font, at: CGPoint(x: x, y: top), in: ctx) }
                 // The dip label stays inside the chart and hides an end label it would cover.
-                let half = Ink.width(dipLabel, font) / 2, dipX = min(max(dot.x, half), w - half)
+                let width = { (text: String) in Ink.snap(Ink.width(text, font), .up, scale: Ink.scale(ctx)) }
+                let half = width(dipLabel) / 2, dipX = min(max(dot.x, half), w - half)
                 draw(dipLabel, G.neon, dipX - half)
-                if dipX - half > Ink.width(first, font) + 6 { draw(first, muted, 0) }
-                if dipX + half < w - Ink.width(last, font) - 6 { draw(last, muted, w - Ink.width(last, font)) }
+                if dipX - half > width(first) + 6 { draw(first, muted, 0) }
+                if dipX + half < w - width(last) - 6 { draw(last, muted, w - width(last)) }
             }
             .frame(height: 62)
         }
@@ -566,18 +567,18 @@ struct TyperView: View {
     }
 }
 
-/// A value over its caption: the live stats and the results grid.
+/// A value over its caption, in the results grid.
 private struct StatCell: View {
-    let value: String, caption: String, color: Color, size: CGFloat, spoken: String
+    let value: String, caption: String, color: Color, spoken: String
     @Environment(\.colorSchemeContrast) private var contrast
 
-    init(_ value: String, _ caption: String, _ color: Color = G.pink, size: CGFloat = 30, spoken: String) {
-        (self.value, self.caption, self.color, self.size, self.spoken) = (value, caption, color, size, spoken)
+    init(_ value: String, _ caption: String, _ color: Color = G.pink, spoken: String) {
+        (self.value, self.caption, self.color, self.spoken) = (value, caption, color, spoken)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(G.mono(size).bold()).foregroundStyle(color)
+            Text(value).font(G.mono(30).bold()).foregroundStyle(color)
             Text(caption).font(.system(size: 12, design: .rounded)).foregroundStyle(G.muted(contrast))
         }
         .accessibilityElement(children: .ignore)

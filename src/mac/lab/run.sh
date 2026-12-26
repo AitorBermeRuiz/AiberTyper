@@ -21,9 +21,9 @@ shoot() { # <binary> <prefix>
 cmp() { for s in start typed wrong far result ghost; do $out/compare $out/$1-$s.png $out/$2-$s.png; done; }
 echo "LAB at 1x"; shoot $(bin new) new-u; cmp old new-u
 $out/drive $(bin old) warm > /dev/null; $out/drive $(bin new) warm > /dev/null
-for r in 1 2 3; do $out/drive $(bin old) old; $out/drive $(bin new) new; done
-echo "LAB at 2x"; $out/retina > $out/retina.txt 2>&1 & sleep 8; cat $out/retina.txt; shoot $(bin old) old2x; shoot $(bin old) old2xb; cmp old2x old2xb
-for ink in u h p; do echo "LAB ink $ink"; LABINK=$ink shoot $(bin new) new2x-$ink; cmp old2x new2x-$ink; done
-$out/drive $(bin old) old2x; $out/drive $(bin new) new2x
-for f in old-result new-u-result old2x-wrong new2x-u-wrong old2x-start new2x-u-start; do echo "IMG $f $(base64 -i $out/$f.png | tr -d '\n')"; done
+for r in 1; do $out/drive $(bin old) old; $out/drive $(bin new) new; done
+echo "LAB at 2x"; $out/retina > $out/retina.txt 2>&1 & sleep 8; cat $out/retina.txt; shoot $(bin old) old2x; 
+for ink in u; do echo "LAB ink $ink"; LABINK=$ink shoot $(bin new) new2x-$ink; cmp old2x new2x-$ink; done
+for r in 1 2 3; do $out/drive $(bin old) old2x; $out/drive $(bin new) new2x; done
+for f in old-result new-u-result old2x-wrong new2x-u-wrong old2x-result new2x-u-result; do echo "IMG $f $(base64 -i $out/$f.png | tr -d '\n')"; done
 exit 0

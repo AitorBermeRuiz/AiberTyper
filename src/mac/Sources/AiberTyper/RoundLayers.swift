@@ -138,11 +138,9 @@ enum Ink {
         CTLineDraw(CTLineCreateWithAttributedString(text), context)
     }
 
-    /// The pixel `x` is in: a Text's background starts and ends there.
-    private static func pixel(_ x: CGFloat, in context: CGContext) -> CGFloat {
-        let scale = max(1, abs(context.userSpaceToDeviceSpaceTransform.a))
-        return (x * scale).rounded(.down) / scale
-    }
+    /// `x` on the pixel grid of the screen: a Text starts and ends its backgrounds in the pixel below, and its size goes up to the next.
+    static func snap(_ x: CGFloat, _ rule: FloatingPointRoundingRule, scale: CGFloat) -> CGFloat { (x * scale).rounded(rule) / scale }
+    static func scale(_ context: CGContext) -> CGFloat { max(1, abs(context.userSpaceToDeviceSpaceTransform.a)) }
 
     /// One line of the round. With `block` the cursor character carries its own pink block: the sliding caret is off.
     static func draw(_ runs: [TextRun], block: Bool, contrast: ColorSchemeContrast, in context: CGContext) {
@@ -159,7 +157,8 @@ enum Ink {
             line.append(styled(run.text, typed, ink))
             if let behind {
                 context.setFillColor(color(behind))
-                let left = pixel(CGFloat(column) * G.advance, in: context), right = pixel(CGFloat(column + run.text.count) * G.advance, in: context)
+                let left = snap(CGFloat(column) * G.advance, .down, scale: scale(context))
+                let right = snap(CGFloat(column + run.text.count) * G.advance, .down, scale: scale(context))
                 context.fill(CGRect(x: left, y: 0, width: right - left, height: typed.ascender - typed.descender))
             }
             column += run.text.count
@@ -169,7 +168,7 @@ enum Ink {
 
     /// The live stats: each value over its caption. `values` are WPM and accuracy.
     static func draw(_ values: [String], contrast: ColorSchemeContrast, in context: CGContext) {
-        for (x, value, name) in cells(values) {
+        for (x, value, name) in cells(values, scale: scale(context)) {
             context.saveGState()
             context.clip(to: CGRect(x: x, y: 0, width: (CGFloat(value.count) * valueAdvance).rounded(.up), height: height(Self.value))) // as a Text does
             draw(styled(value, Self.value, G.pink), Self.value, at: CGPoint(x: x, y: 0), in: context)
@@ -179,10 +178,10 @@ enum Ink {
     }
 
     /// Where each cell of the live stats starts: 28 pt after the one before it.
-    static func cells(_ values: [String]) -> [(x: CGFloat, value: String, name: String)] {
+    static func cells(_ values: [String], scale: CGFloat) -> [(x: CGFloat, value: String, name: String)] {
         var x: CGFloat = 0
         return zip(values, captions).map { value, name in
-            defer { x += max(CGFloat(value.count) * valueAdvance, name.width).rounded(.up) + 28 }
+            defer { x += snap(max(CGFloat(value.count) * valueAdvance, name.width), .up, scale: scale) + 28 }
             return (x, value, name.text)
         }
     }
@@ -420,7 +419,7 @@ final class StatsView: NSView, RoundFollower {
         let live = feed.session.round.live()
         let spoken = [live.map { "\(Int($0.wpm.rounded())) palabras por minuto" } ?? "Palabras por minuto: sin datos",
                       live.map { "\(Int(($0.accuracy * 100).rounded())) por ciento de precisión" } ?? "Precisión: sin datos"]
-        return zip(Ink.cells(values), spoken).map { cell, label in
+        return zip(Ink.cells(values, scale: window?.backingScaleFactor ?? 1), spoken).map { cell, label in
             let width = max(Ink.width(cell.value, Ink.value), Ink.width(cell.name, Ink.caption))
             let frame = window?.convertToScreen(convert(NSRect(x: cell.x, y: 0, width: width, height: bounds.height), to: nil)) ?? .zero
             return NSAccessibilityElement.element(withRole: .staticText, frame: frame, label: label, parent: self)

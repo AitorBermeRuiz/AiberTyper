@@ -42,5 +42,4 @@ if len(sys.argv) > 2:  # switches for the look of the text
     edit('RoundLayers.swift', [
         ('static func baseline(_ font: NSFont) -> CGFloat { font.ascender.rounded() }', '''static let lab = ProcessInfo.processInfo.environment["LABINK"] ?? ""
     static func baseline(_ font: NSFont) -> CGFloat { lab.contains("h") ? (font.ascender * 2).rounded() / 2 : lab.contains("r") ? font.ascender : font.ascender.rounded() }'''),
-        ('let scale = max(1, abs(context.userSpaceToDeviceSpaceTransform.a))', '''let scale = lab.contains("p") ? 1 : max(1, abs(context.userSpaceToDeviceSpaceTransform.a))
-        FileHandle.standardError.write(Data("LAB ctm \\(context.ctm.a) \\(context.userSpaceToDeviceSpaceTransform.a) asc \\(typed.ascender) desc \\(typed.descender)\\n".utf8))''')])
+        ])
