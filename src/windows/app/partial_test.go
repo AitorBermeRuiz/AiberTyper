@@ -53,11 +53,17 @@ func testPartialFrames(t *testing.T, scale float32) {
 		p.last.valid = false
 		p.render()
 		if want := p.pixels(0, p.w*p.h*4); !bytes.Equal(got, want) {
+			first, count, most := -1, 0, 0
 			for i := range got {
-				if got[i] != want[i] {
-					t.Fatalf("scale %v, %s: the frame differs from a whole one, first at x %d, y %d of %d × %d", scale, what, i/4%p.w, i/4/p.w, p.w, p.h)
+				if d := max(int(got[i])-int(want[i]), int(want[i])-int(got[i])); d > 0 {
+					if first < 0 {
+						first = i / 4
+					}
+					count, most = count+1, max(most, d)
 				}
 			}
+			t.Fatalf("scale %v, %s: %d values of the frame differ from a whole one, by up to %d; the first at x %d, y %d of %d × %d, areas %v",
+				scale, what, count, most, first%p.w, first/p.w, p.w, p.h, areas)
 		}
 	}
 	play := func(gap time.Duration, mistakes bool) {
