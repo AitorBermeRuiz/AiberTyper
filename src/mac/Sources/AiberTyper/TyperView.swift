@@ -7,6 +7,8 @@ enum G {
     static let yellow = Color(0xF5D547)
 
     static func muted(_ contrast: ColorSchemeContrast) -> Color { contrast == .increased ? Color(0xD9CCD0) : Color(0xAA989C) }
+    /// The text still to be typed.
+    static func pending(_ contrast: ColorSchemeContrast) -> Color { muted(contrast).opacity(contrast == .increased ? 0.8 : 0.5) }
     static func border(_ contrast: ColorSchemeContrast) -> Color { contrast == .increased ? Color(0x7C5E66) : Color(0x3C262B) }
 
     static let textSize: CGFloat = 23
@@ -40,17 +42,22 @@ enum G {
     }
 
     static var logo: some View {
-        Canvas { ctx, size in
+        Drawn { context, size in
             let w = size.width, h = size.height, s = min(w, h)
             let stroke = s * 0.135
-            var chevron = Path()
-            chevron.move(to: CGPoint(x: w * 0.18, y: h * 0.77))
-            chevron.addLine(to: CGPoint(x: w * 0.48, y: h * 0.21))
-            chevron.addLine(to: CGPoint(x: w * 0.65, y: h * 0.53))
-            ctx.stroke(chevron, with: .color(pink), style: StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round))
+            context.move(to: CGPoint(x: w * 0.18, y: h * 0.77))
+            context.addLine(to: CGPoint(x: w * 0.48, y: h * 0.21))
+            context.addLine(to: CGPoint(x: w * 0.65, y: h * 0.53))
+            context.setStrokeColor(Ink.color(pink))
+            context.setLineWidth(stroke)
+            context.setLineCap(.round)
+            context.setLineJoin(.round)
+            context.strokePath()
             let barY = h * 0.77 + stroke * 0.5 - stroke
             let cursor = CGRect(x: w * 0.56, y: barY, width: w * 0.30, height: stroke)
-            ctx.fill(Path(roundedRect: cursor, cornerRadius: stroke * 0.48), with: .color(neon))
+            context.addPath(CGPath(roundedRect: cursor, cornerWidth: stroke * 0.48, cornerHeight: stroke * 0.48, transform: nil))
+            context.setFillColor(Ink.color(neon))
+            context.fillPath()
         }
         .frame(width: 16, height: 16)
         .accessibilityHidden(true)
@@ -231,10 +238,7 @@ struct TyperView: View {
                     .foregroundStyle(muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // Views of their own: a keystroke redraws them, not the whole card.
-            RoundText(session: session)
-            RoundSource(session: session)
-            RoundStats(session: session)
+            RoundCard(session: session)
             HStack(spacing: 16) {
                 keyHint("Tab", "idioma")
                 keyHint("Shift+Tab", "colección")
@@ -512,33 +516,46 @@ struct TyperView: View {
                         .font(.system(size: 12, design: .rounded))
                 }
             }
-            Canvas { ctx, size in
+            Drawn { ctx, size in
                 // The bottom 16 pt hold the labels; the plot spans the slowest to the fastest window.
                 let w = size.width, plot = size.height - 16
                 let x = { (i: Int) in CGFloat(i) / CGFloat(speeds.count - 1) * w }
                 let y = { (v: Double) in 2 + (hi > lo ? 1 - (v - lo) / (hi - lo) : 0.5) * (plot - 2) }
-                var line = Path()
-                line.addLines(speeds.indices.map { CGPoint(x: x($0), y: y(speeds[$0])) })
-                var area = line
-                area.addLine(to: CGPoint(x: w, y: plot))
-                area.addLine(to: CGPoint(x: 0, y: plot))
-                area.closeSubpath()
-                ctx.fill(area, with: .linearGradient(Gradient(colors: [G.pink.opacity(0.32), G.pink.opacity(0)]),
-                                                     startPoint: .zero, endPoint: CGPoint(x: 0, y: plot)))
-                ctx.stroke(Path { $0.move(to: CGPoint(x: 0, y: y(mean))); $0.addLine(to: CGPoint(x: w, y: y(mean))) },
-                           with: .color(Color(0x7C5E66)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
-                ctx.stroke(line, with: .color(G.pink), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                let line = CGMutablePath()
+                line.addLines(between: speeds.indices.map { CGPoint(x: x($0), y: y(speeds[$0])) })
+                if let area = line.mutableCopy(), let fade = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+                                                                        colors: [Ink.color(G.pink.opacity(0.32)), Ink.color(G.pink.opacity(0))] as CFArray, locations: nil) {
+                    area.addLine(to: CGPoint(x: w, y: plot))
+                    area.addLine(to: CGPoint(x: 0, y: plot))
+                    area.closeSubpath()
+                    ctx.saveGState()
+                    ctx.addPath(area)
+                    ctx.clip()
+                    ctx.drawLinearGradient(fade, start: .zero, end: CGPoint(x: 0, y: plot), options: [])
+                    ctx.restoreGState()
+                }
+                ctx.setStrokeColor(Ink.color(Color(0x7C5E66)))
+                ctx.setLineWidth(1)
+                ctx.setLineDash(phase: 0, lengths: [3, 4])
+                ctx.strokeLineSegments(between: [CGPoint(x: 0, y: y(mean)), CGPoint(x: w, y: y(mean))])
+                ctx.setLineDash(phase: 0, lengths: [])
+                ctx.addPath(line)
+                ctx.setStrokeColor(Ink.color(G.pink))
+                ctx.setLineWidth(2)
+                ctx.setLineCap(.round)
+                ctx.setLineJoin(.round)
+                ctx.strokePath()
                 let dot = CGPoint(x: x(dip), y: y(lo))
-                ctx.fill(Path(ellipseIn: CGRect(x: dot.x - 3.5, y: dot.y - 3.5, width: 7, height: 7)), with: .color(G.neon))
-                let font = G.mono(10).weight(.medium)
-                let dipLabel = ctx.resolve(Text("\(dipSeconds) s · \(Int(lo.rounded())) ppm").font(font).foregroundStyle(G.neon))
-                let first = ctx.resolve(Text("0 s").font(font).foregroundStyle(muted))
-                let last = ctx.resolve(Text("\(Int(seconds.rounded())) s").font(font).foregroundStyle(muted))
+                ctx.setFillColor(Ink.color(G.neon))
+                ctx.fillEllipse(in: CGRect(x: dot.x - 3.5, y: dot.y - 3.5, width: 7, height: 7))
+                let font = Ink.small, top = size.height - Ink.height(font)
+                let dipLabel = "\(dipSeconds) s · \(Int(lo.rounded())) ppm", first = "0 s", last = "\(Int(seconds.rounded())) s"
+                let draw = { (text: String, color: Color, x: CGFloat) in Ink.draw(Ink.styled(text, font, color), font, at: CGPoint(x: x, y: top), in: ctx) }
                 // The dip label stays inside the chart and hides an end label it would cover.
-                let half = dipLabel.measure(in: size).width / 2, dipX = min(max(dot.x, half), w - half)
-                ctx.draw(dipLabel, at: CGPoint(x: dipX, y: size.height), anchor: .bottom)
-                if dipX - half > first.measure(in: size).width + 6 { ctx.draw(first, at: CGPoint(x: 0, y: size.height), anchor: .bottomLeading) }
-                if dipX + half < w - last.measure(in: size).width - 6 { ctx.draw(last, at: CGPoint(x: w, y: size.height), anchor: .bottomTrailing) }
+                let half = Ink.width(dipLabel, font) / 2, dipX = min(max(dot.x, half), w - half)
+                draw(dipLabel, G.neon, dipX - half)
+                if dipX - half > Ink.width(first, font) + 6 { draw(first, muted, 0) }
+                if dipX + half < w - Ink.width(last, font) - 6 { draw(last, muted, w - Ink.width(last, font)) }
             }
             .frame(height: 62)
         }
@@ -568,65 +585,34 @@ private struct StatCell: View {
     }
 }
 
-/// The round's text around the cursor: three sharp lines, the line before and after blurred, the rest hidden.
-private struct RoundText: View {
-    let session: Session
+/// The part of the card that changes while typing: the text, the source of its quote, the live stats and the progress bar.
+private struct RoundCard: View {
+    /// It publishes when other lines or another quote come into view; the keystrokes go straight to the views in
+    /// RoundLayers.swift.
+    @StateObject private var feed: RoundFeed
     @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(session: Session) { _feed = StateObject(wrappedValue: RoundFeed(session: session)) }
 
     var body: some View {
-        let target = Array(session.round.target), typed = Array(session.round.typed)
-        let lines = wrapLines(session.round.target, width: G.charsPerLine)
-        let window = lineWindow(lines, cursor: typed.count)
-        let smooth = session.smoothCaret
-        let line = { (i: Int, dimmed: Bool) in
-            TextLine(runs: markRuns(target, typed: typed, in: lines[i]).map { TextLine.Run(text: String(target[$0.range]), mark: $0.mark) },
-                     caret: smooth && !dimmed && lines[i].contains(typed.count) ? typed.count - lines[i].lowerBound : nil,
-                     blockCursor: !smooth, dimmed: dimmed, contrast: contrast, reduceMotion: reduceMotion)
-                .equatable()
-        }
-        VStack(alignment: .leading, spacing: 8) {
-            if let before = window.before { line(before, true) }
-            ForEach(window.focus, id: \.self) { line($0, false) }
-            if let after = window.after { line(after, true) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// One line of the round. Equatable, with everything it draws from in its properties, so a keystroke redraws the line
-/// it changes and skips the others.
-private struct TextLine: View, Equatable {
-    struct Run: Equatable { var text: String; var mark: Mark }
-    /// The line as runs of characters drawn alike: one styled string per run, since one per character cost most of a keystroke.
-    let runs: [Run]
-    /// Column of the sliding caret while it is on this line.
-    let caret: Int?
-    /// The cursor character carries its own pink block: the sliding caret is off.
-    let blockCursor: Bool
-    let dimmed: Bool
-    let contrast: ColorSchemeContrast
-    let reduceMotion: Bool
-
-    var body: some View {
-        let line = Text(styled).font(G.mono(G.textSize)).lineLimit(1).fixedSize()
-        if dimmed {
-            line.blur(radius: 1.5).opacity(contrast == .increased ? 0.7 : 0.45).accessibilityHidden(true)
-        } else {
-            line.background {
-                // The caret behind the current character, placed with the monospaced advance; it slides along its line (S11),
-                // and an 80 ms slide retargeted on each keystroke is never behind the typing (S12). One caret per line:
-                // moving to another line (or scrolling the window) shows a new one, so it jumps.
-                if let caret {
-                    Bar(x: CGFloat(caret) * G.advance, width: G.advance, radius: 3, colors: [G.pink], slide: reduceMotion ? nil : .easeOut(0.08))
-                        .accessibilityHidden(true)
-                }
+        VStack(alignment: .leading, spacing: 20) {
+            // Three sharp lines around the cursor, the line before and after blurred, the rest hidden.
+            VStack(alignment: .leading, spacing: 8) {
+                if let before = feed.page.before { dimmed(before) }
+                ForEach(feed.page.focus, id: \.self) { LiveLine(feed: feed, index: $0) }
+                if let after = feed.page.after { dimmed(after) }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let source = feed.page.source {
+                Text("— \(source)").font(.system(size: 12, design: .rounded)).foregroundStyle(G.muted(contrast))
+            }
+            LiveStats(feed: feed)
+            LiveProgress(feed: feed)
         }
     }
 
-    private var styled: AttributedString {
-        var out = AttributedString()
+    private func dimmed(_ runs: [TextRun]) -> some View {
+        var line = AttributedString()
         for run in runs {
             var a = AttributedString(run.text)
             switch run.mark {
@@ -634,84 +620,11 @@ private struct TextLine: View, Equatable {
             case .wrong:
                 a.foregroundColor = G.neon
                 a.backgroundColor = G.neon.opacity(0.2)
-            case .cursor:
-                a.foregroundColor = G.bg
-                if blockCursor { a.backgroundColor = G.pink }
-            case .pending: a.foregroundColor = G.muted(contrast).opacity(contrast == .increased ? 0.8 : 0.5)
+            case .cursor, .pending: a.foregroundColor = G.pending(contrast)
             }
-            out += a
+            line += a
         }
-        return out
-    }
-}
-
-/// The source of the quote under the cursor.
-private struct RoundSource: View {
-    let session: Session
-    @Environment(\.colorSchemeContrast) private var contrast
-
-    var body: some View {
-        if let source = session.round.source {
-            Text("— \(source)").font(.system(size: 12, design: .rounded)).foregroundStyle(G.muted(contrast))
-        }
-    }
-}
-
-/// Live WPM and accuracy over the progress bar.
-private struct RoundStats: View {
-    let session: Session
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        // Redraw twice a second so WPM and the ghost keep moving while you pause; idle when hidden or not started.
-        if session.visible, session.round.live() != nil {
-            TimelineView(.periodic(from: .now, by: 0.5)) { context in
-                VStack(alignment: .leading, spacing: 20) {
-                    liveStats(session.round.live(now: context.date))
-                    progressBar(now: context.date)
-                }
-            }
-        } else {
-            liveStats(session.round.live())
-            progressBar(now: nil)
-        }
-    }
-
-    private func liveStats(_ stats: (wpm: Double, accuracy: Double)?) -> some View {
-        HStack(alignment: .bottom, spacing: 28) {
-            StatCell(stats.map { "\(Int($0.wpm.rounded()))" } ?? "—", "ppm", size: 28,
-                     spoken: stats.map { "\(Int($0.wpm.rounded())) palabras por minuto" } ?? "Palabras por minuto: sin datos")
-            StatCell(stats.map { "\(Int(($0.accuracy * 100).rounded()))%" } ?? "—", "precisión", size: 28,
-                     spoken: stats.map { "\(Int(($0.accuracy * 100).rounded())) por ciento de precisión" } ?? "Precisión: sin datos")
-        }
-    }
-
-    /// The typed fraction and, from the first keystroke on (`now` is the tick), the ghost at the recent pace.
-    private func progressBar(now: Date?) -> some View {
-        let progress = session.round.target.isEmpty ? 0 : Double(session.round.typed.count) / Double(session.round.target.count)
-        let ghost = now.flatMap { session.ghost(now: $0) }
-        // Placed where it will be at the next tick and moved there linearly, so it is exact at every instant.
-        let shown = now.flatMap { session.ghost(now: reduceMotion ? $0 : $0.addingTimeInterval(0.5)) }
-        let side = ghost.map { progress >= $0 ? ", por delante de tu marca" : ", por detrás de tu marca" } ?? ""
-        return GeometryReader { g in
-            ZStack {
-                Capsule().fill(G.border(contrast))
-                // Radius 2 is half the bar: a capsule.
-                Bar(x: 0, width: g.size.width * progress, radius: 2, colors: [G.pink, G.neon], glow: G.neon.opacity(0.8),
-                    slide: reduceMotion ? nil : .easeOut(0.08))
-            }
-            .overlay {
-                if let shown {
-                    Bar(x: (g.size.width - 2) * shown, width: 2, radius: 1, colors: [G.fg.opacity(0.5)], slide: reduceMotion ? nil : .linear(0.5))
-                        .frame(height: 12)
-                        .accessibilityHidden(true)
-                }
-            }
-        }
-        .frame(height: 4)
-        .accessibilityElement()
-        .accessibilityLabel("Progreso")
-        .accessibilityValue("\(Int((progress * 100).rounded())) por ciento" + side)
+        return Text(line).font(G.mono(G.textSize)).lineLimit(1).fixedSize()
+            .blur(radius: 1.5).opacity(contrast == .increased ? 0.7 : 0.45).accessibilityHidden(true)
     }
 }
