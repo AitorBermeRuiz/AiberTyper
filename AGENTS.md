@@ -50,7 +50,7 @@ AiberTyper is a macOS menu bar app for typing practice. The user presses a globa
 
 ## Commands
 
-- `src/mac/test.sh`: compiles `Typing`, `Round`, `KeyStats`, `Leaderboard`, `Session`, `HotKey`, `Keys`, `KeyInput`, `Bar`, `Texts*` and `src/mac/Tests/main.swift` with `swiftc` and runs the self-check. Must print `self-check OK`.
+- `src/mac/test.sh`: compiles `Typing`, `Round`, `KeyStats`, `Leaderboard`, `Session`, `HotKey`, `Keys`, `KeyInput`, `Bar`, `RoundLayers`, `TyperView`, `SettingsView`, `Texts*` and `src/mac/Tests/main.swift` with `swiftc` and runs the self-check. Must print `self-check OK`.
 - `src/mac/build.sh`: `swift build -c release` and assembles `build/AiberTyper.app` (ad-hoc signed). Optional env: `VERSION`, `UNIVERSAL=1` (arm64 + x86_64), `SIGN_IDENTITY` (Developer ID, hardened runtime).
 - `install/cask.sh <version> <sha256> [notarized 0|1, default 0]`: prints the Homebrew cask; `install/test-cask.sh` checks it (run in CI). Unnotarized casks strip the quarantine flag in `postflight_steps`.
 - `install/install.sh`: one-line installer (`curl -fsSL https://raw.githubusercontent.com/AitorBermeRuiz/AiberTyper/main/install/install.sh | bash`); downloads the latest release zip into `/Applications` and opens it. curl sets no quarantine flag, so unnotarized builds open too.

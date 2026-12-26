@@ -1109,6 +1109,29 @@ assert(abs(halfway.red - 0.9399) < 0.0005 && abs(halfway.green - 0.4305) < 0.000
 let ends = (barPink.perceptualMix(barNeon, 0), barPink.perceptualMix(barNeon, 1))
 assert(abs(ends.0.green - barPink.green) < 0.0005 && abs(ends.1.green - barNeon.green) < 0.0005, "the mix starts and ends on its two colors")
 
+// The card is built again when the collection picker closes. With the round under way its feed ticks from the start, so WPM
+// and the ghost go on without waiting for a key.
+final class TickCounter: NSView, RoundFollower {
+    var ticks = 0
+    func follow(tick: Bool) { if tick { ticks += 1 } }
+}
+let resumed = Session(history: History(url: tempDir().appendingPathComponent("history.json")), folder: tempDir(), defaults: freshDefaults())
+resumed.visible = true
+let ticks = TickCounter()
+var roundFeed = RoundFeed(session: resumed)
+roundFeed.add(ticks)
+RunLoop.main.run(until: Date().addingTimeInterval(0.7))
+assert(ticks.ticks == 0, "no ticks before the first key: \(ticks.ticks)")
+resumed.type(String(resumed.round.target.prefix(1)))
+roundFeed = RoundFeed(session: resumed)
+roundFeed.add(ticks)
+RunLoop.main.run(until: Date().addingTimeInterval(0.7))
+assert(ticks.ticks > 0, "a feed made with the round under way ticks")
+resumed.visible = false
+ticks.ticks = 0
+RunLoop.main.run(until: Date().addingTimeInterval(0.7))
+assert(ticks.ticks == 0, "no ticks while hidden: \(ticks.ticks)")
+
 // Ranking: a finished round is sent only with a name, from a built-in collection and with 95 % accuracy or more.
 let rankDevice = UUID().uuidString
 func rankScore(_ name: String, _ collection: String = "general", accuracy: Double = 1) -> Leaderboard.Score? {

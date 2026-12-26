@@ -29,6 +29,7 @@ final class RoundFeed: ObservableObject {
         read()
         watch()
         Self.current = self
+        if running { startTicking() } // the card comes back from the picker with the round under way
     }
 
     deinit { timer?.invalidate() }
@@ -79,11 +80,15 @@ final class RoundFeed: ObservableObject {
         }
     }
 
+    private func startTicking() {
+        let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.tell(tick: true) }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
     private func tell(tick: Bool) {
         if running, timer == nil {
-            let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.tell(tick: true) }
-            RunLoop.main.add(timer, forMode: .common)
-            self.timer = timer
+            startTicking()
             return tell(tick: true) // the first keystroke is the first tick
         }
         if !running { timer?.invalidate(); timer = nil }
