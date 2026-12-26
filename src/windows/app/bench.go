@@ -358,11 +358,11 @@ func (a *app) labCycles(b *bench) float64 {
 // labMap lists the largest private allocations: committed and resident KB.
 func labMap() string {
 	type mbi struct {
-		Base, AllocBase       uintptr
-		AllocProtect, part, _ uint32
-		Size                  uintptr
-		State, Protect, Type  uint32
-		_                     uint32
+		Base, AllocBase      uintptr
+		AllocProtect, part   uint32
+		Size                 uintptr
+		State, Protect, Type uint32
+		_                    uint32
 	}
 	vq := kernel32.NewProc("VirtualQuery")
 	ws := kernel32.NewProc("K32QueryWorkingSetEx")
