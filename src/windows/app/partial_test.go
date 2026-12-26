@@ -3,9 +3,9 @@
 package main
 
 import (
+	"os"
 	"bytes"
 	"path/filepath"
-	"runtime"
 	"testing"
 	"time"
 
@@ -15,9 +15,6 @@ import (
 // Every frame drawn by areas is, pixel by pixel, the whole frame of the same moment: a round with mistakes and
 // corrections, its caret, stats, bar and ghost, and the results of a record and of a round that is not one.
 func TestPartialFrames(t *testing.T) {
-	// One thread, as in the app: when Go moves the test to another, GDI+ now and then draws an edge a few levels apart.
-	runtime.LockOSThread()
-	defer runtime.UnlockOSThread()
 	for _, scale := range []float32{1, 1.25, 2} {
 		testPartialFrames(t, scale)
 	}
@@ -45,9 +42,13 @@ func testPartialFrames(t *testing.T, scale float32) {
 	defer pDestroyWindow.Call(a.owner)
 	a.session.Visible = true
 
-	partial := 0
+	partial, warm := 0, os.Getenv("LABCOLD") != ""
 	frame := func(what string) {
 		t.Helper()
+		if !warm {
+			p.render()
+			return
+		}
 		areas, ok := p.changes(p.screenKey(clock, p.w, p.h), &view{s: a.session, at: clock, age: p.resultAge(clock), bar: p.barShown(clock), caret: p.caretShown(clock)})
 		if ok && len(areas) > 0 {
 			partial++
@@ -96,6 +97,13 @@ func testPartialFrames(t *testing.T, scale float32) {
 			clock = clock.Add(45 * time.Millisecond)
 		}
 	}
+	// The first times Windows draws a screen after it starts, a few edges come out some levels apart, also when every frame
+	// is whole. So nothing is compared until each screen, that of a record too, has been drawn at this scale.
+	play(400*time.Millisecond, true)
+	a.session.NewRound()
+	play(100*time.Millisecond, false)
+	a.session.NewRound()
+	warm = true
 	play(400*time.Millisecond, true) // slower than the history
 	if a.session.IsRecord {
 		t.Fatal("the slow round is a record")
