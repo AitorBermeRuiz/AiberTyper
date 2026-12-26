@@ -138,9 +138,10 @@ enum Ink {
         CTLineDraw(CTLineCreateWithAttributedString(text), context)
     }
 
+    /// The pixel `x` is in: a Text's background starts and ends there.
     private static func pixel(_ x: CGFloat, in context: CGContext) -> CGFloat {
         let scale = max(1, abs(context.userSpaceToDeviceSpaceTransform.a))
-        return (x * scale).rounded() / scale
+        return (x * scale).rounded(.down) / scale
     }
 
     /// One line of the round. With `block` the cursor character carries its own pink block: the sliding caret is off.
@@ -169,7 +170,10 @@ enum Ink {
     /// The live stats: each value over its caption. `values` are WPM and accuracy.
     static func draw(_ values: [String], contrast: ColorSchemeContrast, in context: CGContext) {
         for (x, value, name) in cells(values) {
+            context.saveGState()
+            context.clip(to: CGRect(x: x, y: 0, width: (CGFloat(value.count) * valueAdvance).rounded(.up), height: height(Self.value))) // as a Text does
             draw(styled(value, Self.value, G.pink), Self.value, at: CGPoint(x: x, y: 0), in: context)
+            context.restoreGState()
             draw(styled(name, caption, G.muted(contrast)), caption, at: CGPoint(x: x, y: height(Self.value) + 2), in: context)
         }
     }

@@ -55,7 +55,7 @@ enum G {
             context.strokePath()
             let barY = h * 0.77 + stroke * 0.5 - stroke
             let cursor = CGRect(x: w * 0.56, y: barY, width: w * 0.30, height: stroke)
-            context.addPath(CGPath(roundedRect: cursor, cornerWidth: stroke * 0.48, cornerHeight: stroke * 0.48, transform: nil))
+            context.addPath(Path(roundedRect: cursor, cornerRadius: stroke * 0.48).cgPath)
             context.setFillColor(Ink.color(neon))
             context.fillPath()
         }
