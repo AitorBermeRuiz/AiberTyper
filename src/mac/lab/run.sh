@@ -2,6 +2,7 @@
 # Temporary performance lab, run by CI.
 cd "$(dirname "$0")/../../.."
 out=/tmp/lab; mkdir -p $out
+sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
 for t in drive shots compare; do swiftc -O src/mac/lab/$t.swift -o $out/$t || exit 1; done
 cp -R src/mac/lab /tmp/labsrc
 (cd src/mac; swift build -c release 2>&1 | grep -E "error|warning: var|Build" | sort -u; ./test.sh 2>&1 | tail -3; ./build.sh > /dev/null || echo "LAB build failed")
