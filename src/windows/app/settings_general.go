@@ -17,7 +17,7 @@ var version = "dev"
 
 // section is a small spaced-out heading in muted uppercase; returns its height, margins included.
 func (v *view) section(title string, x, y float32) float32 {
-	f := cached("section", func() *font {
+	f := cached(fontKey{kind: "section"}, func() *font {
 		f := newFont(ff.mono, 11, fontBold)
 		f.tracking = 2
 		return f

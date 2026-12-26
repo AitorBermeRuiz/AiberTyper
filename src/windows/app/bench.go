@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"sync"
@@ -263,6 +265,11 @@ func (b *bench) command(f []string, done chan struct{}) {
 	case "hotkey":
 		a.changeHotKey()
 		reply("hotkey %s ok=%v", a.hotKey.Label(), a.hotKeyOK)
+	case "mem": // lab
+		reply("%s", labMem())
+	case "free": // lab
+		debug.FreeOSMemory()
+		reply("%s", labMem())
 	case "stats":
 		self, _ := syscallCurrentProcess()
 		var cycles uint64
@@ -296,4 +303,28 @@ func arg(f []string, i int, fallback string) string {
 func syscallCurrentProcess() (uintptr, error) {
 	h, _, _ := kernel32.NewProc("GetCurrentProcess").Call()
 	return h, nil
+}
+
+// lab: temporary breakdowns.
+var labT [6]time.Duration
+
+func labMark(i int, from *time.Time) {
+	t := time.Now()
+	labT[i] += t.Sub(*from)
+	*from = t
+}
+
+func labMem() string {
+	self, _ := syscallCurrentProcess()
+	mem := memoryCounters{}
+	mem.CB = uint32(unsafe.Sizeof(mem))
+	pGetProcessMemoryInfo.Call(self, uintptr(unsafe.Pointer(&mem)), uintptr(mem.CB))
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	k := func(n uint64) uint64 { return n / 1024 }
+	out := fmt.Sprintf("private=%d ws=%d | go heapsys=%d inuse=%d alloc=%d released=%d stack=%d mspan=%d gcsys=%d other=%d buck=%d numgc=%d | measured=%d | ms restore+whole=%.1f draw=%.1f flush=%.1f ghost=%.1f present=%.1f timer=%.1f",
+		mem.PrivateUsage/1024, mem.WorkingSetSize/1024, k(m.HeapSys), k(m.HeapInuse), k(m.HeapAlloc), k(m.HeapReleased), k(m.StackSys), k(m.MSpanSys+m.MCacheSys), k(m.GCSys), k(m.OtherSys), k(m.BuckHashSys), m.NumGC, len(measured),
+		labT[0].Seconds()*1000, labT[1].Seconds()*1000, labT[2].Seconds()*1000, labT[3].Seconds()*1000, labT[4].Seconds()*1000, labT[5].Seconds()*1000)
+	labT = [6]time.Duration{}
+	return out
 }

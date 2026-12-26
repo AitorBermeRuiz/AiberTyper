@@ -1,0 +1,101 @@
+//go:build windows
+
+package main
+
+import (
+	"bytes"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"aibertyper/typer"
+)
+
+// Every frame drawn by areas is, pixel by pixel, the whole frame of the same moment: a round with mistakes and
+// corrections, its caret, stats, bar and ghost, and the results of a record and of a round that is not one.
+func TestPartialFrames(t *testing.T) {
+	for _, scale := range []float32{1, 1.5} {
+		testPartialFrames(t, scale)
+	}
+}
+
+func testPartialFrames(t *testing.T, scale float32) {
+	loadUI()
+	dir := t.TempDir()
+	clock := time.Date(2026, 12, 1, 12, 0, 0, 0, time.Local)
+	now = func() time.Time { return clock }
+	defer func() { now = time.Now }()
+	history := typer.NewHistory(filepath.Join(dir, "history.json"))
+	for i, wpm := range []float64{50, 60, 55} {
+		if err := history.Add(typer.RoundResult{Date: clock.AddDate(0, 0, i-3), Lang: typer.ES, WPM: wpm, Accuracy: 0.98, Seconds: 40}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a := &app{bench: &bench{}, settings: typer.LoadSettings(filepath.Join(dir, "settings.json"))}
+	a.session = typer.NewSession(history, dir, a.settings)
+	a.createOwner()
+	a.panel = &panel{app: a, scaleOverride: scale}
+	p := a.panel
+	p.create()
+	defer pDestroyWindow.Call(p.hwnd)
+	defer pDestroyWindow.Call(a.owner)
+	a.session.Visible = true
+
+	partial := 0
+	frame := func(what string) {
+		t.Helper()
+		areas, ok := p.changes(p.screenKey(clock, p.w, p.h), &view{s: a.session, at: clock, age: p.resultAge(clock), bar: p.barShown(clock), caret: p.caretShown(clock)})
+		if ok && len(areas) > 0 {
+			partial++
+		}
+		p.render()
+		got := bytes.Clone(p.pixels(0, p.w*p.h*4))
+		p.last.valid = false
+		p.render()
+		if want := p.pixels(0, p.w*p.h*4); !bytes.Equal(got, want) {
+			for i := range got {
+				if got[i] != want[i] {
+					t.Fatalf("scale %v, %s: the frame differs from a whole one, first at x %d, y %d of %d × %d", scale, what, i/4%p.w, i/4/p.w, p.w, p.h)
+				}
+			}
+		}
+	}
+	play := func(gap time.Duration, mistakes bool) {
+		target := a.session.Round.Target
+		frame("start")
+		for i, r := range target {
+			if mistakes && i%17 == 9 {
+				p.char('#')
+				frame("mistake")
+				clock = clock.Add(gap)
+				p.char(0x08)
+				frame("correction")
+			}
+			p.char(uint16(r))
+			for step := time.Duration(0); step < gap && step < 100*time.Millisecond; step += 45 * time.Millisecond {
+				frame("typing")
+				clock = clock.Add(45 * time.Millisecond)
+			}
+			clock = clock.Add(max(0, gap-100*time.Millisecond))
+		}
+		if a.session.Result == nil {
+			t.Fatal("the round did not end")
+		}
+		for range 32 {
+			frame("results")
+			clock = clock.Add(45 * time.Millisecond)
+		}
+	}
+	play(400*time.Millisecond, true) // slower than the history
+	if a.session.IsRecord {
+		t.Fatal("the slow round is a record")
+	}
+	a.session.NewRound()
+	play(60*time.Millisecond, false)
+	if !a.session.IsRecord {
+		t.Fatal("the fast round is no record")
+	}
+	if partial < 200 {
+		t.Errorf("only %d frames were drawn by areas", partial)
+	}
+}

@@ -52,6 +52,7 @@ type panel struct {
 	ghostAt       rect
 	slideEvery    uintptr
 	motion        bool // the last full frame was drawn with animations on
+	last          shown
 	highSurrogate uint16
 	dirty         bool
 	// Render timing, reported and reset by the bench's "stats".
@@ -101,15 +102,69 @@ func (p *panel) invalidate() {
 	}
 }
 
-// render lays out the current screen, resizes the window to the card and puts the new frame on screen.
+// render puts a new frame on screen: only the areas that changed since the last one (see partial.go), or a whole one,
+// which lays the screen out first and resizes the window to the card.
 func (p *panel) render() {
 	p.dirty = false
 	start := now()
 	s := p.app.session
 	p.scale = p.dpiScale()
 	p.track(start)
-	layout := &view{c: measurer, dry: true, app: p.app, s: s}
-	cardH := layout.draw()
+	v := &view{c: p.frame, app: p.app, s: s, ox: shadowMargin, oy: shadowMargin, hover: p.hover, pressed: p.pressed, at: start,
+		age: p.resultAge(start), bar: p.barShown(start), caret: p.caretShown(start)}
+	areas, partial := p.changes(p.screenKey(start, p.w, p.h), v)
+	if partial && len(areas) == 0 {
+		p.updateTimer()
+		return
+	}
+	lt := time.Now()
+	if partial {
+		for _, r := range areas {
+			p.restore(r)
+		}
+		v.only = areas
+		p.frame.clipTo(areas)
+	} else {
+		p.wholeFrame(start)
+		v.c = p.frame
+	}
+	labMark(0, &lt)
+	v.draw()
+	labMark(1, &lt)
+	p.hits = v.hits
+	if partial {
+		p.frame.clipTo(nil)
+	}
+	gdip("GdipFlush", p.frame.g, 1)
+	labMark(2, &lt)
+	p.ghostTrack = v.ghostTrack
+	p.keepUnderGhost()
+	p.drawGhost(start)
+	p.last = shown{key: p.screenKey(start, p.w, p.h), valid: true, typed: append(p.last.typed[:0], s.Round.Typed()...), caret: v.caret, bar: v.bar,
+		settled: v.age >= resultMotion, layout: v.layout}
+	if s.Result != nil {
+		p.last.number = heroNumber(s.Result, v.age)
+	} else {
+		p.last.stats = v.statsKey()
+	}
+	labMark(3, &lt)
+	if partial {
+		for _, r := range areas {
+			p.presentPart(r)
+		}
+	} else {
+		p.present()
+	}
+	labMark(4, &lt)
+	p.updateTimer()
+	labMark(5, &lt)
+	p.rendered(now().Sub(start))
+}
+
+// wholeFrame sizes the window to the card and puts the empty card in the frame.
+func (p *panel) wholeFrame(t time.Time) {
+	dry := &view{c: measurer, dry: true, app: p.app, s: p.app.session, at: t}
+	cardH := dry.draw()
 	w := int((cardWidth + 2*shadowMargin) * p.scale)
 	h := int((cardH + 2*shadowMargin) * p.scale)
 	if w != p.w || h != p.h {
@@ -125,17 +180,6 @@ func (p *panel) render() {
 	} else {
 		copy(unsafe.Slice((*byte)(p.bits), w*h*4), p.background)
 	}
-	v := &view{c: p.frame, app: p.app, s: s, ox: shadowMargin, oy: shadowMargin, hover: p.hover, pressed: p.pressed,
-		age: p.resultAge(start), bar: p.barShown(start), caret: p.caretShown(start)}
-	v.draw()
-	p.hits = v.hits
-	gdip("GdipFlush", p.frame.g, 1)
-	p.ghostTrack = v.ghostTrack
-	p.keepUnderGhost()
-	p.drawGhost(start)
-	p.present()
-	p.updateTimer()
-	p.rendered(now().Sub(start))
 }
 
 // rendered counts a frame for the bench.
@@ -298,7 +342,7 @@ func (p *panel) track(t time.Time) {
 	line, column := -1, float32(0)
 	if s.Result == nil {
 		cursor := len(s.Round.Typed())
-		for _, l := range typer.WrapLines(s.Round.Target, charsPerLine) {
+		for _, l := range wrapped(s.Round.Target) {
 			if l.Lo <= cursor && cursor < l.Hi {
 				line, column = l.Lo, float32(cursor-l.Lo)
 			}

@@ -5,6 +5,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"time"
 	"unsafe"
@@ -52,7 +53,14 @@ func border() color {
 // fonts: IosevkaTerm when installed (like the Mac app), else Cascadia Mono or Consolas; Segoe UI for the rest.
 type fonts struct {
 	mono, ui, uiSemibold, uiBlack, symbol uintptr
-	cache                                 map[string]*font
+	cache                                 map[fontKey]*font
+}
+
+// fontKey names a font of the cache: its kind ("mono", "ui", or a one-off font's name), size and weight.
+type fontKey struct {
+	kind string
+	size float32
+	w    weight
 }
 
 var ff fonts
@@ -63,10 +71,10 @@ func loadFonts() {
 	ff.uiSemibold, _ = fontFamily("Segoe UI Semibold", "Segoe UI")
 	ff.uiBlack, _ = fontFamily("Segoe UI Black", "Segoe UI")
 	ff.symbol, _ = fontFamily("Segoe UI Symbol", "Segoe UI")
-	ff.cache = map[string]*font{}
+	ff.cache = map[fontKey]*font{}
 }
 
-func cached(key string, make func() *font) *font {
+func cached(key fontKey, make func() *font) *font {
 	if f, ok := ff.cache[key]; ok {
 		return f
 	}
@@ -75,12 +83,12 @@ func cached(key string, make func() *font) *font {
 	return f
 }
 
-func mono(size float32, bold bool) *font {
-	style := fontRegular
-	if bold {
-		style = fontBold
+func mono(size float32, isBold bool) *font {
+	w, style := regular, fontRegular
+	if isBold {
+		w, style = bold, fontBold
 	}
-	return cached(fmt.Sprint("mono", size, bold), func() *font {
+	return cached(fontKey{"mono", size, w}, func() *font {
 		f := newFont(ff.mono, size, style)
 		f.advance = measurer.measure(strings.Repeat("M", 50), f) / 50
 		return f
@@ -101,7 +109,7 @@ const (
 )
 
 func ui(size float32, w weight) *font {
-	return cached(fmt.Sprint("ui", size, w), func() *font {
+	return cached(fontKey{"ui", size, w}, func() *font {
 		switch w {
 		case medium, semibold:
 			return newFont(ff.uiSemibold, size, fontRegular)
@@ -115,12 +123,12 @@ func ui(size float32, w weight) *font {
 }
 
 func symbol(size float32) *font {
-	return cached(fmt.Sprint("symbol", size), func() *font { return newFont(ff.symbol, size, fontRegular) })
+	return cached(fontKey{kind: "symbol", size: size}, func() *font { return newFont(ff.symbol, size, fontRegular) })
 }
 
 // label is the small spaced-out uppercase heading in pink.
 func label() *font {
-	return cached("label", func() *font {
+	return cached(fontKey{kind: "label"}, func() *font {
 		f := newFont(ff.mono, 12, fontRegular)
 		f.tracking = 2
 		return f
@@ -156,6 +164,10 @@ type view struct {
 	// ghostTrack is where typing laid out the ghost: the progress bar's width, as high as the ghost. Empty without a bar.
 	// The panel draws the ghost over the finished frame, because it moves between frames.
 	ghostTrack rectF
+	// at is the moment the frame shows; only, the areas it redraws (nil: all of them); layout, where the changing parts went.
+	at     time.Time
+	only   []rect
+	layout layout
 	// caret is the column of the sliding caret on the cursor's line, which moves to the cursor's column.
 	caret float32
 }
@@ -173,19 +185,19 @@ func easeOutBack(x float64) float64 {
 }
 
 func (v *view) fillRound(x, y, w, h, r float32, col color) {
-	if !v.dry {
+	if !v.skip(x, y, w, h) {
 		v.c.fillRound(v.ox+x, v.oy+y, w, h, r, col)
 	}
 }
 
 func (v *view) strokeRound(x, y, w, h, r, width float32, col color) {
-	if !v.dry {
+	if !v.skip(x, y, w, h) {
 		v.c.strokeRound(v.ox+x, v.oy+y, w, h, r, width, col)
 	}
 }
 
 func (v *view) text(s string, f *font, x, y float32, col color) {
-	if !v.dry {
+	if !v.dry && (v.only == nil || !v.skip(x, y, v.width(s, f), f.height)) {
 		v.c.textColor(s, f, v.ox+x, v.oy+y, col)
 	}
 }
@@ -332,7 +344,7 @@ func logo(c *canvas, x, y, s float32, chevronColor, barColor color) {
 }
 
 func (v *view) brand(x, y float32) {
-	if !v.dry {
+	if !v.skip(x, y, 16, 16) {
 		logo(v.c, v.ox+x, v.oy+y, 16, gPink, gNeon)
 	}
 	v.text("AIBER TYPER", label(), x+24, y+8-label().height/2, gPink)
@@ -490,14 +502,16 @@ func (v *view) typing() float32 {
 		y += v.paragraph("— "+source, ui(12, regular), pad, y, cardWidth-2*pad, muted()) + gap
 	}
 
-	live, started := s.Round.Live(now())
-	y = v.liveStats(live, started, pad, y) + gap
+	statsY := y
+	y = v.liveStats(pad, y) + gap
+	v.layout.stats = rectF{v.ox + pad - 4, v.oy + statsY, cardWidth - 2*pad, y - gap - statsY}
 
 	// Progress bar with a neon glow on the filled part.
 	progress := v.bar
 	barW := float32(cardWidth - 2*pad)
+	v.layout.bar = rectF{v.ox + pad - 8, v.oy + y - 8, barW + 16, 20}
 	v.fillRound(pad, y, barW, 4, 2, border())
-	if progress > 0 && !v.dry {
+	if progress > 0 && !v.skip(pad-8, y-8, barW+16, 20) {
 		fw := barW * progress
 		for i := float32(6); i >= 1; i-- {
 			v.fillRound(pad-i, y-i, fw+2*i, 4+2*i, 2+i, gNeon.times(0.8*0.035))
@@ -529,12 +543,16 @@ func ifNot(cond bool, action func()) func() {
 func (v *view) textLines(x, y float32) float32 {
 	r := &v.s.Round
 	target, typed := r.Target, r.Typed()
-	lines := typer.WrapLines(target, charsPerLine)
+	lines := wrapped(target)
 	w := typer.LineWindow(lines, len(typed), 3)
 	f := mono(textSize, false)
 	drawn := 0
+	v.layout.lines = map[int]rectF{}
 	draw := func(i int, dimmed bool) {
-		if !v.dry {
+		if !dimmed {
+			v.layout.lines[i] = rectF{v.ox + x - 4, v.oy + y - 2, cardWidth - 2*x + 8, f.height + 4}
+		}
+		if !v.skip(x-6, y-6, cardWidth-2*x+12, f.height+12) {
 			v.line(target, typed, lines[i], x, y, dimmed)
 		}
 		y += f.height + 8
@@ -630,12 +648,22 @@ func (v *view) cell(value, caption string, size float32, col color, x, y float32
 	return max(v.width(value, vf), v.width(caption, cf)), vf.height + 2 + cf.height
 }
 
-func (v *view) liveStats(live typer.Score, started bool, x, y float32) float32 {
-	wpm, acc := "—", "—"
-	if started {
-		wpm = fmt.Sprint(int(math.Round(live.WPM)))
-		acc = fmt.Sprintf("%d%%", int(math.Round(live.Accuracy*100)))
+// liveScore is the live WPM and accuracy as they show.
+func (v *view) liveScore() (wpm, accuracy string) {
+	live, started := v.s.Round.Live(v.at)
+	if !started {
+		return "—", "—"
 	}
+	return strconv.Itoa(int(math.Round(live.WPM))), strconv.Itoa(int(math.Round(live.Accuracy*100))) + "%"
+}
+
+func (v *view) statsKey() string {
+	wpm, accuracy := v.liveScore()
+	return wpm + " " + accuracy
+}
+
+func (v *view) liveStats(x, y float32) float32 {
+	wpm, acc := v.liveScore()
 	w, h := v.cell(wpm, "ppm", 28, gPink, x, y)
 	v.cell(acc, "precisión", 28, gPink, x+w+28, y)
 	return y + h
@@ -714,6 +742,25 @@ func (v *view) picker() float32 {
 	return y + rowH + pad
 }
 
+// heroNumber is the WPM of the results as it counts up from 0 (0.6 s).
+func heroNumber(r *typer.RoundResult, age time.Duration) string {
+	return strconv.Itoa(int(math.Round(r.WPM * easeOut(float64(age)/float64(600*time.Millisecond)))))
+}
+
+// heroArea is where the results move: the WPM in font big at (x, y) and, on a record, the burst around it and the tag
+// under it.
+func (v *view) heroArea(number string, big *font, x, y float32) rectF {
+	digit := v.c.measure("0", big)
+	area := rectF{v.ox + x - 8, v.oy + y - big.height*0.07, digit*float32(len(number)) + 16, big.height}
+	if v.s.IsRecord {
+		const reach = 110 + 4 + 2 // the farthest particle, and its radius
+		cx, cy := v.ox+x+v.c.measure(number, big)/2, v.oy+y+big.height*0.43
+		left, right := min(area.X, cx-reach), max(area.X+area.W, cx+reach)
+		area = rectF{left, cy - reach, right - left, 2*reach + 30} // they fall 30
+	}
+	return area
+}
+
 func (v *view) results(r typer.RoundResult) float32 {
 	const pad, gap = 30, 18
 	s := v.s
@@ -748,12 +795,13 @@ func (v *view) results(r typer.RoundResult) float32 {
 	ly := y + (topH-leftH)/2
 	v.text("PALABRAS POR MINUTO", label(), pad, ly, gPink)
 	ly += label().height + 6
-	if !v.dry {
+	v.layout.hero = v.heroArea(fmt.Sprint(wpm), big, pad, ly)
+	if h := v.layout.hero; !v.skip(h.X-v.ox, h.Y-v.oy, h.W, h.H) {
 		// One burst of particles behind the number on a record, and the number counting up from 0 (0.6 s).
 		if t := float64(v.age) / float64(resultMotion); s.IsRecord && t < 1 {
 			v.burst(pad+v.c.measure(fmt.Sprint(wpm), big)/2, ly+big.height*0.43, easeOut(t))
 		}
-		num := fmt.Sprint(int(math.Round(r.WPM * easeOut(float64(v.age)/float64(600*time.Millisecond)))))
+		num := heroNumber(&r, v.age)
 		// Tracking -3: drawn digit by digit.
 		top := v.oy + ly - big.height*0.07
 		b := linear(pointF{0, top + big.height*0.2}, pointF{0, top + big.height*0.85}, gFg, gPink)
@@ -854,7 +902,7 @@ func (v *view) results(r typer.RoundResult) float32 {
 // streakAndGoal draws the days in a row (from 2 on) and today's rounds against the daily goal, left of the round buttons.
 // When both do not fit in maxW (a large DPI scale), the streak is left out so the row never runs under the buttons.
 func (v *view) streakAndGoal(x, cy, maxW float32) {
-	t := now()
+	t := v.at
 	streak, today := v.s.Streak(t), v.s.RoundsToday(t)
 	strong, plain := ui(13, semibold), ui(13, regular)
 	goal := fmt.Sprintf("Hoy: %d de %d", today, typer.DailyGoal)
@@ -912,7 +960,7 @@ func (v *view) historyChart(wpms []float64, beside bool, x, y, w float32) float3
 		bx, by := x+float32(i)*(barW+5), y+48-h
 		if i < len(wpms)-1 {
 			v.fillRound(bx, by, barW, h, 3, gPink.times(0.3))
-		} else if !v.dry {
+		} else if !v.skip(bx, by, barW, h) {
 			b := linear(pointF{0, v.oy + by - 1}, pointF{0, v.oy + by + h + 1}, gPink, gNeon)
 			v.c.fillRoundBrush(v.ox+bx, v.oy+by, barW, h, 3, b)
 			deleteBrush(b)
@@ -950,7 +998,7 @@ func (v *view) roundCurve(speeds []float64, seconds float64, x, y, w float32) fl
 		return y + 2 + float32(1-(s-lo)/(hi-lo))*(plot-2)
 	}
 	dipX := x + float32(share(dip))*w
-	if !v.dry {
+	if !v.skip(x-4, y-4, w+8, plot+8) {
 		points := make([]pointF, len(speeds))
 		for i, s := range speeds {
 			points[i] = pointF{v.ox + x + float32(share(i))*w, v.oy + py(s)}

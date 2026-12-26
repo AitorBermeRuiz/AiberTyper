@@ -1,18 +1,16 @@
-# Temporary: a performance lab on GitHub's Macs while this pull request is a draft. The real file comes back before review.
-name: CI
-
+# Temporary: a performance lab while this pull request is a draft. ci.yml comes back before review.
+name: Lab mac
 on:
-  pull_request:
-
+  push:
+    branches: [claude/project-thread-zigtn8]
+    paths: ['src/mac/**', '.github/workflows/lab-mac.yml']
 permissions:
   contents: read
-
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  group: lab-mac
   cancel-in-progress: true
-
 jobs:
-  lab:
+  lab-mac:
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -20,8 +18,10 @@ jobs:
         with:
           persist-credentials: false
       - run: src/mac/lab/run.sh
+        shell: bash
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: lab
+          name: lab-mac
           path: /tmp/lab
+          if-no-files-found: ignore
