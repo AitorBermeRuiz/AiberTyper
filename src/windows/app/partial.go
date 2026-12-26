@@ -128,8 +128,8 @@ func lineAt(lines []typer.Span, i int) int {
 	return slices.IndexFunc(lines, func(l typer.Span) bool { return l.Lo <= i && i < l.Hi })
 }
 
-// lineMargin is what the area of a line of text takes on each side of it, for letters that lean out.
-const lineMargin = 4
+// lineMargin is what the area of a line of text takes on each side of it: a long run drifts from the grid by a few pixels.
+const lineMargin = 16
 
 // pixelRect is r in whole pixels, inside the window.
 func (p *panel) pixelRect(r rectF) rect {
