@@ -67,6 +67,7 @@ func (a *app) settingsPages() []settingsPage {
 		{title: "Colecciones", icon: iconBooks, draw: w.drawCollections},
 		{title: "Historial", icon: iconChart, draw: w.drawHistory, shown: w.history.reset},
 		{title: "Análisis", icon: iconBulb, draw: w.drawAnalysis},
+		{title: rankingTitle, icon: iconTrophy, draw: a.ranking.draw, key: a.ranking.key, char: a.ranking.char, shown: a.ranking.open},
 	}
 }
 

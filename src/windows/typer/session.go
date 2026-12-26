@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 	"unicode"
 )
@@ -25,6 +26,11 @@ type Settings struct {
 	Ghost bool `json:"ghost"`
 	// SmoothCaret is the sliding caret switch; on unless turned off.
 	SmoothCaret bool `json:"smoothCaret"`
+	// RankingName is the name in the online ranking; missing or empty, the user does not take part and the app makes
+	// no network request.
+	RankingName string `json:"rankingName,omitempty"`
+	// RankingDevice is this PC's random id in the ranking, created with the first score sent.
+	RankingDevice string `json:"rankingDevice,omitempty"`
 }
 
 func LoadSettings(path string) *Settings {
@@ -40,6 +46,8 @@ func LoadSettings(path string) *Settings {
 		setting(keys, "welcomed", &s.Welcomed)
 		setting(keys, "ghost", &s.Ghost)
 		setting(keys, "smoothCaret", &s.SmoothCaret)
+		setting(keys, "rankingName", &s.RankingName)
+		setting(keys, "rankingDevice", &s.RankingDevice)
 	}
 	return s
 }
@@ -101,6 +109,10 @@ type Session struct {
 	RoundNumber int
 	// Visible: the panel is on screen; the live stats only tick while it is.
 	Visible bool
+	// SendScore sends a round that counts to the online ranking; nil sends nothing.
+	SendScore func(RankingScore)
+	// rankingUnsaved: the last write of the ranking name failed.
+	rankingUnsaved bool
 	// Welcome: the first-launch welcome line is showing; EndWelcome turns it off for good.
 	Welcome bool
 
@@ -352,6 +364,7 @@ func (s *Session) Type(text string, now time.Time) {
 				s.NewAchievements = append(s.NewAchievements, a.Achievement)
 			}
 		}
+		s.sendScore(result)
 	}
 	// Read again first, like History.Add: another instance may have learned a round, or the user copied a file in. A file
 	// that cannot be read now is left alone, and this round is learned in memory only.
@@ -371,6 +384,48 @@ func (s *Session) Type(text string, now time.Time) {
 	}
 	s.Result = &result
 }
+
+func (s *Session) sendScore(r RoundResult) {
+	device := s.settings.RankingDevice
+	if device == "" {
+		device = newDeviceID()
+	}
+	score, ok := NewRankingScore(s.settings.RankingName, s.Collection.ID, device, r)
+	if !ok || s.SendScore == nil {
+		return
+	}
+	if s.settings.RankingDevice == "" { // created with the first score sent
+		s.settings.RankingDevice = device
+		// An id lost at the next start would leave this score on the server as someone else's: send nothing, and let the
+		// next round try again.
+		if s.settings.Save() != nil {
+			s.settings.RankingDevice = ""
+			return
+		}
+	}
+	s.SendScore(score)
+}
+
+// RankingName is the name in the online ranking; empty means not taking part.
+func (s *Session) RankingName() string { return s.settings.RankingName }
+
+// InRanking: the user has typed a name. Without one the app makes no network request at all.
+func (s *Session) InRanking() bool { return strings.TrimSpace(s.settings.RankingName) != "" }
+
+// SetRankingName changes the name and saves it. Unlike the other settings a failed write is reported: an emptied name
+// still in the file would take part again after a restart. Calling it again with the same name retries that write.
+func (s *Session) SetRankingName(name string) error {
+	if name == s.settings.RankingName && !s.rankingUnsaved {
+		return nil
+	}
+	s.settings.RankingName = name
+	err := s.settings.Save()
+	s.rankingUnsaved = err != nil
+	return err
+}
+
+// RankingDevice is this PC's id in the ranking, empty until the first score is sent.
+func (s *Session) RankingDevice() string { return s.settings.RankingDevice }
 
 // ShowsGhost is the ghost switch (Ajustes, "Mostrar tu marca en la barra de progreso").
 func (s *Session) ShowsGhost() bool { return s.settings.Ghost }

@@ -39,7 +39,7 @@ Press <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>T</kbd> (<kbd>Alt+Shift+T</kbd> on Wind
 <br/><sub>The whole app in 57 seconds, with sound. The text on screen is in Spanish.</sub>
 </div>
 
-Typing websites want a tab, an account and your attention. **Aiber Typer** is a floating panel one shortcut away: a 30 to 60 second round between two tasks, scored the honest way, and gone with <kbd>Esc</kbd>. No Dock or taskbar icon, no account, no network except the online ranking on macOS (empty your name to leave it), and [about 12 MB of memory](#light-by-design) on macOS while it waits.
+Typing websites want a tab, an account and your attention. **Aiber Typer** is a floating panel one shortcut away: a 30 to 60 second round between two tasks, scored the honest way, and gone with <kbd>Esc</kbd>. No Dock or taskbar icon, no account, no network except the online ranking (on macOS, empty your name to leave it; on Windows it stays off until you type one), and [about 12 MB of memory](#light-by-design) on macOS while it waits.
 
 <div align="center">
 <img width="720" alt="A full round in Aiber Typer: the quote is typed in real time, a few typos are corrected, and the results screen shows WPM, a new record and the history chart" src="docs/assets/demo-en.gif" />
@@ -49,7 +49,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 ## Features
 
 - **One shortcut, anywhere.** <kbd>⌥⇧T</kbd> opens the panel over any app and <kbd>Esc</kbd> sends you back where you were. Change the shortcut in **Ajustes…** (<kbd>⌘,</kbd> on macOS, in the tray menu on Windows).
-- **Light.** A native app of a few MB with no dependencies; idle it uses no CPU to speak of, and typing costs about 6 ms per key. [Benchmarks below](#light-by-design).
+- **Light.** A native app of a few MB with no dependencies; idle it uses no CPU to speak of, and typing costs about 4 ms of CPU per key. [Benchmarks below](#light-by-design).
 - **Rounds sized to you.** Each round picks whole quotes to fill 30 to 60 seconds at your recent speed, so it never drags.
 - **Honest score.** WPM counts only correct characters. Accuracy counts every keystroke, even the mistakes you fixed.
 - **Types like a real text field.** Accents and dead keys (´ + a → á, ñ) compose as usual, so Spanish is first class.
@@ -58,7 +58,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 - **A daily habit.** The results show your streak of days in a row and today's rounds against a goal of 3, and a dot on the menu bar or tray icon reminds you while today has no round yet.
 - **Learns your weak keys.** The app counts which keys and key pairs you miss or hesitate on, tells you why in a short tip, tells you when one stops being weak, and picks quotes that practise them. It also shows your misses by finger and hand.
 - **Bring your own texts.** Import any JSON collection and star your favorites.
-- **Online ranking (macOS).** From your first round, your best round in each language and built-in collection joins a public ranking under a random name such as `RandomUser-3F9A1C2B`. Change it in **Ajustes → Ranking**; the new name shows up with your next round that counts. No account: the app sends the name and a random id of this Mac. Empty the name and nothing leaves your computer.
+- **Online ranking.** Your best round in each language and built-in collection joins a public ranking. On macOS you take part from your first round, under a random name such as `RandomUser-3F9A1C2B`; on Windows only once you type a name. Set the name in **Ajustes → Ranking**; a new name shows up with your next round that counts. No account: the app sends the name and a random id of your computer. Without a name, nothing leaves your computer.
 
 <table>
 <tr>
@@ -83,11 +83,11 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 
 Aiber Typer waits in your menu bar all day, so it is built to cost almost nothing while it waits and little while you type.
 
-- **Native, no dependencies.** Swift and AppKit on macOS, Go and Win32 on Windows: no Electron, no web view, no runtime to install, no network requests except the online ranking on macOS.
+- **Native, no dependencies.** Swift and AppKit on macOS, Go and Win32 on Windows: no Electron, no web view, no runtime to install, no network requests except the online ranking.
 - **Small.** The macOS app is 6 MB (a 1.9 MB download, Apple silicon and Intel in one); the Windows app is a single 3.7 MB `.exe` (a 1.6 MB download).
 - **Nothing built until you need it.** The panel is created the first time you open it, so an app started at login is just its menu bar icon: about 12 MB.
 - **No timers at rest.** The live stats tick twice a second only while the panel is on screen and a round has started; the streak dot updates when the day changes, not on a timer.
-- **Cheap keystrokes.** A keystroke goes to a small input view of the app's own instead of a hidden text field, and the caret, the progress bar and the ghost are slid by Core Animation: about 6 ms of CPU per key on an M2.
+- **Cheap keystrokes.** A keystroke goes to a small input view of the app's own instead of a hidden text field. Only the line, the stats and the bar that changed are drawn again, and the caret, the progress bar and the ghost are slid by Core Animation: about 4 ms of CPU per key on macOS and 3 ms on Windows, measured on the CI machines.
 
 **macOS**, measured with [`src/mac/bench.sh`](src/mac/bench/main.swift) on an M2 with a 120 Hz screen (mean of 4 runs), before and after the v0.6.0 rework of the typing path:
 
@@ -102,7 +102,9 @@ Aiber Typer waits in your menu bar all day, so it is built to cost almost nothin
 | CPU time to launch | 161 ms | **77 ms** |
 | CPU time of the first open (the panel is built then, once) | 41 ms | 86 ms |
 
-**Windows**, measured by the CI `windows` job on a GitHub `windows-latest` runner with `src/windows/bench` (one run, animations on): 0.01 % CPU idle and hidden, 6.7 % typing a round at 80 WPM (1.4 ms per frame on average), 0.8 % while you pause and only the ghost moves, 32 MB of private memory, 40 MB after the import dialog has loaded the system file picker.
+After v0.6.0, the line being typed, the live stats and the bar moved to layers of their own, outside SwiftUI. That is not measured on the M2 yet. On GitHub's macOS 26 runners, old and new build on the same machine with the same text (mean of 7 runs), typing went **from 4.9 % to 2.7 % CPU**, the app's GPU time from about 180 ms per round to none, and memory after a round from 22.7 to 21.0 MB.
+
+**Windows**, measured by the CI `windows` job on a GitHub `windows-latest` runner with `src/windows/bench` (one run, animations on): 0.01 % CPU idle and hidden, 1.8 % typing a round at 80 WPM (0.2 ms per frame on average), 0.6 % while you pause and only the ghost moves, 20 MB of private memory with the panel hidden after a round, 29 MB after the import dialog has loaded the system file picker.
 
 These numbers are guarded, not just measured once: the [CI](.github/workflows/ci.yml) `bench` (macOS) and `windows` jobs fail any change that goes over **1 % CPU and 5 wakeups/s idle, 20 % CPU typing, or 50 MB of memory**.
 
@@ -180,7 +182,7 @@ The first time, the panel opens by itself with a welcome line that names your sh
 | **Achievement** | Something your history earns: the first round, 100, 500 and 1000 rounds, a round with no errors, a round at 50, 60, 80 or 100 WPM, a round in each language, and 7 or 30 days in a row. Nothing is stored: a copied history brings its achievements. The results show the ones a round earned as <code>LOGRO: Primera ronda, 50 ppm</code>, with the names separated by commas. |
 | **Streak** | Days in a row with at least one round, counted back from today (from yesterday while today has no round yet, so it does not read 0 every morning). The results show <code>Racha: 12 días</code> from 2 days on; **Ajustes → Historial** also shows your best streak. While today has no round, the menu bar or tray icon carries a small dot. |
 | **Daily goal** | 3 rounds a day, fixed. The results show <code>Hoy: 2 de 3</code>, and <code>Objetivo de hoy cumplido</code> from the third on. One round a day is enough to keep the streak. |
-| **Ranking** | macOS: the best round of each person in each language and built-in collection (12 rankings), top 20. Only rounds with at least 95 % accuracy count; your own collections never do. You take part from your first round, under a random `RandomUser-` name until you change it; empty the name to leave. |
+| **Ranking** | The best round of each person in each language and built-in collection (12 rankings), top 20. Only rounds with at least 95 % accuracy count; your own collections never do. On macOS you take part from your first round, under a random `RandomUser-` name until you change it; on Windows, once you type a name. Empty the name to leave. |
 | **Weak key** | A key you miss more often than your keys overall, once it has at least 20 keystrokes. A weak pair is a key you miss more right after one particular key. The recent keystrokes of a key count more than its old ones, so it stops being weak as you improve; a key you stop typing keeps its tip until you practise it again. A **slow key** is the same for time: a key you take longer on than on your keys overall, once it has 20 timed keystrokes (the time since the keystroke before; pauses over 2 s and letters that need a dead key, such as á, are left out). A slow pair is a key you take longer on right after one particular key. |
 | **Tip** | One sentence per weak key or pair, from what you typed instead: the key next to it, the same finger on another row, the other hand, a stretch of the index finger, a skipped letter, a missing or extra Shift or accent. Then one per slow key or pair, from where the fingers are (`Dudas en «B»: tardas un 41% más que en el resto.`): a stretch of the index finger, a key off the home row, the same finger twice, a change of row, a double letter. The worst one shows under the results, except on a round that takes a weak key or pair off the list by lowering its own miss rate: that round shows **Progreso** instead (`«P» ya no es una tecla débil.`). **Ajustes → Análisis** has the keyboard map, the miss rate of each finger and each hand, and the rest. |
 | **Adaptive practice** | Quotes with more of your weak or slow keys and pairs are more likely to be picked for the next round. |
@@ -254,9 +256,9 @@ Files live in `~/Library/Application Support/AiberTyper/Colecciones`. In **Ajust
 - **Importar…** (also in the picker) first explains the format (with a "No volver a mostrar este mensaje nunca más" checkbox), then checks the files you pick and copies the valid ones into that folder. An existing file with the same name is moved to the Trash before the new one is written; re-importing a file from the folder itself is safe.
 - **Abrir carpeta** opens the folder, to edit or delete files by hand. Changes show up the next time you open the picker or Ajustes.
 
-<img width="100%" alt="The settings window on Windows, its four tabs side by side: Ajustes with the shortcut, the language and the options; Colecciones with the collections and their stars; Historial with the streak, the activity calendar and the achievements; Análisis with the key heat map, the fingers and a tip" src="docs/assets/windows-settings.png" />
+<img width="100%" alt="The settings window on Windows, its five tabs side by side: Ajustes with the shortcut, the language and the options; Colecciones with the collections and their stars; Historial with the streak, the activity calendar and the achievements; Análisis with the key heat map, the fingers and a tip; Ranking with the name and the best rounds" src="docs/assets/windows-settings.png" />
 
-**Ajustes → Ajustes** also holds the language, the "Mostrar tu marca en la barra de progreso" checkbox (the ghost, under **Panel**), the "Cursor que se desliza" checkbox (under **Panel**: the caret slides from one letter to the next instead of jumping, never with Reduce Motion or, on Windows, with animation effects off), the "Abrir al iniciar sesión" checkbox (under **Inicio**, read from the system, so a change made in System Settings or in the Windows Task Manager shows) and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your current and best streak and an activity calendar of the last weeks (one cell per day, darker the more rounds; hover or click a day to see how many), then under **Logros** every achievement, the earned ones with the date of the round that earned them and the rest dimmed with their rule, then under **Velocidad** your average, the record of each language you have practised, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key (or, with **Velocidad** next to **Teclas**, how much slower or faster than your mean each one is), each finger (eight bars, thumbs left out) and each hand, and your tips; **Ajustes → Ranking** (macOS) holds the name you take part with (empty: you do not take part) and shows the top 20 of the language and collection you pick, your row in pink.
+**Ajustes → Ajustes** also holds the language, the "Mostrar tu marca en la barra de progreso" checkbox (the ghost, under **Panel**), the "Cursor que se desliza" checkbox (under **Panel**: the caret slides from one letter to the next instead of jumping, never with Reduce Motion or, on Windows, with animation effects off), the "Abrir al iniciar sesión" checkbox (under **Inicio**, read from the system, so a change made in System Settings or in the Windows Task Manager shows) and the "Mostrar el formato al importar" checkbox; **Ajustes → Historial** shows your current and best streak and an activity calendar of the last weeks (one cell per day, darker the more rounds; hover or click a day to see how many), then under **Logros** every achievement, the earned ones with the date of the round that earned them and the rest dimmed with their rule, then under **Velocidad** your average, the record of each language you have practised, mean accuracy, the last 20 rounds (click a bar to see that round's speed, accuracy and time) and the latest ones; **Ajustes → Análisis** shows how often you miss each letter key (or, with **Velocidad** next to **Teclas**, how much slower or faster than your mean each one is), each finger (eight bars, thumbs left out) and each hand, and your tips; **Ajustes → Ranking** holds the name you take part with (empty: you do not take part) and shows the top 20 of the language and collection you pick, your row in pink.
 
 Under **Consejos**, use the arrows to read up to four tips, one card at a time. The arrows cycle through the deck in both directions. The cards switch without animation if Reduce Motion is on. Tips name fingers by the QWERTY letter positions, which Spanish and US keyboards share.
 
@@ -264,7 +266,7 @@ See [`examples/Programming.json`](examples/Programming.json) for a ready-to-impo
 
 ## Your data
 
-On Windows, everything stays on your computer. On macOS, after each round that counts, the app sends your name, a random id of this Mac, the language, the collection, the WPM and the accuracy to the ranking server (a Cloudflare Worker, [`server/`](server/)), which keeps only your best round of each ranking. Empty the name in **Ajustes → Ranking** to stop sending; to remove your rows from the server, open an issue.
+On Windows, everything stays on your computer until you type a name in **Ajustes → Ranking**. While you have a name (on macOS, a random one from the start), after each round that counts the app sends that name, a random id of your computer, the language, the collection, the WPM and the accuracy to the ranking server (a Cloudflare Worker, [`server/`](server/)), which keeps only your best round of each ranking. The **Ranking** tab reads the ranking from the same server. Empty the name to stop both; to remove your rows from the server, open an issue.
 
 | What | Where |
 |---|---|
@@ -275,7 +277,7 @@ On Windows, everything stays on your computer. On macOS, after each round that c
 
 `brew uninstall --zap aibertyper` removes all of it. Without Homebrew, delete the app and the paths above.
 
-On Windows the same files live in `%APPDATA%\AiberTyper`: `history.json`, `stats.json`, `Colecciones\` and `settings.json` (language, collection, favorites, shortcut). `history.json` and `stats.json` have the same format on both systems, so you can copy them from one computer to another. Uninstalling keeps this folder; delete it to remove your data.
+On Windows the same files live in `%APPDATA%\AiberTyper`: `history.json`, `stats.json`, `Colecciones\` and `settings.json` (language, collection, favorites, shortcut, and the ranking name and id once you take part). `history.json` and `stats.json` have the same format on both systems, so you can copy them from one computer to another. Uninstalling keeps this folder; delete it to remove your data.
 
 ## Build from source
 
@@ -324,7 +326,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 - Only `AiberTyper.exe` is signed, built from this repository by the [release workflow](.github/workflows/release.yml). Every signing request is approved by hand.
 - Committers and reviewers: [Aitor Bermejo Ruiz](https://github.com/AitorBermeRuiz)
 - Approvers: [Aitor Bermejo Ruiz](https://github.com/AitorBermeRuiz)
-- Privacy: the Windows program, the one signed through SignPath, will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The installer downloads the app from GitHub; the Windows app itself makes no network requests. The macOS app sends each round that counts to the online ranking under a random name unless the user empties the name in **Ajustes → Ranking**.
+- Privacy: the Windows program, the one signed through SignPath, will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The installer downloads the app from GitHub; the Windows app itself makes no network requests unless the user joins the online ranking by typing a name in **Ajustes → Ranking**. Then it sends that name, a random id of the PC and each round that counts to the ranking server, and reads the ranking from it, until the user empties the name. The macOS app sends each round that counts to the online ranking under a random name unless the user empties the name in **Ajustes → Ranking**.
 
 ## License
 

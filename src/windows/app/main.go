@@ -35,6 +35,7 @@ type app struct {
 	trayDot    bool
 	trayTries  int // failed attempts to put the icon in the tray
 	bench      *bench
+	ranking    *rankingTab
 	// inDialog: an import or shortcut dialog is open; the shortcut and the tray wait, so the panel never covers it.
 	inDialog bool
 	// dialogOwner is the window under those dialogs: the settings window when they were opened from it, else owner.
@@ -67,12 +68,7 @@ func main() {
 	}
 	typer.Normalize = normalizeNFC
 	typer.MoveToTrash = moveToRecycleBin
-	gdiplusStartup()
-	stringFormat = newTypographic()
-	measurer = newCanvas(newBitmap(1, 1, pixelFormat32bppPARGB, nil), 1)
-	loadFonts()
-	charsPerLine = max(10, int((584-2)/mono(textSize, false).advance))
-	highContrast = isHighContrast()
+	loadUI()
 
 	a := &app{}
 	dir := supportDir()
@@ -86,6 +82,7 @@ func main() {
 	}
 	a.session = typer.NewSession(typer.NewHistory(filepath.Join(dir, "history.json")), filepath.Join(dir, "Colecciones"), a.settings)
 	a.createOwner()
+	a.startRanking()
 	a.panel = &panel{app: a}
 	a.panel.create()
 	a.settingsWin = &settingsWindow{app: a, history: newHistoryPage()}
@@ -113,6 +110,16 @@ func main() {
 		pDispatchMessageW.Call(uintptr(unsafe.Pointer(&m)))
 	}
 	a.removeTrayIcon()
+}
+
+// loadUI starts GDI+ and loads what every drawing needs.
+func loadUI() {
+	gdiplusStartup()
+	stringFormat = newTypographic()
+	measurer = newCanvas(newBitmap(1, 1, pixelFormat32bppPARGB, nil), 1)
+	loadFonts()
+	charsPerLine = max(10, int((584-2)/mono(textSize, false).advance))
+	highContrast = isHighContrast()
 }
 
 func newTypographic() uintptr {
@@ -176,6 +183,9 @@ func (a *app) ownerProc(hwnd, m, wparam, lparam uintptr) uintptr {
 		return 0
 	case m == wmAppRun && a.bench != nil:
 		a.bench.run()
+		return 0
+	case m == wmAppPosted:
+		runPosted()
 		return 0
 	case m == wmTimer && wparam == midnightTimer:
 		a.setTray(false)
@@ -254,6 +264,7 @@ func (a *app) hide(restore bool) {
 	pShowWindow.Call(a.panel.hwnd, swHide)
 	a.panel.hover = ""
 	a.panel.updateTimer()
+	a.panel.release()
 	if ok, _, _ := pIsWindow.Call(a.previous); restore && ok != 0 {
 		pSetForegroundWindow.Call(a.previous)
 	}
