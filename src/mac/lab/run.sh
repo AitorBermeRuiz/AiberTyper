@@ -7,10 +7,10 @@ for t in drive shots compare; do swiftc -O src/mac/lab/$t.swift -o $out/$t || ex
 cp -R src/mac/lab /tmp/labsrc
 (cd src/mac; swift build -c release 2>&1 | grep -E "error|warning: var|Build" | sort -u; ./test.sh 2>&1 | tail -3; ./build.sh > /dev/null || echo "LAB build failed")
 build() { # <commit or here> <name> [switches]
-  rm -rf /tmp/w-$2; if [ $1 = here ]; then cp -R . /tmp/w-$2; else git worktree add -q -f /tmp/w-$2 $1; fi
+  git worktree add -q -f --detach /tmp/w-$2 $1
   python3 /tmp/labsrc/patch.py /tmp/w-$2/src/mac $3 && /tmp/w-$2/src/mac/build.sh > $out/build-$2.txt 2>&1 || { tail -30 $out/build-$2.txt; exit 1; }
 }
-build 0a7e7a9 old; build here new ink
+build 0a7e7a9 old; build HEAD new ink
 bin() { echo /tmp/w-$1/build/AiberTyper.app/Contents/MacOS/AiberTyper; }
 export LABTEXT=1
 $out/shots $(bin old) $out/old; $out/shots $(bin old) $out/old2 > /dev/null
