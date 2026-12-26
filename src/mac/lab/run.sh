@@ -1,29 +1,12 @@
 #!/bin/bash
-# Temporary performance lab, run by CI.
+# Temporary: the README renders of the build before this work against the ones of now.
 cd "$(dirname "$0")/../../.."
 out=/tmp/lab; mkdir -p $out
-sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
-for t in drive shots compare; do swiftc -O src/mac/lab/$t.swift -o $out/$t || exit 1; done
-clang -fobjc-arc -framework Foundation -framework CoreGraphics -undefined dynamic_lookup src/mac/lab/retina.m -o $out/retina || echo 'LAB no retina'
-cp -R src/mac/lab /tmp/labsrc
-(cd src/mac; swift build -c release 2>&1 | grep -E "error|warning: var|Build" | sort -u; ./test.sh 2>&1 | tail -3; ./build.sh > /dev/null || echo "LAB build failed")
-build() { # <commit or here> <name> [switches]
-  git worktree add -q -f --detach /tmp/w-$2 $1
-  python3 /tmp/labsrc/patch.py /tmp/w-$2/src/mac $3 && /tmp/w-$2/src/mac/build.sh > $out/build-$2.txt 2>&1 || { tail -30 $out/build-$2.txt; exit 1; }
-}
-build 0a7e7a9 old; build HEAD new ink
-bin() { echo /tmp/w-$1/build/AiberTyper.app/Contents/MacOS/AiberTyper; }
-export LABTEXT=1
-$out/shots $(bin old) $out/old; $out/shots $(bin old) $out/old2 > /dev/null
-for s in start typed wrong far result ghost; do $out/compare $out/old-$s.png $out/old2-$s.png; done
-shoot() { # <binary> <prefix>
-  $out/shots $1 $out/$2 > $out/log.txt 2>&1; grep -E "2x|shot start|LAB ctm" $out/log.txt | sort | uniq -c | head -8; }
-cmp() { for s in start typed wrong far result ghost; do $out/compare $out/$1-$s.png $out/$2-$s.png; done; }
-echo "LAB at 1x"; shoot $(bin new) new-u; cmp old new-u
-$out/drive $(bin old) warm > /dev/null; $out/drive $(bin new) warm > /dev/null
-for r in 1; do $out/drive $(bin old) old; $out/drive $(bin new) new; done
-echo "LAB at 2x"; $out/retina > $out/retina.txt 2>&1 & sleep 8; cat $out/retina.txt; shoot $(bin old) old2x; 
-for ink in u; do echo "LAB ink $ink"; LABINK=$ink shoot $(bin new) new2x-$ink; cmp old2x new2x-$ink; done
-for r in 1 2 3; do $out/drive $(bin old) old2x; $out/drive $(bin new) new2x; done
-for f in old-result new-u-result old2x-wrong new2x-u-wrong old2x-result new2x-u-result; do echo "IMG $f $(base64 -i $out/$f.png | tr -d '\n')"; done
+sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+swiftc -O src/mac/lab/compare.swift -o $out/compare || exit 1
+git worktree add -q -f --detach /tmp/w-old 0a7e7a9
+src/mac/readme-assets.sh > $out/new.txt 2>&1 & (/tmp/w-old/src/mac/readme-assets.sh > $out/old.txt 2>&1); wait
+echo "LAB new"; tail -5 $out/new.txt; echo "LAB old"; tail -5 $out/old.txt
+for f in docs/assets/*.png docs/assets/*.gif; do $out/compare /tmp/w-old/$f $f; done; git status --short docs
+for f in typing-es results; do sips -Z 700 -s format jpeg docs/assets/$f.png --out $out/$f.jpg > /dev/null; echo "IMG $f $(base64 -i $out/$f.jpg | tr -d '\n')"; done
 exit 0
