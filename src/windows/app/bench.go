@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -267,6 +268,24 @@ func (b *bench) command(f []string, done chan struct{}) {
 		reply("hotkey %s ok=%v", a.hotKey.Label(), a.hotKeyOK)
 	case "mem": // lab
 		reply("%s", labMem())
+	case "map": // lab
+		reply("%s", labMap())
+	case "presents": // lab: what a partial present costs by size
+		out := ""
+		one := func(name string, r rect) {
+			from := a.labCycles(b)
+			t := time.Now()
+			for range 200 {
+				p.presentPart(r)
+			}
+			out += fmt.Sprintf(" %s=%.3f/%.3f", name, float64(time.Since(t).Microseconds())/200000, (a.labCycles(b)-from)/200)
+		}
+		W, H := int32(p.w), int32(p.h)
+		one("tiny", rect{100, 100, 104, 120})
+		one("line", rect{40, 200, W - 40, 230})
+		one("half", rect{40, 100, W - 40, H / 2})
+		one("all", rect{0, 0, W, H})
+		reply("presents wall/cpu ms%s", out)
 	case "free": // lab
 		debug.FreeOSMemory()
 		reply("%s", labMem())
@@ -326,5 +345,94 @@ func labMem() string {
 		mem.PrivateUsage/1024, mem.WorkingSetSize/1024, k(m.HeapSys), k(m.HeapInuse), k(m.HeapAlloc), k(m.HeapReleased), k(m.StackSys), k(m.MSpanSys+m.MCacheSys), k(m.GCSys), k(m.OtherSys), k(m.BuckHashSys), m.NumGC, len(measured),
 		labT[0].Seconds()*1000, labT[1].Seconds()*1000, labT[2].Seconds()*1000, labT[3].Seconds()*1000, labT[4].Seconds()*1000, labT[5].Seconds()*1000)
 	labT = [6]time.Duration{}
+	return out
+}
+
+func (a *app) labCycles(b *bench) float64 {
+	self, _ := syscallCurrentProcess()
+	var n uint64
+	pQueryProcessCycleTime.Call(self, uintptr(unsafe.Pointer(&n)))
+	return float64(n) / b.cyclesPerMS
+}
+
+// labMap lists the largest private allocations: committed and resident KB.
+func labMap() string {
+	type mbi struct {
+		Base, AllocBase       uintptr
+		AllocProtect, part, _ uint32
+		Size                  uintptr
+		State, Protect, Type  uint32
+		_                     uint32
+	}
+	vq := kernel32.NewProc("VirtualQuery")
+	ws := kernel32.NewProc("K32QueryWorkingSetEx")
+	self, _ := syscallCurrentProcess()
+	type sum struct {
+		base             uintptr
+		commit, resident uintptr
+		kind             uint32
+		prot             uint32
+	}
+	sums := map[uintptr]*sum{}
+	var totals [3]struct{ commit, resident, private uintptr }
+	var addr uintptr
+	for {
+		var m mbi
+		if r, _, _ := vq.Call(addr, uintptr(unsafe.Pointer(&m)), unsafe.Sizeof(m)); r == 0 {
+			break
+		}
+		if m.State == 0x1000 {
+			k := 0
+			switch m.Type {
+			case 0x20000:
+				k = 0
+			case 0x40000:
+				k = 1
+			default:
+				k = 2
+			}
+			s := sums[m.AllocBase]
+			if s == nil {
+				s = &sum{base: m.AllocBase, kind: uint32(k), prot: m.Protect}
+				sums[m.AllocBase] = s
+			}
+			s.commit += m.Size
+			totals[k].commit += m.Size
+			const batch = 512
+			type ex struct{ va, attr uintptr }
+			for off := uintptr(0); off < m.Size; off += batch * 4096 {
+				n := min(batch, int((m.Size-off)/4096))
+				var pages [batch]ex
+				for i := range n {
+					pages[i].va = m.Base + off + uintptr(i)*4096
+				}
+				ws.Call(self, uintptr(unsafe.Pointer(&pages[0])), uintptr(n)*16)
+				for i := range n {
+					if pages[i].attr&1 != 0 {
+						s.resident += 4096
+						totals[k].resident += 4096
+						if pages[i].attr&(1<<15) == 0 {
+							totals[k].private += 4096
+						}
+					}
+				}
+			}
+		}
+		addr = m.Base + m.Size
+	}
+	var all []*sum
+	for _, s := range sums {
+		if s.kind == 0 {
+			all = append(all, s)
+		}
+	}
+	slices.SortFunc(all, func(a, b *sum) int { return int(b.commit) - int(a.commit) })
+	out := ""
+	for k, n := range []string{"private", "mapped", "image"} {
+		out += fmt.Sprintf("%s commit=%d resident=%d notshared=%d; ", n, totals[k].commit/1024, totals[k].resident/1024, totals[k].private/1024)
+	}
+	for _, s := range all[:min(28, len(all))] {
+		out += fmt.Sprintf(" %x:%d/%d", s.base, s.commit/1024, s.resident/1024)
+	}
 	return out
 }
