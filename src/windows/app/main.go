@@ -68,13 +68,7 @@ func main() {
 	}
 	typer.Normalize = normalizeNFC
 	typer.MoveToTrash = moveToRecycleBin
-	if os.Getenv("LAB") != "" {
-		fmt.Println("mem start", labMem())
-	}
 	loadUI()
-	if os.Getenv("LAB") != "" {
-		fmt.Println("mem ui", labMem())
-	}
 
 	a := &app{}
 	dir := supportDir()
@@ -87,9 +81,6 @@ func main() {
 		a.settings.Welcomed = true // a benchmark run gets no welcome
 	}
 	a.session = typer.NewSession(typer.NewHistory(filepath.Join(dir, "history.json")), filepath.Join(dir, "Colecciones"), a.settings)
-	if os.Getenv("LAB") != "" {
-		fmt.Println("mem session", labMem())
-	}
 	a.createOwner()
 	a.startRanking()
 	a.panel = &panel{app: a}
@@ -104,9 +95,6 @@ func main() {
 		a.show()
 	}
 	if a.bench != nil {
-		if os.Getenv("LAB") != "" {
-			fmt.Println("mem launched", labMem())
-		}
 		a.bench.start(a)
 	} else if !a.session.Welcome && !atLogin {
 		a.notify("Aiber Typer está en la bandeja", fmt.Sprintf("Pulsa %s para practicar.", a.hotKey.Label()))
@@ -127,9 +115,6 @@ func main() {
 // loadUI starts GDI+ and loads what every drawing needs.
 func loadUI() {
 	gdiplusStartup()
-	if os.Getenv("LAB") != "" {
-		fmt.Println("mem gdiplus", labMem())
-	}
 	stringFormat = newTypographic()
 	measurer = newCanvas(newBitmap(1, 1, pixelFormat32bppPARGB, nil), 1)
 	loadFonts()

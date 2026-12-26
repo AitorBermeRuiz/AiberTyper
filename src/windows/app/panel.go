@@ -121,7 +121,6 @@ func (p *panel) render() {
 		p.updateTimer()
 		return
 	}
-	lt := time.Now()
 	if partial {
 		for _, r := range areas {
 			p.restore(r)
@@ -132,15 +131,12 @@ func (p *panel) render() {
 		p.wholeFrame(start)
 		v.c = p.frame
 	}
-	labMark(0, &lt)
 	v.draw()
-	labMark(1, &lt)
 	p.hits = v.hits
 	if partial {
 		p.frame.clipTo(nil)
 	}
 	gdip("GdipFlush", p.frame.g, 1)
-	labMark(2, &lt)
 	p.ghostTrack = v.ghostTrack
 	p.keepUnderGhost()
 	p.drawGhost(start)
@@ -151,7 +147,6 @@ func (p *panel) render() {
 	} else {
 		p.last.stats = v.statsKey()
 	}
-	labMark(3, &lt)
 	if partial {
 		for _, r := range areas {
 			p.presentPart(r)
@@ -159,9 +154,7 @@ func (p *panel) render() {
 	} else {
 		p.present()
 	}
-	labMark(4, &lt)
 	p.updateTimer()
-	labMark(5, &lt)
 	p.rendered(now().Sub(start))
 }
 
@@ -479,6 +472,9 @@ func (p *panel) wndProc(hwnd, m, wparam, lparam uintptr) uintptr {
 		}
 		return 0
 	case wmTimer:
+		if !p.visible() { // a tick that was already waiting when the panel hid
+			return 0
+		}
 		if wparam == ghostTimer {
 			p.slideGhost()
 		} else {
@@ -546,7 +542,9 @@ func (p *panel) wndProc(hwnd, m, wparam, lparam uintptr) uintptr {
 		p.app.hide(true) // Alt+F4
 		return 0
 	case wmDpiChanged:
-		p.render()
+		if p.visible() {
+			p.render()
+		}
 		return 0
 	case wmMove:
 		// Dragged by the card's background: later frames go where the user left the panel.
