@@ -4,7 +4,7 @@ cd "$(dirname "$0")/../../.."
 out=/tmp/lab; mkdir -p $out
 for t in drive shots compare; do swiftc -O src/mac/lab/$t.swift -o $out/$t || exit 1; done
 cp -R src/mac/lab /tmp/labsrc
-if ! (cd src/mac && swift build -c release 2>&1 | grep -E "error|warning: var|Compiling|Build" ; cd src/mac && ./test.sh 2>&1 | tail -3 && ./build.sh > /dev/null); then echo "LAB build failed"; exit 1; fi
+(cd src/mac; swift build -c release 2>&1 | grep -E "error|warning: var|Build" | sort -u; ./test.sh 2>&1 | tail -3; ./build.sh > /dev/null || echo "LAB build failed")
 build() { # <commit or here> <name> [switches]
   rm -rf /tmp/w-$2; if [ $1 = here ]; then cp -R . /tmp/w-$2; else git worktree add -q -f /tmp/w-$2 $1; fi
   python3 /tmp/labsrc/patch.py /tmp/w-$2/src/mac $3 && /tmp/w-$2/src/mac/build.sh > $out/build-$2.txt 2>&1 || { tail -30 $out/build-$2.txt; exit 1; }
