@@ -11,7 +11,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   lab-mac:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -23,6 +27,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: lab-mac
+          name: lab-${{ matrix.os }}
           path: /tmp/lab
           if-no-files-found: ignore
