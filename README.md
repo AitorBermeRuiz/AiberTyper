@@ -49,7 +49,7 @@ Typing websites want a tab, an account and your attention. **Aiber Typer** is a 
 ## Features
 
 - **One shortcut, anywhere.** <kbd>⌥⇧T</kbd> opens the panel over any app and <kbd>Esc</kbd> sends you back where you were. Change the shortcut in **Ajustes…** (<kbd>⌘,</kbd> on macOS, in the tray menu on Windows).
-- **Light.** A native app of a few MB with no dependencies; idle it uses no CPU to speak of, and typing costs about 6 ms per key. [Benchmarks below](#light-by-design).
+- **Light.** A native app of a few MB with no dependencies; idle it uses no CPU to speak of, and typing costs about 4 ms of CPU per key. [Benchmarks below](#light-by-design).
 - **Rounds sized to you.** Each round picks whole quotes to fill 30 to 60 seconds at your recent speed, so it never drags.
 - **Honest score.** WPM counts only correct characters. Accuracy counts every keystroke, even the mistakes you fixed.
 - **Types like a real text field.** Accents and dead keys (´ + a → á, ñ) compose as usual, so Spanish is first class.
@@ -87,7 +87,7 @@ Aiber Typer waits in your menu bar all day, so it is built to cost almost nothin
 - **Small.** The macOS app is 6 MB (a 1.9 MB download, Apple silicon and Intel in one); the Windows app is a single 3.7 MB `.exe` (a 1.6 MB download).
 - **Nothing built until you need it.** The panel is created the first time you open it, so an app started at login is just its menu bar icon: about 12 MB.
 - **No timers at rest.** The live stats tick twice a second only while the panel is on screen and a round has started; the streak dot updates when the day changes, not on a timer.
-- **Cheap keystrokes.** A keystroke goes to a small input view of the app's own instead of a hidden text field, and the caret, the progress bar and the ghost are slid by Core Animation: about 6 ms of CPU per key on an M2.
+- **Cheap keystrokes.** A keystroke goes to a small input view of the app's own instead of a hidden text field, and only the line, the stats and the bar that changed are drawn again, and the caret, the progress bar and the ghost are slid by Core Animation: about 4 ms of CPU per key on macOS and 3 ms on Windows, measured on the CI machines.
 
 **macOS**, measured with [`src/mac/bench.sh`](src/mac/bench/main.swift) on an M2 with a 120 Hz screen (mean of 4 runs), before and after the v0.6.0 rework of the typing path:
 
@@ -102,7 +102,9 @@ Aiber Typer waits in your menu bar all day, so it is built to cost almost nothin
 | CPU time to launch | 161 ms | **77 ms** |
 | CPU time of the first open (the panel is built then, once) | 41 ms | 86 ms |
 
-**Windows**, measured by the CI `windows` job on a GitHub `windows-latest` runner with `src/windows/bench` (one run, animations on): 0.01 % CPU idle and hidden, 6.7 % typing a round at 80 WPM (1.4 ms per frame on average), 0.8 % while you pause and only the ghost moves, 32 MB of private memory, 40 MB after the import dialog has loaded the system file picker.
+After v0.6.0, the line being typed, the live stats and the bar moved to layers of their own, outside SwiftUI. That is not measured on the M2 yet. On GitHub's macOS 26 runners, old and new build on the same machine with the same text (mean of 7 runs), typing went **from 4.9 % to 2.7 % CPU**, the app's GPU time from about 180 ms per round to none, and memory after a round from 22.7 to 21.0 MB.
+
+**Windows**, measured by the CI `windows` job on a GitHub `windows-latest` runner with `src/windows/bench` (one run, animations on): 0.01 % CPU idle and hidden, 1.8 % typing a round at 80 WPM (0.2 ms per frame on average), 0.6 % while you pause and only the ghost moves, 20 MB of private memory with the panel hidden after a round, 29 MB after the import dialog has loaded the system file picker.
 
 These numbers are guarded, not just measured once: the [CI](.github/workflows/ci.yml) `bench` (macOS) and `windows` jobs fail any change that goes over **1 % CPU and 5 wakeups/s idle, 20 % CPU typing, or 50 MB of memory**.
 

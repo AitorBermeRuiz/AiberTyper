@@ -49,7 +49,7 @@ Las webs de mecanografía piden una pestaña, una cuenta y tu atención. **Aiber
 ## Características
 
 - **Un atajo, en cualquier app.** <kbd>⌥⇧T</kbd> abre el panel encima de lo que estés usando y <kbd>Esc</kbd> te devuelve donde estabas. Puedes cambiar el atajo en **Ajustes…** (<kbd>⌘,</kbd> en macOS, en el menú de la bandeja en Windows).
-- **Ligera.** Una app nativa de pocos MB y sin dependencias; en reposo apenas usa CPU, y escribir cuesta unos 6 ms por tecla. [Benchmarks más abajo](#ligera-por-diseño).
+- **Ligera.** Una app nativa de pocos MB y sin dependencias; en reposo apenas usa CPU, y escribir cuesta unos 4 ms de CPU por tecla. [Benchmarks más abajo](#ligera-por-diseño).
 - **Rondas a tu medida.** Cada ronda elige citas enteras para llenar de 30 a 60 segundos a tu velocidad reciente, así que nunca se hace larga.
 - **Puntuación honesta.** Las ppm cuentan solo los caracteres correctos. La precisión cuenta cada pulsación, incluidos los errores que corregiste.
 - **Escribe como un campo de texto normal.** Los acentos y las teclas muertas (´ + a → á, ñ) se componen como siempre: el español es de primera.
@@ -87,7 +87,7 @@ Aiber Typer espera en tu barra de menús todo el día, así que está hecha para
 - **Pequeña.** La app de macOS ocupa 6 MB (1,9 MB de descarga, Apple silicon e Intel en una); la de Windows es un único `.exe` de 3,7 MB (1,6 MB de descarga).
 - **No construye nada hasta que lo necesitas.** El panel se crea la primera vez que lo abres, así que la app que arranca al iniciar sesión es solo su icono en la barra de menús: unos 12 MB.
 - **Sin temporizadores en reposo.** Las estadísticas en vivo se actualizan dos veces por segundo solo mientras el panel está en pantalla y la ronda ha empezado; el punto de la racha se actualiza cuando cambia el día, no con un temporizador.
-- **Pulsaciones baratas.** Cada pulsación va a una pequeña vista de entrada propia en lugar de a un campo de texto oculto, y el cursor, la barra de progreso y tu marca los desliza Core Animation: unos 6 ms de CPU por tecla en un M2.
+- **Pulsaciones baratas.** Cada pulsación va a una pequeña vista de entrada propia en lugar de a un campo de texto oculto, solo se vuelven a dibujar la línea, las cifras y la barra que cambian, y el cursor, la barra de progreso y tu marca los desliza Core Animation: unos 4 ms de CPU por tecla en macOS y 3 ms en Windows, medidos en las máquinas de CI.
 
 **macOS**, medido con [`src/mac/bench.sh`](src/mac/bench/main.swift) en un M2 con pantalla de 120 Hz (media de 4 ejecuciones), antes y después de rehacer en la v0.6.0 el camino de cada pulsación:
 
@@ -102,7 +102,9 @@ Aiber Typer espera en tu barra de menús todo el día, así que está hecha para
 | Tiempo de CPU al arrancar | 161 ms | **77 ms** |
 | Tiempo de CPU de la primera apertura (ahí se construye el panel, una vez) | 41 ms | 86 ms |
 
-**Windows**, medido por el job `windows` de CI en un runner `windows-latest` de GitHub con `src/windows/bench` (una ejecución, con las animaciones activadas): 0,01 % de CPU en reposo y oculta, 6,7 % escribiendo una ronda a 80 ppm (1,4 ms por fotograma de media), 0,8 % en una pausa, cuando solo se mueve tu marca, 32 MB de memoria privada y 40 MB después de que el diálogo de importar cargue el selector de archivos del sistema.
+Después de la v0.6.0, la línea que escribes, las cifras en vivo y la barra pasaron a capas propias, fuera de SwiftUI. Eso aún no está medido en el M2. En los runners de macOS 26 de GitHub, con la versión anterior y la nueva en la misma máquina y con el mismo texto (media de 7 ejecuciones), escribir pasó **del 4,9 % al 2,7 % de CPU**, el tiempo de gráfica de la app de unos 180 ms por ronda a cero, y la memoria después de una ronda de 22,7 a 21,0 MB.
+
+**Windows**, medido por el job `windows` de CI en un runner `windows-latest` de GitHub con `src/windows/bench` (una ejecución, con las animaciones activadas): 0,01 % de CPU en reposo y oculta, 1,8 % escribiendo una ronda a 80 ppm (0,2 ms por fotograma de media), 0,6 % en una pausa, cuando solo se mueve tu marca, 20 MB de memoria privada con el panel oculto después de una ronda y 29 MB después de que el diálogo de importar cargue el selector de archivos del sistema.
 
 Estas cifras están vigiladas, no medidas una sola vez: los jobs `bench` (macOS) y `windows` de la [CI](.github/workflows/ci.yml) hacen fallar cualquier cambio que pase de **1 % de CPU y 5 activaciones/s en reposo, 20 % de CPU escribiendo o 50 MB de memoria**.
 
